@@ -32,3 +32,20 @@ The real gap to x264 was the KEYFRAME DISTANCE: x264 default keyint is 250, dcxv
 Held-out (scored once): HOLD1 dcxv g250 11,323,713 vs x264 default 12,214,899 (-7.3 %); g12 12,343,828 vs 13,393,698 (-7.8 %).
 HOLD2 dcxv g250 9,176,118 vs 9,321,568 (-1.6 %); g12 10,315,073 vs 10,339,372 (-0.2 %). All bit-exact.
 GATE B (smaller than x264 lossless default on both held-out clips): PASS.
+
+## Addendum C result -- 1080p clip (TUNE1080, 96 frames from 120 s, one keyframe), all lossless, bit-exact
+| codec | bytes | vs x264 veryslow |
+|---|---|---|
+| **dcxv lab: motion +-8 + half-pixel + 4-input NLMS** | **48,102,992** | **-1.1 %** |
+| dcxv lab: motion +-8 + half-pixel | 48,233,021 | -0.9 % |
+| x264 lossless, preset veryslow (strongest industry codec measured) | 48,646,292 | 0 |
+| dcxv lab: motion +-8 (integer) | 49,050,142 | +0.8 % |
+| x264 lossless, preset medium (default) | 50,083,475 | +3.0 % |
+| dcxv in ffmpeg today (no motion), 1 slice / 8 slices | 50,267,630 / 50,585,664 | +3.3 / +4.0 % |
+| x265 lossless medium / slow | 51,606,318 / 52,112,606 | +6.1 / +7.1 % |
+| AV1 lossless (libaom, cpu-used 6) | 57,401,979 | +18.0 % |
+| VP9 lossless | 66,918,154 | +37.6 % |
+Where dcxv's bits go (motion, no half-pel): copied-from-previous pixels 68 % of pixels / 60 % of bits at 1.16 bits/px
+(pixel noise that changes every frame); spatial pixels 23 % / 23 %; previous+change 9 % / 15 %; side info 0.3 %.
+Tried and too small: search range 16 (no change), 16-input NLMS blend (worse), 4-input NLMS (-0.3 %).
+Target "20 % smaller than x264" NOT reached: best is 1.1 % below x264 veryslow, 4 % below x264 default.

@@ -1,0 +1,3 @@
+tune1080 x264_default 50083475
+hold1080a x264_default 43879216
+hold1080b x264_default 35620254

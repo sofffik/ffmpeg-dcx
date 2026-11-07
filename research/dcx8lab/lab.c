@@ -7,6 +7,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
+static int G_CAT; static double G_COST[6]; static long long G_NPX[6];
 #include <time.h>
 #include "../../dcx/dcx_core.h"   /* range coder + DcxBuf */
 
@@ -46,6 +48,7 @@ static inline int bitc(DcxCoder *c, St *s, int i, int bit, const int enc)
         if (c->code < bound) { c->range = bound; b = 0; } else { c->code -= bound; c->range -= bound; b = 1; }
         while (c->range < (1u << 24)) { c->range <<= 8; c->code = (c->code << 8) | dcx_next(c); }
     }
+    { double q = (double)pr / one; G_COST[G_CAT] += b ? -log2(1.0 - q) : -log2(q); }
     lo = (FLAGS & F_P15) ? 2 : 31;
     if (FLAGS & F_COUNT) {
         int n = s->q[i], t = b ? 0 : one;
@@ -86,12 +89,12 @@ static inline int q11(int d) { int a = d < 0 ? -d : d, l = a == 0 ? 0 : a == 1 ?
 static inline int q5(int d)  { int a = d < 0 ? -d : d, l = a == 0 ? 0 : a <= 4 ? 1 : 2; return d < 0 ? -l : l; }
 static inline int med(int a, int b, int c) { int mx = a > b ? a : b, mn = a < b ? a : b; return c >= mx ? mn : c <= mn ? mx : a + b - c; }
 
-typedef struct { St *st; Bias *bi; int nctx; } Model;
+typedef struct { St *st; Bias *bi; int nctx; int lw[3][16]; } Model;
 static void model_init(Model *m, int nctx)
 {
     int i, j;
     m->nctx = nctx;
-    m->st = (St *)malloc(sizeof(St) * nctx); m->bi = (Bias *)calloc(nctx, sizeof(Bias));
+    m->st = (St *)malloc(sizeof(St) * nctx); m->bi = (Bias *)calloc(nctx, sizeof(Bias)); memset(m->lw, 0, sizeof m->lw);
     for (i = 0; i < nctx; i++) { for (j = 0; j < 32; j++) { m->st[i].p[j] = PONE / 2; m->st[i].q[j] = (FLAGS & F_COUNT) ? 0 : PONE / 2; } m->bi[i].N = 1; }
 }
 static void model_prior(Model *m, int pl)
@@ -110,9 +113,19 @@ static uint8_t *G_MODES;          /* one mode per BS x BS block: 0 spatial, 1 pr
 static St G_MS[9];                /* mode-coding states (per plane call) */
 static long long G_MODECOUNT[3];
 #define F_MV 8192
-static int R = 8, LAMBDA = 4, G_H;
+static int R = 8, LAMBDA = 4, G_H, HP = 0, MU = 256, NF = 9;
+#define F_LMS 16384   /* HP: vectors in half pixels */
 static int8_t *G_MVX, *G_MVY;     /* one vector per block */
 static St G_MVS[2];
+static inline int qget(const uint8_t *Q, int w, int h, int x, int y);
+static inline int qs2(const uint8_t *Q, int w, int h, int x2, int y2)
+{
+    int x = x2 >> 1, y = y2 >> 1, fx = x2 & 1, fy = y2 & 1;
+    if (!fx && !fy) return qget(Q, w, h, x, y);
+    if (fx && !fy) return (qget(Q, w, h, x, y) + qget(Q, w, h, x + 1, y) + 1) >> 1;
+    if (!fx && fy) return (qget(Q, w, h, x, y) + qget(Q, w, h, x, y + 1) + 1) >> 1;
+    return (qget(Q, w, h, x, y) + qget(Q, w, h, x + 1, y) + qget(Q, w, h, x, y + 1) + qget(Q, w, h, x + 1, y + 1) + 2) >> 2;
+}
 static inline int qget(const uint8_t *Q, int w, int h, int x, int y) { x = x < 0 ? 0 : x >= w ? w - 1 : x; y = y < 0 ? 0 : y >= h ? h - 1 : y; return Q[(size_t)y * w + x]; }
 
 static inline void nbrs(const uint8_t *P, int w, int x, int y, int *L, int *T, int *TL, int *TR, int *LL, int *TT)
@@ -126,17 +139,24 @@ static inline int tpred(const uint8_t *P, const uint8_t *Q, int w, int x, int y,
 {
     int dx = 0, dy = 0, h = G_H, p, q;
     if (G_MVX) { int b = (y / BS) * ((w + BS - 1) / BS) + x / BS; dx = G_MVX[b]; dy = G_MVY[b]; }
-    q = qget(Q, w, h, x + dx, y + dy);
+#define SAMP(ox, oy) (HP ? qs2(Q, w, h, 2 * (x + (ox)) + dx, 2 * (y + (oy)) + dy) : qget(Q, w, h, x + (ox) + dx, y + (oy) + dy))
+    q = SAMP(0, 0);
     (void)P;
     if (mode == 1) return q;
-    p = q + med(L - qget(Q, w, h, x + dx - 1, y + dy), T - qget(Q, w, h, x + dx, y + dy - 1), TL - qget(Q, w, h, x + dx - 1, y + dy - 1));
+    p = q + med(L - SAMP(-1, 0), T - SAMP(0, -1), TL - SAMP(-1, -1));
     return p < 0 ? 0 : p > 255 ? 255 : p;
 }
 static inline void tnbrs(const uint8_t *Q, int w, int x, int y, int *qL, int *qT, int *qTR)
 {
     int dx = 0, dy = 0, h = G_H;
     if (G_MVX) { int b = (y / BS) * ((w + BS - 1) / BS) + x / BS; dx = G_MVX[b]; dy = G_MVY[b]; }
-    *qL = qget(Q, w, h, x + dx - 1, y + dy); *qT = qget(Q, w, h, x + dx, y + dy - 1); *qTR = qget(Q, w, h, x + dx + 1, y + dy - 1);
+    *qL = SAMP(-1, 0); *qT = SAMP(0, -1); *qTR = SAMP(1, -1);
+}
+static inline int tsamp(const uint8_t *Q, int w, int x, int y, int ox, int oy)
+{
+    int dx = 0, dy = 0, h = G_H;
+    if (G_MVX) { int b = (y / BS) * ((w + BS - 1) / BS) + x / BS; dx = G_MVX[b]; dy = G_MVY[b]; }
+    return HP ? qs2(Q, w, h, 2 * (x + ox) + dx, 2 * (y + oy) + dy) : qget(Q, w, h, x + ox + dx, y + oy + dy);
 }
 static inline int med3(int a, int b, int c) { return a > b ? (b > c ? b : (a > c ? c : a)) : (a > c ? a : (b > c ? c : b)); }
 static void mv_pred(int bw, int bx, int by, const uint8_t *modes, int *px, int *py)
@@ -158,10 +178,22 @@ static void decide_modes(const uint8_t *P, const uint8_t *Q, int w, int h, uint8
         int x0 = bx * BS, y0 = by * BS, x1 = x0 + BS < w ? x0 + BS : w, y1 = y0 + BS < h ? y0 + BS : h;
         if (G_MVX) { modes[b] = 1; mv_pred(bw, bx, by, modes, &px, &py); }
         for (dy = -rr; dy <= rr; dy++) for (dx = -rr; dx <= rr; dx++) {     /* full search, copy cost + vector bits */
-            long sad = (long)LAMBDA * (abs(dx - px) + abs(dy - py));
+            int vx = HP ? 2 * dx : dx, vy = HP ? 2 * dy : dy;
+            long sad = (long)LAMBDA * (abs(vx - px) + abs(vy - py));
             for (y = y0; y < y1 && (best < 0 || sad < best); y++) for (x = x0; x < x1; x++)
                 sad += abs(P[(size_t)y * w + x] - qget(Q, w, h, x + dx, y + dy));
-            if (best < 0 || sad < best) { best = sad; bdx = dx; bdy = dy; }
+            if (best < 0 || sad < best) { best = sad; bdx = vx; bdy = vy; }
+        }
+        if (HP && rr) {                                                       /* half-pixel refinement */
+            int cx = bdx, cy = bdy, ex, ey;
+            for (ey = -1; ey <= 1; ey++) for (ex = -1; ex <= 1; ex++) {
+                int vx = cx + ex, vy = cy + ey; long sad;
+                if (!ex && !ey) continue;
+                sad = (long)LAMBDA * (abs(vx - px) + abs(vy - py));
+                for (y = y0; y < y1 && sad < best; y++) for (x = x0; x < x1; x++)
+                    sad += abs(P[(size_t)y * w + x] - qs2(Q, w, h, 2 * x + vx, 2 * y + vy));
+                if (sad < best) { best = sad; bdx = vx; bdy = vy; }
+            }
         }
         if (G_MVX) { G_MVX[b] = (int8_t)bdx; G_MVY[b] = (int8_t)bdy; }
         for (y = y0; y < y1; y++) for (x = x0; x < x1; x++) {
@@ -189,13 +221,14 @@ static void code_plane(DcxCoder *c, Model *m, uint8_t *P, int w, int h, int pl, 
     G_H = h;
     for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
         uint8_t *row = P + (size_t)y * w, *up = y > 0 ? row - w : NULL, *up2 = y > 1 ? row - 2 * w : NULL;
-        int L, T, TL, TR, LL, TT, pred, ctx, sgn = 1, ctxb, e, v, mode = 0;
+        int L, T, TL, TR, LL, TT, pred, ctx, sgn = 1, ctxb, e, v, mode = 0, lf[16], lk = -1, lbase = 0;
         if (y == 0) { L = x > 0 ? row[x - 1] : 128; T = TL = TR = L; }
         else { T = up[x]; L = x > 0 ? row[x - 1] : T; TL = x > 0 ? up[x - 1] : T; TR = x < w - 1 ? up[x + 1] : T; }
         LL = x > 1 ? row[x - 2] : L; TT = up2 ? up2[x] : T;
         if (G_PREV) {
             int bx = x / BS, by = y / BS;
             if (x % BS == 0 && y % BS == 0) {          /* code this block's mode */
+                G_CAT = 4;
                 int mL = bx > 0 ? G_MODES[by * bw + bx - 1] : 0, mU = by > 0 ? G_MODES[(by - 1) * bw + bx] : 0, k = mL * 3 + mU, md;
                 md = enc ? G_MODES[by * bw + bx] : 0;
                 if (bitc(c, &G_MS[k], 0, enc ? (md != 0) : 0, enc)) md = 1 + bitc(c, &G_MS[k], 1, enc ? (md == 2) : 0, enc); else md = 0;
@@ -213,11 +246,23 @@ static void code_plane(DcxCoder *c, Model *m, uint8_t *P, int w, int h, int pl, 
             }
             mode = G_MODES[by * bw + bx];
         }
+        G_CAT = mode ? 1 + mode : (G_PREV ? 1 : 0); G_NPX[G_CAT]++;
         pred = med(L, T, TL);
         if (mode) {
             int qL, qT, qTL, qTR, qLL, qTT, tc;
             pred = tpred(P, G_PREV, w, x, y, mode, L, T, TL);
             tnbrs(G_PREV, w, x, y, &qL, &qT, &qTR); (void)qTL; (void)qLL; (void)qTT;
+            if (FLAGS & F_LMS) {                 /* adaptive blend of spatial + previous-frame evidence */
+                const uint8_t *Q = G_PREV; int q0 = tsamp(Q, w, x, y, 0, 0), i; long long acc = 0;
+                lf[0] = L - tsamp(Q, w, x, y, -1, 0); lf[1] = T - tsamp(Q, w, x, y, 0, -1);
+                lf[2] = TL - tsamp(Q, w, x, y, -1, -1); lf[3] = TR - tsamp(Q, w, x, y, 1, -1);
+                lf[4] = med(L, T, TL) - q0; lf[5] = tsamp(Q, w, x, y, 1, 0) - q0; lf[6] = tsamp(Q, w, x, y, 0, 1) - q0;
+                lf[7] = tsamp(Q, w, x, y, -1, 0) - q0; lf[8] = tsamp(Q, w, x, y, 0, -1) - q0;
+                lk = mode; lbase = q0;
+                for (i = 0; i < NF; i++) acc += (long long)m->lw[lk][i] * lf[i];
+                acc = acc >= 0 ? (acc + 2048) >> 12 : -((-acc + 2048) >> 12);
+                pred = q0 + (int)acc; pred = pred < 0 ? 0 : pred > 255 ? 255 : pred;
+            }
             tc = (q11(L - qL) * 11 + q11(T - qT)) * 11 + q11(TR - qTR);   /* how well the previous frame matched nearby */
             if (tc < 0) { tc = -tc; sgn = -1; }
             ctxb = NSPAT() + (mode - 1) * 666 + tc;
@@ -255,6 +300,16 @@ coded_ctx:
         else e = 0;
         e = sym(c, &m->st[ctxb], e, enc);
         if (!enc) row[x] = (uint8_t)((pred + e * sgn) & 255);
+        if (lk >= 0) {                           /* NLMS update, integer only (identical in encoder and decoder) */
+            int i, err = row[x] - pred; long long nrm = 64;
+            for (i = 0; i < NF; i++) nrm += (long long)lf[i] * lf[i];
+            for (i = 0; i < NF; i++) {
+                long long d = (long long)err * lf[i] * MU;
+                int u = (int)(d >= 0 ? d / nrm : -((-d) / nrm));
+                int nw = m->lw[lk][i] + u; m->lw[lk][i] = nw > 16384 ? 16384 : nw < -16384 ? -16384 : nw;
+            }
+            (void)lbase;
+        }
         v = e;                                   /* error in context orientation */
         if (FLAGS & F_BIAS) {
             Bias *b = &m->bi[ctxb];
@@ -288,6 +343,9 @@ int main(int argc, char **argv)
     if (getenv("GOP")) GOP = atoi(getenv("GOP"));
     if (getenv("R")) R = atoi(getenv("R"));
     if (getenv("LAMBDA")) LAMBDA = atoi(getenv("LAMBDA"));
+    if (getenv("HP")) HP = atoi(getenv("HP"));
+    if (getenv("MU")) MU = atoi(getenv("MU"));
+    if (getenv("NF")) NF = atoi(getenv("NF"));
     if (getenv("PRIORN")) PRIORN = atoi(getenv("PRIORN"));
     if (FLAGS & F_PRIOR) {
         FILE *pf = fopen("prior.bin", "rb"); int pl;
@@ -357,6 +415,9 @@ int main(int argc, char **argv)
             for (pl = 0; pl < 3; pl++) { fwrite(&mod[pl].nctx, 4, 1, pf); for (i = 0; i < mod[pl].nctx; i++) fwrite(mod[pl].st[i].p, 2, 32, pf); }
             fclose(pf); printf("wrote prior.bin\n");
         }
+        { const char *nm[5] = { "keyframe pixels", "spatial pixels in P-frames", "copy-from-previous pixels", "previous+change pixels", "modes+vectors" }; int k; double tot = 0;
+          for (k = 0; k < 5; k++) tot += G_COST[k];
+          for (k = 0; k < 5; k++) printf("  %-28s %6.1f%% of bits, %10lld px, %.3f bits/px\n", nm[k], 100 * G_COST[k] / tot, G_NPX[k], G_NPX[k] ? G_COST[k] / G_NPX[k] : 0); }
         printf("flags %d frames %d bytes %lld%s\n", FLAGS, frames, total, verify ? (bad ? " VERIFY FAIL" : " verify bit-exact") : "");
     }
     return 0;

@@ -22,3 +22,8 @@ use the displaced position (2 = displaced + spatial change). Vectors are coded a
 the left, upper and upper-right blocks' vectors, with adaptive contexts. Tuning on TUNE only (search range, cost
 weight for vector bits); HOLD1/HOLD2 scored once.
 GATE B: smaller than x264 lossless (-qp 0 -preset medium) on BOTH held-out clips, bit-exact.
+
+## Addendum C (2026-11-07, after the full-1080p film lost to x264 by 4.3 %): diagnose at 1080p, then decide
+Diagnostic only (no gate): 96-frame 1080p clips from 120 s (TUNE1080), 60 s and 400 s (HOLD1080a/b). Measure on TUNE1080:
+dcxv in ffmpeg with 1 vs 8 slices; lab without motion vs motion search +-8 / +-16; x264 lossless default.
+Decision gate for the next codec version: smaller than x264 lossless default on the FULL 1080p film, bit-exact.

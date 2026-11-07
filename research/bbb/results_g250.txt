@@ -1,0 +1,8 @@
+dcxv -g 250 -slices 8 on big_buck_bunny_1080p24.y4m
+   encode: 307 s, 46.6 fps, 7530 MB
+   identical frames: 14315 of 14315 -> PASS bit-exact
+   big_buck_bunny_1080p24_dcxv_g250.mp4: 7530 MB
+   big_buck_bunny_1080p24_x264lossless.mp4: 7215 MB
+   big_buck_bunny_1080p24_ffv1best.mkv: 9716 MB
+   big_buck_bunny_1080p24_dcxv.mp4: 7800 MB
+done
