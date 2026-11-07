@@ -20,6 +20,12 @@ Both decode back to the exact original bits. ffplay plays both as normal video.
 
 ## Build
 
+**Quickest:** `./rebuild.sh` (Linux, macOS). It pulls the latest commits, gets or resets FFmpeg 7.1, adds dcx + dcxv,
+configures, builds and runs the 12 tests. A second run only rebuilds what changed. Options: `--no-pull`, `--clean`
+(fresh FFmpeg clone), `--no-test`; extra configure options via `CONFIGURE_FLAGS="..." ./rebuild.sh`.
+
+### By hand
+
 You need git, Python 3 and a C compiler. The patch is applied to the official FFmpeg 7.1 source.
 
 ### Linux (Ubuntu/Debian)
