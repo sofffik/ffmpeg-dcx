@@ -17,8 +17,8 @@ jobs:
         working-directory: ffmpeg
         run: |
           ./configure --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-pthreads \
-            --enable-decoder=dcx,rawvideo --enable-encoder=dcx,rawvideo,wrapped_avframe \
-            --enable-demuxer=mov,rawvideo --enable-muxer=mov,mp4,rawvideo,framemd5,null \
+            --enable-decoder=dcx,dcxv,rawvideo --enable-encoder=dcx,dcxv,rawvideo,wrapped_avframe \
+            --enable-demuxer=mov,rawvideo,yuv4mpegpipe --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe \
             --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off
           grep -E 'define (CONFIG_FFMPEG|CONFIG_FFPROBE|CONFIG_DCX_DECODER|CONFIG_DCX_ENCODER|HAVE_PTHREADS) ' config.h || true
       - name: Build
@@ -59,8 +59,8 @@ jobs:
         run: |
           ./configure --enable-cross-compile --target-os=mingw32 --arch=x86_64 --cross-prefix=x86_64-w64-mingw32- \
             --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-w32threads \
-            --enable-decoder=dcx,rawvideo --enable-encoder=dcx,rawvideo,wrapped_avframe \
-            --enable-demuxer=mov,rawvideo --enable-muxer=mov,mp4,rawvideo,framemd5,null \
+            --enable-decoder=dcx,dcxv,rawvideo --enable-encoder=dcx,dcxv,rawvideo,wrapped_avframe \
+            --enable-demuxer=mov,rawvideo,yuv4mpegpipe --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe \
             --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off --extra-ldflags=-static
           grep -E 'define (CONFIG_FFMPEG|CONFIG_FFPROBE|CONFIG_DCX_DECODER|CONFIG_DCX_ENCODER|HAVE_W32THREADS) ' config.h || true
       - name: Build

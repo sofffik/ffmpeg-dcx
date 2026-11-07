@@ -18,10 +18,10 @@ PKG_CONFIG_LIBDIR=$SDL/lib/pkgconfig ./configure --enable-cross-compile --target
   --cross-prefix=x86_64-w64-mingw32- --pkg-config=pkg-config --pkg-config-flags=--static \
   --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-w32threads --enable-sdl2 \
   --disable-ffmpeg --disable-ffprobe --enable-ffplay \
-  --enable-decoder=dcx,rawvideo --enable-demuxer=mov,rawvideo --enable-protocol=file,pipe,fd \
+  --enable-decoder=dcx,dcxv,rawvideo --enable-demuxer=mov,rawvideo,yuv4mpegpipe --enable-protocol=file,pipe,fd \
   --enable-filter=scale,format,null,aformat,anull,aresample,crop,hflip,vflip,transpose,rotate,lutyuv,negate \
   --extra-cflags=-ffp-contract=off --extra-ldflags=-static > /b/configure.log 2>&1 || { tail -40 /b/configure.log; exit 1; }
 grep -E "define (CONFIG_FFPLAY|HAVE_W32THREADS|CONFIG_SDL2) " config.h config_components.h 2>/dev/null || true
 make -j"$(nproc)" ffplay.exe > /b/make.log 2>&1 || { grep -E "error|Error|undefined" /b/make.log | head -30; tail -20 /b/make.log; exit 1; }
-mkdir -p /src/out-win && cp ffplay.exe /src/out-win/
-ls -l /src/out-win/ffplay.exe
+mkdir -p /src/out-win && cp ffplay.exe /src/out-win/ffplay.new.exe
+ls -l /src/out-win/ffplay.new.exe

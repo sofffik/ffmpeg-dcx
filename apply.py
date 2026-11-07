@@ -1,4 +1,6 @@
-"""Add the dcx codec to an official FFmpeg source tree (tested on n7.1).
+"""Add the dcx codecs to an official FFmpeg source tree (tested on n7.1).
+  dcx  : lossless 32-bit float depth (every frame independent) and 8-bit planar colour (intra)
+  dcxv : lossless 8-bit planar colour video with previous-frame prediction (keyframe every -g frames)
 usage: python3 apply.py <path to ffmpeg source>
 Each edit is anchored on one exact line; the script stops if an anchor is missing or appears more than once."""
 import shutil, sys, pathlib
@@ -15,25 +17,36 @@ def edit(rel, anchor, new, where):
     t = t.replace(anchor, new + anchor if where == "before" else anchor + new)
     p.write_bytes(t.replace("\n", nl).encode("utf-8")); print(f"{rel}: patched")
 
-for f in ("dcx_core.h", "dcxdec.c", "dcxenc.c"):
+for f in ("dcx_core.h", "dcx_formats.h", "dcxdec.c", "dcxenc.c", "dcxv_core.h", "dcxvdec.c", "dcxvenc.c"):
     shutil.copy(here / f, src / "libavcodec" / f)
 
 edit("libavcodec/codec_id.h", '    /* various PCM "codecs" */\n    AV_CODEC_ID_FIRST_AUDIO = 0x10000,',
-     "    AV_CODEC_ID_DCX,\n\n", "before")
+     "    AV_CODEC_ID_DCX,\n    AV_CODEC_ID_DCXV,\n\n", "before")
 edit("libavcodec/codec_desc.c", '    /* various PCM "codecs" */',
      "    {\n"
      "        .id        = AV_CODEC_ID_DCX,\n"
      "        .type      = AVMEDIA_TYPE_VIDEO,\n"
      '        .name      = "dcx",\n'
-     '        .long_name = NULL_IF_CONFIG_SMALL("dcx lossless float32 depth"),\n'
+     '        .long_name = NULL_IF_CONFIG_SMALL("dcx lossless (float32 depth, 8-bit planar colour)"),\n'
      "        .props     = AV_CODEC_PROP_INTRA_ONLY | AV_CODEC_PROP_LOSSLESS,\n"
+     "    },\n"
+     "    {\n"
+     "        .id        = AV_CODEC_ID_DCXV,\n"
+     "        .type      = AVMEDIA_TYPE_VIDEO,\n"
+     '        .name      = "dcxv",\n'
+     '        .long_name = NULL_IF_CONFIG_SMALL("dcxv lossless 8-bit video (dcx with previous-frame prediction)"),\n'
+     "        .props     = AV_CODEC_PROP_LOSSLESS,\n"
      "    },\n\n", "before")
 edit("libavcodec/allcodecs.c", "extern const FFCodec ff_zmbv_decoder;\n",
-     "extern const FFCodec ff_dcx_encoder;\nextern const FFCodec ff_dcx_decoder;\n", "after")
+     "extern const FFCodec ff_dcx_encoder;\nextern const FFCodec ff_dcx_decoder;\n"
+     "extern const FFCodec ff_dcxv_encoder;\nextern const FFCodec ff_dcxv_decoder;\n", "after")
 edit("libavcodec/Makefile", "OBJS-$(CONFIG_ZMBV_ENCODER)            += zmbvenc.o\n",
-     "OBJS-$(CONFIG_DCX_DECODER)             += dcxdec.o\nOBJS-$(CONFIG_DCX_ENCODER)             += dcxenc.o\n", "after")
+     "OBJS-$(CONFIG_DCX_DECODER)             += dcxdec.o\nOBJS-$(CONFIG_DCX_ENCODER)             += dcxenc.o\n"
+     "OBJS-$(CONFIG_DCXV_DECODER)            += dcxvdec.o\nOBJS-$(CONFIG_DCXV_ENCODER)            += dcxvenc.o\n", "after")
 edit("libavformat/isom_tags.c", "    { AV_CODEC_ID_RAWVIDEO, MKTAG('r', 'a', 'w', ' ') }, /* uncompressed RGB */\n",
-     "    { AV_CODEC_ID_DCX,      MKTAG('d', 'c', 'x', '1') }, /* dcx lossless float32 depth */\n", "after")
+     "    { AV_CODEC_ID_DCX,      MKTAG('d', 'c', 'x', '1') }, /* dcx lossless */\n"
+     "    { AV_CODEC_ID_DCXV,     MKTAG('d', 'c', 'x', 'v') }, /* dcxv lossless video */\n", "after")
 edit("libavformat/movenc.c", "static const AVCodecTag codec_mp4_tags[] = {\n",
-     "    { AV_CODEC_ID_DCX,             MKTAG('d', 'c', 'x', '1') },\n", "after")
+     "    { AV_CODEC_ID_DCX,             MKTAG('d', 'c', 'x', '1') },\n"
+     "    { AV_CODEC_ID_DCXV,            MKTAG('d', 'c', 'x', 'v') },\n", "after")
 print("done")

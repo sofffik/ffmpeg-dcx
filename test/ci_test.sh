@@ -36,6 +36,23 @@ got=$(cat "$W/dec.raw" | "$B/ffmpeg" -hide_banner -loglevel error -f rawvideo -p
       | "$B/ffmpeg" -hide_banner -loglevel error -i - -f rawvideo -pix_fmt grayf32le - | sha256sum | cut -d' ' -f1)
 check "T7 stdin/stdout pipes ('-') encode and decode bit-exact" "$got" "$want"
 
+# colour video: 12 frames of Big Buck Bunny 360p (lossless y4m, (c) Blender Foundation, CC-BY 3.0)
+ff -i "$T/bbb12.y4m" -c:v dcx "$W/col.mp4"
+ref=$(ff -i "$T/bbb12.y4m" -f framemd5 - | grep -v '^#' | awk -F, '{print $NF}' | md5sum | cut -d' ' -f1)
+dec=$(ff -i "$W/col.mp4" -f framemd5 - | grep -v '^#' | awk -F, '{print $NF}' | md5sum | cut -d' ' -f1)
+check "T8 colour yuv420p y4m -> dcx mp4 -> decode bit-exact (12 frames)" "$dec" "$ref"
+check "T9 decoded colour pixel format" "$("$B/ffprobe" -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 "$W/col.mp4")" "yuv420p"
+
+# dcxv: colour video with previous-frame prediction (keyframe every 5 frames here, 3 slices)
+ff -i "$T/bbb12.y4m" -c:v dcxv -g 5 -slices 3 "$W/v.mp4"
+dec=$(ff -i "$W/v.mp4" -f framemd5 - | grep -v '^#' | awk -F, '{print $NF}' | md5sum | cut -d' ' -f1)
+check "T10 dcxv colour video -> decode bit-exact (12 frames)" "$dec" "$ref"
+dec=$(ff -threads 8 -i "$W/v.mp4" -f framemd5 - | grep -v '^#' | awk -F, '{print $NF}' | md5sum | cut -d' ' -f1)
+check "T11 dcxv 8-thread decode bit-exact" "$dec" "$ref"
+k=$("$B/ffprobe" -v error -select_streams v:0 -show_entries packet=flags -of csv=p=0 "$W/v.mp4" | grep -c K)
+check "T12 dcxv keyframes every 5 frames (12 frames -> 3 keyframes)" "$k" "3"
+echo "   sizes on 12 colour frames: dcx $(stat -c %s "$W/col.mp4") bytes, dcxv $(stat -c %s "$W/v.mp4") bytes"
+
 echo "--- info (not gated)"
 ls -l "$T/all20.mp4" "$W/enc.mov" | awk '{print $5, $NF}'
 "$B/ffprobe" -v error -show_entries stream=codec_name,codec_tag_string,width,height,pix_fmt,r_frame_rate,nb_read_frames -count_frames -of default=nw=1 "$T/all20.mp4"
