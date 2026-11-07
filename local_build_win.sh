@@ -13,7 +13,7 @@ cd ffmpeg
   --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-w32threads \
   --enable-decoder=dcx,rawvideo --enable-encoder=dcx,rawvideo,wrapped_avframe \
   --enable-demuxer=mov,rawvideo --enable-muxer=mov,mp4,rawvideo,framemd5,null \
-  --enable-protocol=file,pipe --extra-cflags=-ffp-contract=off --extra-ldflags=-static > /b/configure.log 2>&1 || { tail -30 /b/configure.log; exit 1; }
+  --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off --extra-ldflags=-static > /b/configure.log 2>&1 || { tail -30 /b/configure.log; exit 1; }
 grep -E "define (CONFIG_FFMPEG|CONFIG_DCX_DECODER|HAVE_W32THREADS) " config.h; make -j"$(nproc)" ffmpeg.exe ffprobe.exe > /b/make.log 2>&1 || { grep -E "error|Error" /b/make.log | head -30; tail -20 /b/make.log; exit 1; }
 mkdir -p /src/out-win && cp ffmpeg.exe ffprobe.exe /src/out-win/
 ls -l /src/out-win

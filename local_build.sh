@@ -12,7 +12,7 @@ cd ffmpeg
 ./configure --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-pthreads \
   --enable-decoder=dcx,rawvideo --enable-encoder=dcx,rawvideo,wrapped_avframe \
   --enable-demuxer=mov,rawvideo --enable-muxer=mov,mp4,rawvideo,framemd5,null \
-  --enable-protocol=file,pipe --extra-cflags=-ffp-contract=off > /b/configure.log 2>&1 || { tail -30 /b/configure.log; exit 1; }
+  --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off > /b/configure.log 2>&1 || { tail -30 /b/configure.log; exit 1; }
 grep -E 'define (CONFIG_FFMPEG|CONFIG_FFPROBE|CONFIG_DCX_DECODER|CONFIG_DCX_ENCODER|HAVE_PTHREADS) ' config.h
 make -j"$(nproc)" ffmpeg ffprobe > /b/make.log 2>&1 || { grep -E "error|Error" /b/make.log | head -30; tail -20 /b/make.log; exit 1; }
 grep -iE "dcx.*warning|warning.*dcx" /b/make.log || echo "no compiler warnings in dcx files"

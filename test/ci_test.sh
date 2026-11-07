@@ -32,6 +32,10 @@ ff -f rawvideo -pix_fmt grayf32le -s 960x540 -r 60 -i "$W/dec.raw" -c:v dcx "$W/
 ff -i "$W/enc.mp4" -f rawvideo -pix_fmt grayf32le "$W/mp4.raw" 2>/dev/null
 check "T6 write .mp4, read back bit-exact" "$(sha256sum "$W/mp4.raw" 2>/dev/null | cut -d' ' -f1)" "$want"
 
+got=$(cat "$W/dec.raw" | "$B/ffmpeg" -hide_banner -loglevel error -f rawvideo -pix_fmt grayf32le -s 960x540 -r 60 -i - -c:v dcx -f mov -movflags frag_keyframe+empty_moov - \
+      | "$B/ffmpeg" -hide_banner -loglevel error -i - -f rawvideo -pix_fmt grayf32le - | sha256sum | cut -d' ' -f1)
+check "T7 stdin/stdout pipes ('-') encode and decode bit-exact" "$got" "$want"
+
 echo "--- info (not gated)"
 ls -l "$T/all20.mp4" "$W/enc.mov" | awk '{print $5, $NF}'
 "$B/ffprobe" -v error -show_entries stream=codec_name,codec_tag_string,width,height,pix_fmt,r_frame_rate,nb_read_frames -count_frames -of default=nw=1 "$T/all20.mp4"
