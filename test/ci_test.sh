@@ -3,7 +3,7 @@
 # usage: bash test/ci_test.sh [ffmpeg build folder]   (default: the ffmpeg folder next to test/, or the current folder)
 # T1-T7  dcx 32-bit depth: decode, identical bytes to the C++ coder, round trip, threads, ffprobe, .mp4, pipes
 # T8-T9  dcx 8-bit colour
-# T10-T12 dcxv colour video (previous-frame prediction): decode, threads, keyframes
+# T10-T14 dcxv colour video (motion-compensated): decode, threads, keyframes, version-1 files, exhaustive search
 set -u
 T="$(cd "$(dirname "$0")" && pwd)"
 B="${1:-}"
@@ -61,7 +61,10 @@ check "T10 dcxv colour video -> decode bit-exact (12 frames)" "$(ff -i "$W/v.mp4
 check "T11 dcxv 8-thread decode bit-exact" "$(ff -threads 8 -i "$W/v.mp4" -f framemd5 - | frames)" "$ref"
 k=$("$B/ffprobe" -v error -select_streams v:0 -show_entries packet=flags -of csv=p=0 "$W/v.mp4" | grep -c K)
 check "T12 dcxv keyframes every 5 frames (12 frames -> 3 keyframes)" "$k" "3"
-echo "   sizes on 12 colour frames: dcx $(fsz "$W/col.mp4") bytes, dcxv $(fsz "$W/v.mp4") bytes"
+check "T13 old dcxv version-1 file still decodes bit-exact" "$(ff -i "$T/bbb12_dcxv_v1.mp4" -f framemd5 - | frames)" "$ref"
+ff -i "$T/bbb12.y4m" -c:v dcxv -me 1 -g 5 -slices 3 "$W/vfull.mp4"
+check "T14 dcxv exhaustive motion search (-me 1) bit-exact" "$(ff -i "$W/vfull.mp4" -f framemd5 - | frames)" "$ref"
+echo "   sizes on 12 colour frames: dcx $(fsz "$W/col.mp4"), dcxv v1 $(fsz "$T/bbb12_dcxv_v1.mp4"), dcxv v2 fast $(fsz "$W/v.mp4"), dcxv v2 exhaustive $(fsz "$W/vfull.mp4") bytes"
 
 echo "--- info (not gated)"
 "$B/ffprobe" -v error -show_entries stream=codec_name,codec_tag_string,width,height,pix_fmt,r_frame_rate -of default=nw=1 "$T/all20.mp4"

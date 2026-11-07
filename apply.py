@@ -34,7 +34,7 @@ edit("libavcodec/codec_desc.c", '    /* various PCM "codecs" */',
      "        .id        = AV_CODEC_ID_DCXV,\n"
      "        .type      = AVMEDIA_TYPE_VIDEO,\n"
      '        .name      = "dcxv",\n'
-     '        .long_name = NULL_IF_CONFIG_SMALL("dcxv lossless 8-bit video (dcx with previous-frame prediction)"),\n'
+     '        .long_name = NULL_IF_CONFIG_SMALL("dcxv lossless 8-bit video (dcx with motion-compensated prediction)"),\n'
      "        .props     = AV_CODEC_PROP_LOSSLESS,\n"
      "    },\n\n", "before")
 edit("libavcodec/allcodecs.c", "extern const FFCodec ff_zmbv_decoder;\n",
