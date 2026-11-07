@@ -55,9 +55,14 @@ FLAGS="--extra-cflags=-ffp-contract=off ${CONFIGURE_FLAGS:-}"
 if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists sdl2 2>/dev/null; then
   FLAGS="$FLAGS --enable-ffplay"; echo "SDL2 found: ffplay will be built"
 fi
-if ! command -v nasm >/dev/null 2>&1 && ! command -v yasm >/dev/null 2>&1; then
-  FLAGS="$FLAGS --disable-x86asm"; echo "nasm not found: building without assembly (slower FFmpeg, same dcx)"
-fi
+case "$(uname -m)" in
+  x86_64|amd64|i?86)   # nasm is only used for FFmpeg's x86 assembly; ARM (Apple silicon) does not need it
+    if ! command -v nasm >/dev/null 2>&1 && ! command -v yasm >/dev/null 2>&1; then
+      FLAGS="$FLAGS --disable-x86asm"
+      echo "note: nasm not installed -> FFmpeg's x86 speed-ups are off (dcx/dcxv unaffected). To enable: brew install nasm / apt install nasm"
+    fi ;;
+  *) echo "CPU $(uname -m): no nasm needed" ;;
+esac
 cd "$SRC"
 # shellcheck disable=SC2086
 ./configure $FLAGS > ffbuild/rebuild_configure.log 2>&1 || { tail -30 ffbuild/rebuild_configure.log; echo "configure failed"; exit 1; }
