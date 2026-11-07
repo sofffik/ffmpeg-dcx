@@ -28,11 +28,14 @@ check "T4 8-thread decode" "$(sha256sum "$W/mt.raw" | cut -d' ' -f1)" "$want"
 
 check "T5 ffprobe codec name" "$("$B/ffprobe" -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$T/all20.mp4")" "dcx"
 
+ff -f rawvideo -pix_fmt grayf32le -s 960x540 -r 60 -i "$W/dec.raw" -c:v dcx "$W/enc.mp4"
+ff -i "$W/enc.mp4" -f rawvideo -pix_fmt grayf32le "$W/mp4.raw" 2>/dev/null
+check "T6 write .mp4, read back bit-exact" "$(sha256sum "$W/mp4.raw" 2>/dev/null | cut -d' ' -f1)" "$want"
+
 echo "--- info (not gated)"
 ls -l "$T/all20.mp4" "$W/enc.mov" | awk '{print $5, $NF}'
 "$B/ffprobe" -v error -show_entries stream=codec_name,codec_tag_string,width,height,pix_fmt,r_frame_rate,nb_read_frames -count_frames -of default=nw=1 "$T/all20.mp4"
 ( time ff -threads 4 -i "$T/all20.mp4" -f null - ) 2>&1 | grep real | sed 's/^/decode 20 frames, 4 threads: /'
 ( time ff -f rawvideo -pix_fmt grayf32le -s 960x540 -r 60 -i "$W/dec.raw" -threads 4 -c:v dcx -f null - ) 2>&1 | grep real | sed 's/^/encode 20 frames, 4 threads: /'
-ff -f rawvideo -pix_fmt grayf32le -s 960x540 -r 60 -i "$W/dec.raw" -c:v dcx -strict -2 "$W/enc.mp4" && echo "mp4 output: ok" || echo "mp4 output: refused by the mp4 muxer (mov output works)"
 rm -rf "$W"
 exit $fail

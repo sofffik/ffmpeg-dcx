@@ -3,3 +3,5 @@ out/
 *.exe
 *.pdb
 *.raw
+out-win/
+local_build*.log

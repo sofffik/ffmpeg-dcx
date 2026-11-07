@@ -26,6 +26,13 @@ jobs:
         run: make -j"$(nproc)" ffmpeg ffprobe
       - name: Test
         run: bash test/ci_test.sh ffmpeg
+      - name: C tool
+        run: |
+          cc -O2 -std=c11 -Wall -ffp-contract=off -o dcxcli cli/dcx.c -pthread
+          ffmpeg/ffmpeg -hide_banner -loglevel error -i test/all20.mp4 -f rawvideo -pix_fmt grayf32le /tmp/a.raw
+          ./dcxcli encode /tmp/a.raw 960 540 /tmp/a.dcx -j 4
+          ./dcxcli verify /tmp/a.raw /tmp/a.dcx
+          ./dcxcli info /tmp/a.dcx
       - name: Save patch and binaries
         if: always()
         run: |
@@ -58,7 +65,7 @@ jobs:
           grep -E 'define (CONFIG_FFMPEG|CONFIG_FFPROBE|CONFIG_DCX_DECODER|CONFIG_DCX_ENCODER|HAVE_W32THREADS) ' config.h || true
       - name: Build
         working-directory: ffmpeg
-        run: make -j"$(nproc)" ffmpeg ffprobe
+        run: make -j"$(nproc)" ffmpeg.exe ffprobe.exe
       - uses: actions/upload-artifact@v4
         with:
           name: ffmpeg-dcx-windows

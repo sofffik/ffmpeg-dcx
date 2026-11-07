@@ -34,4 +34,6 @@ edit("libavcodec/Makefile", "OBJS-$(CONFIG_ZMBV_ENCODER)            += zmbvenc.o
      "OBJS-$(CONFIG_DCX_DECODER)             += dcxdec.o\nOBJS-$(CONFIG_DCX_ENCODER)             += dcxenc.o\n", "after")
 edit("libavformat/isom_tags.c", "    { AV_CODEC_ID_RAWVIDEO, MKTAG('r', 'a', 'w', ' ') }, /* uncompressed RGB */\n",
      "    { AV_CODEC_ID_DCX,      MKTAG('d', 'c', 'x', '1') }, /* dcx lossless float32 depth */\n", "after")
+edit("libavformat/movenc.c", "static const AVCodecTag codec_mp4_tags[] = {\n",
+     "    { AV_CODEC_ID_DCX,             MKTAG('d', 'c', 'x', '1') },\n", "after")
 print("done")

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Cross-compile FFmpeg 7.1 + dcx for Windows (ffmpeg.exe, ffprobe.exe) in a Linux container.
+# usage (from Windows): docker run --rm -v C:/tmp/ffmpeg-dcx:/src alpine:3.20 sh /src/local_build_win.sh
+set -e
+apk add --no-cache build-base python3 git bash coreutils mingw-w64-gcc >/dev/null
+mkdir -p /b && cd /b
+git clone -q --depth 1 --branch n7.1 https://github.com/FFmpeg/FFmpeg.git ffmpeg 2>/dev/null
+cp -r /src/dcx /src/apply.py /b/
+sed -i 's/\r$//' /b/apply.py /b/dcx/*
+python3 apply.py ffmpeg
+cd ffmpeg
+./configure --enable-cross-compile --target-os=mingw32 --arch=x86_64 --cross-prefix=x86_64-w64-mingw32- \
+  --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-w32threads \
+  --enable-decoder=dcx,rawvideo --enable-encoder=dcx,rawvideo,wrapped_avframe \
+  --enable-demuxer=mov,rawvideo --enable-muxer=mov,mp4,rawvideo,framemd5,null \
+  --enable-protocol=file,pipe --extra-cflags=-ffp-contract=off --extra-ldflags=-static > /b/configure.log 2>&1 || { tail -30 /b/configure.log; exit 1; }
+grep -E "define (CONFIG_FFMPEG|CONFIG_DCX_DECODER|HAVE_W32THREADS) " config.h; make -j"$(nproc)" ffmpeg.exe ffprobe.exe > /b/make.log 2>&1 || { grep -E "error|Error" /b/make.log | head -30; tail -20 /b/make.log; exit 1; }
+mkdir -p /src/out-win && cp ffmpeg.exe ffprobe.exe /src/out-win/
+ls -l /src/out-win
