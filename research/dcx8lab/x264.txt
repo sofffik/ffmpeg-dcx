@@ -1,0 +1,3 @@
+tune x264_lossless 12212075
+hold1 x264_lossless 12214899
+hold2 x264_lossless 9321568

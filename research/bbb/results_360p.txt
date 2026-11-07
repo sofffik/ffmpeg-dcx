@@ -1,0 +1,16 @@
+source: /d/bbb-dcx/big_buck_bunny_360p24.y4m  640x360 4:2:0 colour, 24 fps; dcx codes it as one 640x540 image per frame
+1. reference fingerprints of every original frame
+   frames: 14315
+2. encode with dcx (Sofi's ffmpeg), 8 threads
+   time: 43 s, 334.3 fps
+3. decode the dcx file back to colour frames and compare every frame
+   decode time: 38 s, 380.7 fps
+   frames decoded: 14315; identical to the original (colour included): 14315 of 14315  -> PASS bit-exact
+4. standard lossless video codecs on the same frames, for comparison
+   FFV1: 34 s, 415.5 fps
+   x264 lossless: 60 s, 238.3 fps
+5. sizes (raw 8-bit colour = 14315 frames x 640x360 4:2:0)
+   big_buck_bunny_360p24_dcx.mp4: 1764.6 MB, 2.80x smaller than raw (4947 MB), 2.85 bits per colour sample
+   big_buck_bunny_360p24_ffv1.mkv: 1627.0 MB, 3.04x smaller than raw (4947 MB), 2.63 bits per colour sample
+   big_buck_bunny_360p24_x264lossless.mp4: 807.3 MB, 6.13x smaller than raw (4947 MB), 1.31 bits per colour sample
+done

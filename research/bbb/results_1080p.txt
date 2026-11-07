@@ -1,0 +1,19 @@
+source: /d/bbb-dcx/big_buck_bunny_1080p24.y4m  1920x1080 4:2:0 colour, 24 fps (lossless original)
+1. reference fingerprints of every original frame
+   frames: 14315
+2. encode with dcxv (Sofi's ffmpeg), keyframe every 12, 8 slices, 8 threads
+   time: 325 s, 44.0 fps
+3. decode the dcxv file and compare every frame with the original
+   decode time: 242 s, 59.2 fps
+   frames decoded: 14315; identical to the original (colour included): 14315 of 14315  -> PASS bit-exact
+4. standard lossless codecs on the same frames
+   big_buck_bunny_1080p24_ffv1.mkv: 177 s, 80.8 fps
+   big_buck_bunny_1080p24_ffv1best.mkv: 246 s, 58.2 fps
+   big_buck_bunny_1080p24_x264lossless.mp4: 372 s, 38.5 fps
+5. sizes (raw 8-bit colour = 14315 frames x 1920x1080 4:2:0)
+   big_buck_bunny_1080p24_dcxv.mp4: 7800.9 MB, 5.71x smaller than raw (44525 MB), 1.40 bits per colour sample
+   big_buck_bunny_1080p24_ffv1.mkv: 10975.0 MB, 4.06x smaller than raw (44525 MB), 1.97 bits per colour sample
+   big_buck_bunny_1080p24_ffv1best.mkv: 9716.0 MB, 4.58x smaller than raw (44525 MB), 1.75 bits per colour sample
+   big_buck_bunny_1080p24_x264lossless.mp4: 7216.0 MB, 6.17x smaller than raw (44525 MB), 1.30 bits per colour sample
+6. play it:  C:\tmp\ffmpeg-dcx\out-win\ffplay.exe D:\bbb-dcx\big_buck_bunny_1080p24_dcxv.mp4
+done
