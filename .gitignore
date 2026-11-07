@@ -5,3 +5,5 @@ out/
 *.raw
 out-win/
 local_build*.log
+local_build_ffplay.log
+ffplay-*.log
