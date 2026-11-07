@@ -27,3 +27,9 @@ GATE B: smaller than x264 lossless (-qp 0 -preset medium) on BOTH held-out clips
 Diagnostic only (no gate): 96-frame 1080p clips from 120 s (TUNE1080), 60 s and 400 s (HOLD1080a/b). Measure on TUNE1080:
 dcxv in ffmpeg with 1 vs 8 slices; lab without motion vs motion search +-8 / +-16; x264 lossless default.
 Decision gate for the next codec version: smaller than x264 lossless default on the FULL 1080p film, bit-exact.
+
+## Addendum D (2026-11-07, before any B-frame result): B-frames
+lab2.c = dcxv coder + motion (+-8, half pixel) with optional B-frames (I P B P B ...; B blocks: past copy, past+change,
+future copy, average of both). TUNE1080 for checks; HOLD1080a/b scored once.
+GATE D: dcxv with B-frames >= 10 % smaller than x264 lossless veryslow on BOTH held-out 1080p clips, bit-exact
+(stretch goal from Sofi: 20 %).

@@ -62,3 +62,14 @@ Target "20 % smaller than x264" NOT reached: best is 1.1 % below x264 veryslow, 
 | cost of storing that change with each pixel independent | 1.50 bits/pixel |
 The +-1 flicker is random (no spatial pattern), so no prediction can remove it; an exact codec must store it.
 dcxv already spends only 1.16 bits per matched pixel. This floor is why x264, dcxv, x265 land within a few % of each other.
+
+## Addendum D result -- B-frames (lab2.c), 1080p, keyframe every 250, all bit-exact
+| clip | x264 veryslow | x264 medium | dcxv motion+half-pel | dcxv + B-frames | dcxv+B vs veryslow |
+|---|---|---|---|---|---|
+| TUNE1080 | 48,646,292 | 50,083,475 | 48,235,243 | 47,650,836 | -2.0 % |
+| HOLD1080a | 42,987,939 | 43,879,216 | 43,658,508 | 43,759,114 | +1.8 % |
+| HOLD1080b | 35,268,372 | 35,620,254 | 35,639,065 | 35,638,770 | +1.1 % |
+GATE D (>= 10 % smaller than x264 veryslow on both held-out clips): FAIL. B-frames bought -1.2 % on TUNE and nothing on the
+held-out clips. The raw -38 % of "average of previous + next frame" (zero motion, one calm frame) does not survive once
+motion and half-pixel prediction are already used: they capture the same smooth change. At 1080p dcxv ~= x264 medium,
+1-2 % behind x264 veryslow; the random +-1 flicker is the floor for every exact codec on this film.
