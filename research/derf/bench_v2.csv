@@ -1,0 +1,13 @@
+clip,codec,bytes,seconds,bitexact
+crowd_run_1080p50,dcxv2_fast_1slice,154641269,43.7,yes
+crowd_run_1080p50,dcxv2_fast_8slices,154998362,8.9,yes
+elephants_dream_1080p24,dcxv2_fast_1slice,34315344,20.9,yes
+elephants_dream_1080p24,dcxv2_fast_8slices,35083338,4.7,yes
+park_joy_1080p50,dcxv2_fast_1slice,154275816,40.8,yes
+park_joy_1080p50,dcxv2_fast_8slices,154570815,9.0,yes
+pedestrian_area_1080p25,dcxv2_fast_1slice,91042809,32.6,yes
+pedestrian_area_1080p25,dcxv2_fast_8slices,91287344,7.0,yes
+riverbed_1080p25,dcxv2_fast_1slice,111026428,37.8,yes
+riverbed_1080p25,dcxv2_fast_8slices,111275391,8.2,yes
+sunflower_1080p25,dcxv2_fast_1slice,87151688,35.6,yes
+sunflower_1080p25,dcxv2_fast_8slices,87490541,7.7,yes

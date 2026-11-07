@@ -5,18 +5,31 @@ Lossless codecs for FFmpeg 7.1, added to the official source by a small patch:
 | codec | for | how |
 | --- | --- | --- |
 | **dcx** | 32-bit float depth (`grayf32le`), also 8-bit planar colour | every frame on its own; value-plane prediction + context-modelled range coder |
-| **dcxv** | 8-bit colour video (`yuv420p`, `yuv422p`, `yuv444p`, `gray`) | per 16x16 block: own-frame or previous-frame prediction; keyframe every `-g` frames; slice threads |
+| **dcxv** | 8-bit colour video (`yuv420p`, `yuv422p`, `yuv444p`, `gray`) | per 16x16 block: own-frame prediction or the previous frame moved by a half-pixel motion vector; keyframe every `-g` frames; slice threads; `-me 1` = exhaustive search |
 
 Both decode back to the exact original bits. ffplay plays both as normal video.
 
 ## Measured (2026-11-07)
 
-| test | result |
+Lossless, bit-exact on every frame. Six standard Xiph 1080p test videos (crowd_run, park_joy, pedestrian_area,
+riverbed, sunflower, elephants_dream; 100 frames each), all codecs with 8 threads:
+
+| codec | total size | vs x264 veryslow | encode time (600 frames) |
+| --- | --- | --- | --- |
+| **dcxv** (`-g 250 -slices 8`) | **634.7 MB** | **-6.1 %** | **46 s** |
+| dcxv (`-g 250 -slices 1`) | 632.5 MB | -6.4 % | 211 s |
+| x264 lossless veryslow | 675.9 MB | 0 | 89 s |
+| FFV1 (best settings) | 676.0 MB | +0.0 % | 17 s |
+| x265 lossless | 722.1 MB | +6.8 % | 87 s |
+
+dcxv is smallest on 5 of 6 videos (from -1.3 % on crowd_run to -12.8 % on riverbed); on the animated elephants_dream it
+ties x264 (+0.4 % with 8 slices, -1.8 % with 1 slice). Full tables: `research/derf/RESULTS.md`.
+
+| other tests | result |
 | --- | --- |
-| dcx vs original C++ coder, 20 real depth frames | byte-identical 20/20, bit-exact |
-| dcx depth vs other lossless coders (same 20 frames) | 7 % smaller than the production coder; only JPEG-XL effort 10 is smaller (4.6 %), at 13-52 s per frame |
-| dcxv, Big Buck Bunny 360p, two held-out 240-frame clips | **37-39 % smaller than FFV1 at its best settings**; 4-17 % bigger than x264 lossless; bit-exact |
-| FFmpeg tests (`test/ci_test.sh`) | 12/12 pass |
+| dcx depth vs original C++ coder, 20 real frames | byte-identical, bit-exact; 7 % smaller than the production coder |
+| Big Buck Bunny 1080p, full film | bit-exact, 14,315/14,315 frames |
+| FFmpeg tests (`test/ci_test.sh`) | 14/14 pass (Linux, Windows, macOS) |
 
 ## Build
 
@@ -73,7 +86,7 @@ Build note: always keep `-ffp-contract=off`; encoder and decoder must do the sam
 
 ```bash
 # colour video, lossless, plays in ffplay
-ffmpeg -i film.y4m -c:v dcxv -g 12 -slices 8 film.mp4
+ffmpeg -i film.y4m -c:v dcxv -g 250 -slices 8 film.mp4
 ffplay film.mp4
 
 # 32-bit float depth
