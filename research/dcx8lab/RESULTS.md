@@ -49,3 +49,16 @@ Where dcxv's bits go (motion, no half-pel): copied-from-previous pixels 68 % of 
 (pixel noise that changes every frame); spatial pixels 23 % / 23 %; previous+change 9 % / 15 %; side info 0.3 %.
 Tried and too small: search range 16 (no change), 16-input NLMS blend (worse), 4-input NLMS (-0.3 %).
 Target "20 % smaller than x264" NOT reached: best is 1.1 % below x264 veryslow, 4 % below x264 default.
+
+## Why the gains are small: the frames flicker randomly by one level (measured 2026-11-07)
+1080p clip, calmest frame pair (19 -> 20, mean change 0.41 levels; busiest pair 56):
+| | |
+|---|---|
+| pixels unchanged | 64.7 % |
+| pixels changed by exactly +-1 | 32.1 % |
+| changed by 2 / 3 / more | 2.1 % / 0.6 % / 0.5 % |
+| how much a pixel's change resembles its neighbour's (1 same, 0 random) | 0.03 |
+| flat 16x16 areas identical to the previous frame | 1.1 % of 2,029 |
+| cost of storing that change with each pixel independent | 1.50 bits/pixel |
+The +-1 flicker is random (no spatial pattern), so no prediction can remove it; an exact codec must store it.
+dcxv already spends only 1.16 bits per matched pixel. This floor is why x264, dcxv, x265 land within a few % of each other.
