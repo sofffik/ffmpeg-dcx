@@ -1,0 +1,65 @@
+name: build ffmpeg with dcx
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get official FFmpeg 7.1
+        run: git clone --depth 1 --branch n7.1 https://github.com/FFmpeg/FFmpeg.git ffmpeg
+      - name: Add dcx
+        run: python3 apply.py ffmpeg
+      - name: Configure (minimal build)
+        working-directory: ffmpeg
+        run: |
+          ./configure --disable-everything --disable-doc --disable-autodetect --disable-x86asm \
+            --enable-decoder=dcx,rawvideo --enable-encoder=dcx,rawvideo \
+            --enable-demuxer=mov,rawvideo --enable-muxer=mov,mp4,rawvideo,framemd5,null \
+            --enable-protocol=file,pipe --extra-cflags=-ffp-contract=off
+      - name: Build
+        working-directory: ffmpeg
+        run: make -j"$(nproc)" ffmpeg ffprobe
+      - name: Test
+        run: bash test/ci_test.sh ffmpeg
+      - name: Save patch and binaries
+        if: always()
+        run: |
+          mkdir -p out && cp ffmpeg/ffmpeg ffmpeg/ffprobe out/ 2>/dev/null || true
+          (cd ffmpeg && git add -A && git diff --cached) > out/dcx-ffmpeg-n7.1.patch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ffmpeg-dcx-linux
+          path: out/
+
+  windows:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cross-compiler
+        run: sudo apt-get update && sudo apt-get install -y mingw-w64
+      - name: Get official FFmpeg 7.1
+        run: git clone --depth 1 --branch n7.1 https://github.com/FFmpeg/FFmpeg.git ffmpeg
+      - name: Add dcx
+        run: python3 apply.py ffmpeg
+      - name: Configure for Windows
+        working-directory: ffmpeg
+        run: |
+          ./configure --enable-cross-compile --target-os=mingw32 --arch=x86_64 --cross-prefix=x86_64-w64-mingw32- \
+            --disable-everything --disable-doc --disable-autodetect --disable-x86asm \
+            --enable-decoder=dcx,rawvideo --enable-encoder=dcx,rawvideo \
+            --enable-demuxer=mov,rawvideo --enable-muxer=mov,mp4,rawvideo,framemd5,null \
+            --enable-protocol=file,pipe --extra-cflags=-ffp-contract=off --extra-ldflags=-static
+      - name: Build
+        working-directory: ffmpeg
+        run: make -j"$(nproc)" ffmpeg ffprobe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-dcx-windows
+          path: |
+            ffmpeg/ffmpeg.exe
+            ffmpeg/ffprobe.exe

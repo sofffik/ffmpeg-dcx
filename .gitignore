@@ -1,0 +1,5 @@
+ffmpeg/
+out/
+*.exe
+*.pdb
+*.raw
