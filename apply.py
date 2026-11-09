@@ -42,7 +42,9 @@ edit("libavcodec/allcodecs.c", "extern const FFCodec ff_zmbv_decoder;\n",
      "extern const FFCodec ff_dcxv_encoder;\nextern const FFCodec ff_dcxv_decoder;\n", "after")
 edit("libavcodec/Makefile", "OBJS-$(CONFIG_ZMBV_ENCODER)            += zmbvenc.o\n",
      "OBJS-$(CONFIG_DCX_DECODER)             += dcxdec.o\nOBJS-$(CONFIG_DCX_ENCODER)             += dcxenc.o\n"
-     "OBJS-$(CONFIG_DCXV_DECODER)            += dcxvdec.o\nOBJS-$(CONFIG_DCXV_ENCODER)            += dcxvenc.o\n", "after")
+     "OBJS-$(CONFIG_DCXV_DECODER)            += dcxvdec.o\nOBJS-$(CONFIG_DCXV_ENCODER)            += dcxvenc.o\n"
+     "# dcx inner loops are written for the compiler to vectorize; FFmpeg's configure turns that off for gcc\n"
+     "$(SUBDIR)dcxdec.o $(SUBDIR)dcxenc.o $(SUBDIR)dcxvdec.o $(SUBDIR)dcxvenc.o: CFLAGS += -ftree-vectorize\n", "after")
 edit("libavformat/isom_tags.c", "    { AV_CODEC_ID_RAWVIDEO, MKTAG('r', 'a', 'w', ' ') }, /* uncompressed RGB */\n",
      "    { AV_CODEC_ID_DCX,      MKTAG('d', 'c', 'x', '1') }, /* dcx lossless */\n"
      "    { AV_CODEC_ID_DCXV,     MKTAG('d', 'c', 'x', 'v') }, /* dcxv lossless video */\n", "after")

@@ -3,7 +3,8 @@
 # usage: bash test/ci_test.sh [ffmpeg build folder]   (default: the ffmpeg folder next to test/, or the current folder)
 # T1-T7  dcx 32-bit depth: decode, identical bytes to the C++ coder, round trip, threads, ffprobe, .mp4, pipes
 # T8-T9  dcx 8-bit colour
-# T10-T14 dcxv colour video (motion-compensated): decode, threads, keyframes, version-1 files, exhaustive search
+# T10-T15 dcxv colour video (motion-compensated): decode, threads, keyframes, version-1 files, exhaustive search,
+#         packets byte-identical to the reference encoder
 set -u
 T="$(cd "$(dirname "$0")" && pwd)"
 B="${1:-}"
@@ -64,6 +65,8 @@ check "T12 dcxv keyframes every 5 frames (12 frames -> 3 keyframes)" "$k" "3"
 check "T13 old dcxv version-1 file still decodes bit-exact" "$(ff -i "$T/bbb12_dcxv_v1.mp4" -f framemd5 - | frames)" "$ref"
 ff -i "$T/bbb12.y4m" -c:v dcxv -me 1 -g 5 -slices 3 "$W/vfull.mp4"
 check "T14 dcxv exhaustive motion search (-me 1) bit-exact" "$(ff -i "$W/vfull.mp4" -f framemd5 - | frames)" "$ref"
+pk=$(ff -i "$W/v.mp4" -c copy -f framemd5 - | grep -v '^#' | awk -F, '{print $NF}' | tr -d '\r' | hsh)
+check "T15 dcxv packets byte-identical to the reference encoder (speed-ups must not change the bitstream)" "$pk" "$(tr -d '\r\n' < "$T/bbb12_dcxv_v2.pkt.sha256")"
 echo "   sizes on 12 colour frames: dcx $(fsz "$W/col.mp4"), dcxv v1 $(fsz "$T/bbb12_dcxv_v1.mp4"), dcxv v2 fast $(fsz "$W/v.mp4"), dcxv v2 exhaustive $(fsz "$W/vfull.mp4") bytes"
 
 echo "--- info (not gated)"

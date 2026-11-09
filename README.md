@@ -25,11 +25,15 @@ riverbed, sunflower, elephants_dream; 100 frames each), all codecs with 8 thread
 dcxv is smallest on 5 of 6 videos (from -1.3 % on crowd_run to -12.8 % on riverbed); on the animated elephants_dream it
 ties x264 (+0.4 % with 8 slices, -1.8 % with 1 slice). Full tables: `research/derf/RESULTS.md`.
 
+The encode times above are from before the 2026-11-09 speed-up. Since then the encoder needs half the CPU work and runs
+2.3x faster with the same slices, writing the exact same bytes (1080p, 240 frames, 8 slices, 12-thread laptop CPU:
+21.7 -> 47.6 frames/s, 68 -> 33 CPU-seconds). Details: `research/speed/RESULTS.md`.
+
 | other tests | result |
 | --- | --- |
 | dcx depth vs original C++ coder, 20 real frames | byte-identical, bit-exact; 7 % smaller than the production coder |
 | Big Buck Bunny 1080p, full film | bit-exact, 14,315/14,315 frames |
-| FFmpeg tests (`test/ci_test.sh`) | 14/14 pass (Linux, Windows, macOS) |
+| FFmpeg tests (`test/ci_test.sh`) | 15/15 pass (Linux, Windows); macOS passed T1-T14 before T15 was added |
 
 ## Build
 

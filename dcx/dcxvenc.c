@@ -11,6 +11,11 @@
  * Packet: [flags: bit0 keyframe][version 2][format code][slices] then per slice [u32le size][range-coder bytes].
  * A keyframe resets all learned state and uses no previous frame. Other frames code, per 16x16 block, either the
  * spatial prediction or the previous frame displaced by a half-pixel motion vector (plus optional spatial change).
+ *
+ * Threads: the encoder holds one frame back. While the slices of frame N are range coded, the motion search
+ * of frame N+1 runs on other threads (it needs only frames N and N+1, which in lossless coding are the input
+ * frames). Each call therefore has up to 2 x slices independent jobs. The bitstream is the same as coding the
+ * frames one after the other.
  */
 
 #include <stddef.h>
@@ -29,35 +34,48 @@
 
 typedef struct DcxvSlice {
     DcxvModel m[3];
-    uint8_t *modes[3];
-    int8_t *mvx[3], *mvy[3];
+    uint8_t *modes[2][3];             /* two sets: one for the frame being coded, one for the frame being searched */
+    int8_t *mvx[2][3], *mvy[2][3];
     DcxBuf out;
     int y0[3], y1[3];
 } DcxvSlice;
 
+typedef struct DcxvJob {
+    DcxvSlice *sl;
+    int search;                       /* 1 = motion search of the newest frame, 0 = code the pending frame */
+    int plane;                        /* plane searched (searches are split by plane: more, smaller jobs) */
+} DcxvJob;
+
 typedef struct DcxvEncContext {
     const AVClass *class;
     int me;                           /* 0 fast motion search, 1 exhaustive */
-    int nslices, gop, frame_no, code, planes, pw[3], ph[3];
-    uint8_t *prev[3];                 /* copy of the previous frame */
-    const AVFrame *cur;
-    int key;
+    int nslices, gop, code, planes, pw[3], ph[3];
+    AVFrame *ref;                     /* frame before the pending one: the pending frame's reference */
+    AVFrame *pend;                    /* received, searched, not yet coded */
+    AVFrame *next;                    /* received in this call; searched while the pending frame is coded */
+    int64_t pend_no;                  /* frame number of the pending frame */
+    DcxvJob jobs[4 * MAXS];
     DcxvSlice sl[MAXS];
 } DcxvEncContext;
+
+static int is_key(const DcxvEncContext *s, int64_t n) { return n % s->gop == 0; }
 
 static av_cold int dcxv_encode_close(AVCodecContext *avctx)
 {
     DcxvEncContext *s = avctx->priv_data;
-    int i, p;
+    int i, p, k;
     for (i = 0; i < MAXS; i++)
         for (p = 0; p < 3; p++) {
             dcxv_model_free(&s->sl[i].m[p]);
-            av_freep(&s->sl[i].modes[p]);
-            av_freep(&s->sl[i].mvx[p]);
-            av_freep(&s->sl[i].mvy[p]);
+            for (k = 0; k < 2; k++) {
+                av_freep(&s->sl[i].modes[k][p]);
+                av_freep(&s->sl[i].mvx[k][p]);
+                av_freep(&s->sl[i].mvy[k][p]);
+            }
         }
-    for (p = 0; p < 3; p++)
-        av_freep(&s->prev[p]);
+    av_frame_free(&s->ref);
+    av_frame_free(&s->pend);
+    av_frame_free(&s->next);
     return 0;
 }
 
@@ -65,22 +83,23 @@ static av_cold int dcxv_encode_init(AVCodecContext *avctx)
 {
     DcxvEncContext *s = avctx->priv_data;
     const AVPixFmtDescriptor *d = av_pix_fmt_desc_get(avctx->pix_fmt);
-    int i, p, lch = d->log2_chroma_h;
+    int i, p, k, lch = d->log2_chroma_h;
 
     s->code = dcx_format_code(avctx->pix_fmt);
     if (s->code <= 0)
         return AVERROR(EINVAL);
+    s->ref  = av_frame_alloc();
+    s->pend = av_frame_alloc();
+    s->next = av_frame_alloc();
+    if (!s->ref || !s->pend || !s->next)
+        return AVERROR(ENOMEM);
     s->planes = d->nb_components;
     s->gop = avctx->gop_size > 0 ? avctx->gop_size : 12;
     s->nslices = avctx->slices > 0 ? avctx->slices : 4;
     s->nslices = FFMIN(s->nslices, MAXS);
     s->nslices = FFMAX(1, FFMIN(s->nslices, avctx->height / (2 * DCXV_BS)));
-    for (p = 0; p < s->planes; p++) {
+    for (p = 0; p < s->planes; p++)
         dcx_plane_dims(d, avctx->width, avctx->height, p, &s->pw[p], &s->ph[p]);
-        s->prev[p] = av_malloc((size_t)s->pw[p] * s->ph[p]);
-        if (!s->prev[p])
-            return AVERROR(ENOMEM);
-    }
     for (i = 0; i < s->nslices; i++) {
         int y0 = (avctx->height * i / s->nslices) & ~((1 << lch) - 1);
         int y1 = i == s->nslices - 1 ? avctx->height : (avctx->height * (i + 1) / s->nslices) & ~((1 << lch) - 1);
@@ -92,37 +111,53 @@ static av_cold int dcxv_encode_init(AVCodecContext *avctx)
             if (dcxv_model_alloc(&s->sl[i].m[p]) < 0)
                 return AVERROR(ENOMEM);
             nb = (size_t)((s->pw[p] + DCXV_BS - 1) / DCXV_BS) * ((s->sl[i].y1[p] - s->sl[i].y0[p] + DCXV_BS - 1) / DCXV_BS + 1);
-            s->sl[i].modes[p] = av_mallocz(nb);
-            s->sl[i].mvx[p] = av_mallocz(nb);
-            s->sl[i].mvy[p] = av_mallocz(nb);
-            if (!s->sl[i].modes[p] || !s->sl[i].mvx[p] || !s->sl[i].mvy[p])
-                return AVERROR(ENOMEM);
+            for (k = 0; k < 2; k++) {
+                s->sl[i].modes[k][p] = av_mallocz(nb);
+                s->sl[i].mvx[k][p] = av_mallocz(nb);
+                s->sl[i].mvy[k][p] = av_mallocz(nb);
+                if (!s->sl[i].modes[k][p] || !s->sl[i].mvx[k][p] || !s->sl[i].mvy[k][p])
+                    return AVERROR(ENOMEM);
+            }
         }
     }
     return 0;
 }
 
-static int encode_slice(AVCodecContext *avctx, void *arg)
+/* reference view of plane p of frame Q for slice sl, with the vectors of set k */
+static void make_ref(const DcxvEncContext *s, DcxvSlice *sl, const AVFrame *Q, int p, int k, DcxvRef *r)
+{
+    r->Q = Q->data[p]; r->qs = Q->linesize[p]; r->w = s->pw[p]; r->h = s->ph[p];
+    r->mvx = sl->mvx[k][p]; r->mvy = sl->mvy[k][p];
+    r->bw = (s->pw[p] + DCXV_BS - 1) / DCXV_BS; r->y0 = sl->y0[p];
+}
+
+static int slice_job(AVCodecContext *avctx, void *arg)
 {
     DcxvEncContext *s = avctx->priv_data;
-    DcxvSlice *sl = arg;
-    const AVFrame *f = s->cur;
+    const DcxvJob *j = arg;
+    DcxvSlice *sl = j->sl;
+    DcxvRef r;
     DcxCoder c;
     int p;
 
+    if (j->search) {                          /* motion search of frame pend_no + 1 against the pending frame */
+        int k = (int)((s->pend_no + 1) & 1);
+        p = j->plane;
+        make_ref(s, sl, s->pend, p, k, &r);
+        dcxv2_decide(s->next->data[p], s->next->linesize[p], s->pw[p], sl->y1[p], &r, sl->modes[k][p], s->me);
+        return 0;
+    }
     memset(&sl->out, 0, sizeof(sl->out));
     dcx_enc_init(&c, &sl->out);
     for (p = 0; p < s->planes; p++) {
-        uint8_t *P = f->data[p];
-        if (s->key) {
+        int k = (int)(s->pend_no & 1);
+        uint8_t *P = s->pend->data[p];
+        if (is_key(s, s->pend_no)) {
             dcxv_model_reset(&sl->m[p]);
-            dcxv2_code_plane(&c, &sl->m[p], P, f->linesize[p], s->pw[p], sl->y0[p], sl->y1[p], NULL, sl->modes[p], 1);
+            dcxv2_code_plane(&c, &sl->m[p], P, s->pend->linesize[p], s->pw[p], sl->y0[p], sl->y1[p], NULL, sl->modes[k][p], 1);
         } else {
-            DcxvRef r;
-            r.Q = s->prev[p]; r.qs = s->pw[p]; r.w = s->pw[p]; r.h = s->ph[p];
-            r.mvx = sl->mvx[p]; r.mvy = sl->mvy[p]; r.bw = (s->pw[p] + DCXV_BS - 1) / DCXV_BS; r.y0 = sl->y0[p];
-            dcxv2_decide(P, f->linesize[p], s->pw[p], sl->y1[p], &r, sl->modes[p], s->me);
-            dcxv2_code_plane(&c, &sl->m[p], P, f->linesize[p], s->pw[p], sl->y0[p], sl->y1[p], &r, sl->modes[p], 1);
+            make_ref(s, sl, s->ref, p, k, &r);
+            dcxv2_code_plane(&c, &sl->m[p], P, s->pend->linesize[p], s->pw[p], sl->y0[p], sl->y1[p], &r, sl->modes[k][p], 1);
         }
     }
     dcx_enc_flush(&c);
@@ -132,40 +167,60 @@ static int encode_slice(AVCodecContext *avctx, void *arg)
 static int dcxv_encode(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *frame, int *got_packet)
 {
     DcxvEncContext *s = avctx->priv_data;
-    int i, p, y, ret;
+    int i, p, n = 0, ret = 0, coding = s->pend->buf[0] != NULL;
     int64_t size = 4;
     uint8_t *q;
 
-    s->cur = frame;
-    s->key = s->frame_no % s->gop == 0;
-    avctx->execute(avctx, encode_slice, s->sl, NULL, s->nslices, sizeof(DcxvSlice));
-    for (i = 0; i < s->nslices; i++) {
-        if (s->sl[i].out.err) {
-            ret = AVERROR(ENOMEM);
-            goto fail;
+    *got_packet = 0;
+    if (frame && (ret = av_frame_ref(s->next, frame)) < 0)
+        return ret;
+    if (coding)                                /* jobs, longest first: code every slice of the pending frame ... */
+        for (i = 0; i < s->nslices; i++) {
+            s->jobs[n].sl = &s->sl[i]; s->jobs[n].search = 0; s->jobs[n].plane = 0; n++;
         }
-        size += 4 + s->sl[i].out.n;
-    }
-    if ((ret = ff_get_encode_buffer(avctx, pkt, size, 0)) < 0)
-        goto fail;
-    q = pkt->data;
-    *q++ = (uint8_t)s->key;
-    *q++ = 2;                                  /* bitstream version 2: motion vectors */
-    *q++ = (uint8_t)s->code;
-    *q++ = (uint8_t)s->nslices;
-    for (i = 0; i < s->nslices; i++) {
-        AV_WL32(q, (uint32_t)s->sl[i].out.n);
-        q += 4;
-        memcpy(q, s->sl[i].out.d, s->sl[i].out.n);
-        q += s->sl[i].out.n;
-    }
-    for (p = 0; p < s->planes; p++)
-        for (y = 0; y < s->ph[p]; y++)
-            memcpy(s->prev[p] + (size_t)y * s->pw[p], frame->data[p] + (ptrdiff_t)y * frame->linesize[p], s->pw[p]);
-    if (s->key)
-        pkt->flags |= AV_PKT_FLAG_KEY;
-    s->frame_no++;
-    *got_packet = 1;
+    if (frame && coding && !is_key(s, s->pend_no + 1))
+        for (p = 0; p < s->planes; p++)        /* ... and search every plane of every slice of the new frame */
+            for (i = 0; i < s->nslices; i++) {
+                s->jobs[n].sl = &s->sl[i]; s->jobs[n].search = 1; s->jobs[n].plane = p; n++;
+            }
+    if (n)
+        avctx->execute(avctx, slice_job, s->jobs, NULL, n, sizeof(DcxvJob));
+
+    if (coding) {
+        for (i = 0; i < s->nslices; i++) {
+            if (s->sl[i].out.err) {
+                ret = AVERROR(ENOMEM);
+                goto fail;
+            }
+            size += 4 + s->sl[i].out.n;
+        }
+        if ((ret = ff_get_encode_buffer(avctx, pkt, size, 0)) < 0)
+            goto fail;
+        q = pkt->data;
+        *q++ = (uint8_t)is_key(s, s->pend_no);
+        *q++ = 2;                              /* bitstream version 2: motion vectors */
+        *q++ = (uint8_t)s->code;
+        *q++ = (uint8_t)s->nslices;
+        for (i = 0; i < s->nslices; i++) {
+            AV_WL32(q, (uint32_t)s->sl[i].out.n);
+            q += 4;
+            memcpy(q, s->sl[i].out.d, s->sl[i].out.n);
+            q += s->sl[i].out.n;
+        }
+        if (is_key(s, s->pend_no))
+            pkt->flags |= AV_PKT_FLAG_KEY;
+        pkt->pts = pkt->dts = s->pend->pts;
+        pkt->duration = s->pend->duration;
+        if ((ret = ff_encode_reordered_opaque(avctx, pkt, s->pend)) < 0)
+            goto fail;
+        *got_packet = 1;
+        av_frame_unref(s->ref);                /* the coded frame becomes the next frame's reference */
+        av_frame_move_ref(s->ref, s->pend);
+        s->pend_no++;
+    } else if (!frame)
+        av_frame_unref(s->ref);
+    if (frame)
+        av_frame_move_ref(s->pend, s->next);   /* the new frame (already searched) is now pending */
     ret = 0;
 fail:
     for (i = 0; i < s->nslices; i++) {
@@ -193,7 +248,7 @@ const FFCodec ff_dcxv_encoder = {
     CODEC_LONG_NAME("dcxv lossless 8-bit video (dcx with motion-compensated prediction)"),
     .p.type         = AVMEDIA_TYPE_VIDEO,
     .p.id           = AV_CODEC_ID_DCXV,
-    .p.capabilities = AV_CODEC_CAP_DR1 | AV_CODEC_CAP_SLICE_THREADS |
+    .p.capabilities = AV_CODEC_CAP_DR1 | AV_CODEC_CAP_SLICE_THREADS | AV_CODEC_CAP_DELAY |
                       AV_CODEC_CAP_ENCODER_REORDERED_OPAQUE,
     .priv_data_size = sizeof(DcxvEncContext),
     .p.priv_class   = &dcxv_class,
