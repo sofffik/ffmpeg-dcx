@@ -25,9 +25,10 @@ riverbed, sunflower, elephants_dream; 100 frames each), all codecs with 8 thread
 dcxv is smallest on 5 of 6 videos (from -1.3 % on crowd_run to -12.8 % on riverbed); on the animated elephants_dream it
 ties x264 (+0.4 % with 8 slices, -1.8 % with 1 slice). Full tables: `research/derf/RESULTS.md`.
 
-The encode times above are from before the 2026-11-09 speed-up. Since then the encoder needs half the CPU work and runs
-2.3x faster with the same slices, writing the exact same bytes (1080p, 240 frames, 8 slices, 12-thread laptop CPU:
-21.7 -> 47.6 frames/s, 68 -> 33 CPU-seconds). Details: `research/speed/RESULTS.md`.
+The encode times above are from before the 2026-11-09 speed-up. Since then the encoder needs about half the CPU work and,
+by default, uses only a third of the CPU's threads, writing the exact same bytes (1080p, 240 frames, 8 slices,
+12-thread laptop CPU: CPU load 48 % -> 32 %, 15.9 -> 29.7 frames/s). `-workers 64` uses every thread for the most
+speed (45 frames/s, 60 % load). Details: `research/speed/RESULTS.md`.
 
 | other tests | result |
 | --- | --- |
@@ -100,6 +101,8 @@ ffplay -vf "format=gray,lutyuv=y=val*16" depth.mp4     # brightened for viewing 
 ```
 
 `-g`: frames per group (keyframe interval, seek points). `-slices`: parallel slices per frame (more = faster, ~1-2 % bigger).
+`-workers`: threads that encode; default 0 = a third of the CPU's threads (low load), `-workers 64` = full speed.
+The file is the same for any `-workers` value.
 
 ## Files
 

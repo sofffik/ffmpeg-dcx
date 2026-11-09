@@ -57,6 +57,26 @@ Old (`out-win-v2a`) vs new encoder, packet hashes compared: bbb12 `-g 5 -slices 
 `-g 1 -slices 2`; 1080p `-g 250 -slices 8`, `-g 12 -slices 4`; 360p `-g 250 -slices 1`: all identical, and
 packet timestamps identical. `test/ci_test.sh` 15/15 on Windows and on a fresh Linux build.
 
+## Default CPU load (follow-up, same day)
+
+The table above shows the problem: with default settings the faster encoder kept MORE of the CPU busy while running
+(51 % -> 54 %, 4 slices 27 % -> 40 %), although the goal was less CPU. Fix: option `-workers`, default 0 = a third of
+the CPU's threads (4 of 12 here) take the jobs, pulling them longest first; `-workers 64` = every thread.
+
+Measured on a different clip (D: offline): the 12 bbb12 frames scaled up 3x to 1920x1080, looped to 240 frames,
+`-g 250 -slices 8`, mean of 2 interleaved runs, CPU load = CPU-seconds / (time x 12 threads):
+
+| encoder | time | frames/s | CPU-seconds | CPU load |
+| --- | --- | --- | --- | --- |
+| before speed-up | 15.1 s | 15.9 | 87.4 | 48 % |
+| speed-up, all threads (commit 6e2b284) | 5.6 s | 42.7 | 39.8 | 59 % |
+| **now, default** | **8.1 s** | **29.7** | **30.6** | **32 %** |
+| now, `-workers 64` | 5.3 s | 45.0 | 38.2 | 60 % |
+
+Default is now better than before on both: one third less CPU load and 1.9x faster. Output is byte-identical for
+`-workers` 0/1/2/3/5/64 with `-threads` auto/1/4; old-vs-new stress test 45/45 (4 pixel formats, odd sizes, 1-3
+frame clips, `-g 1`/`-g 2`, `-me 1`, motion past the frame edge); `test/ci_test.sh` 15/15.
+
 ## Still possible
 
 - Range coding is now over half the time and is sequential inside a slice. More speed there means a cheaper

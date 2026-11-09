@@ -16,10 +16,14 @@
  * of frame N+1 runs on other threads (it needs only frames N and N+1, which in lossless coding are the input
  * frames). Each call therefore has up to 2 x slices independent jobs. The bitstream is the same as coding the
  * frames one after the other.
+ * By default only a third of the CPU's threads take jobs (option workers): lower CPU load than the old encoder
+ * and still faster. The number of threads never changes the bitstream.
  */
 
+#include <stdatomic.h>
 #include <stddef.h>
 #include "dcxv_core.h"
+#include "libavutil/cpu.h"
 #include "libavutil/imgutils.h"
 #include "libavutil/intreadwrite.h"
 #include "libavutil/mem.h"
@@ -49,6 +53,10 @@ typedef struct DcxvJob {
 typedef struct DcxvEncContext {
     const AVClass *class;
     int me;                           /* 0 fast motion search, 1 exhaustive */
+    int workers;                      /* threads that take jobs; 0 = a third of the CPU's threads */
+    int njobs;
+    atomic_int next_job;              /* next job a worker takes */
+    int wargs[4 * MAXS];
     int nslices, gop, code, planes, pw[3], ph[3];
     AVFrame *ref;                     /* frame before the pending one: the pending frame's reference */
     AVFrame *pend;                    /* received, searched, not yet coded */
@@ -164,6 +172,16 @@ static int slice_job(AVCodecContext *avctx, void *arg)
     return sl->out.err ? AVERROR(ENOMEM) : 0;
 }
 
+/* one of k workers: takes jobs in order (longest first) until none are left */
+static int worker_job(AVCodecContext *avctx, void *arg)
+{
+    DcxvEncContext *s = avctx->priv_data;
+    int i;
+    while ((i = atomic_fetch_add(&s->next_job, 1)) < s->njobs)
+        slice_job(avctx, &s->jobs[i]);
+    return 0;
+}
+
 static int dcxv_encode(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *frame, int *got_packet)
 {
     DcxvEncContext *s = avctx->priv_data;
@@ -183,8 +201,17 @@ static int dcxv_encode(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *fram
             for (i = 0; i < s->nslices; i++) {
                 s->jobs[n].sl = &s->sl[i]; s->jobs[n].search = 1; s->jobs[n].plane = p; n++;
             }
-    if (n)
-        avctx->execute(avctx, slice_job, s->jobs, NULL, n, sizeof(DcxvJob));
+    if (n) {
+        int k = s->workers > 0 ? s->workers : (av_cpu_count() + 2) / 3;
+        k = FFMAX(1, FFMIN(k, avctx->thread_count > 0 ? avctx->thread_count : 1));
+        if (k >= n)
+            avctx->execute(avctx, slice_job, s->jobs, NULL, n, sizeof(DcxvJob));
+        else {
+            s->njobs = n;
+            atomic_store(&s->next_job, 0);
+            avctx->execute(avctx, worker_job, s->wargs, NULL, k, sizeof(int));
+        }
+    }
 
     if (coding) {
         for (i = 0; i < s->nslices; i++) {
@@ -234,6 +261,9 @@ fail:
 static const AVOption options[] = {
     { "me", "motion search: 0 = fast (candidates + diamond), 1 = exhaustive +-8 px", offsetof(DcxvEncContext, me),
       AV_OPT_TYPE_INT, { .i64 = 0 }, 0, 1, VE },
+    { "workers", "threads that encode: 0 = a third of the CPU's threads (default, low CPU load), "
+      "N = up to N (e.g. 64 for full speed). Output is the same for any value", offsetof(DcxvEncContext, workers),
+      AV_OPT_TYPE_INT, { .i64 = 0 }, 0, 1024, VE },
     { NULL }
 };
 static const AVClass dcxv_class = {
