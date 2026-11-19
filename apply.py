@@ -1,6 +1,6 @@
 """Add the dcx codecs to an official FFmpeg source tree (tested on n7.1).
   dcx  : lossless 32-bit float depth (every frame independent) and 8-bit planar colour (intra)
-  dcxv : lossless 8-bit planar colour video with previous-frame prediction (keyframe every -g frames)
+  dcxv : lossless planar colour video, 8-bit and 10-bit, with previous-frame prediction (keyframe every -g frames)
 usage: python3 apply.py <path to ffmpeg source>
 Each edit is anchored on one exact line; the script stops if an anchor is missing or appears more than once."""
 import shutil, sys, pathlib
@@ -17,7 +17,7 @@ def edit(rel, anchor, new, where):
     t = t.replace(anchor, new + anchor if where == "before" else anchor + new)
     p.write_bytes(t.replace("\n", nl).encode("utf-8")); print(f"{rel}: patched")
 
-for f in ("dcx_core.h", "dcx_formats.h", "dcxdec.c", "dcxenc.c", "dcxv_core.h", "dcxvdec.c", "dcxvenc.c"):
+for f in ("dcx_core.h", "dcx_formats.h", "dcxdec.c", "dcxenc.c", "dcxv_core.h", "dcxv_template.h", "dcxvdec.c", "dcxvenc.c"):
     shutil.copy(here / f, src / "libavcodec" / f)
 
 edit("libavcodec/codec_id.h", '    /* various PCM "codecs" */\n    AV_CODEC_ID_FIRST_AUDIO = 0x10000,',
@@ -34,7 +34,7 @@ edit("libavcodec/codec_desc.c", '    /* various PCM "codecs" */',
      "        .id        = AV_CODEC_ID_DCXV,\n"
      "        .type      = AVMEDIA_TYPE_VIDEO,\n"
      '        .name      = "dcxv",\n'
-     '        .long_name = NULL_IF_CONFIG_SMALL("dcxv lossless 8-bit video (dcx with motion-compensated prediction)"),\n'
+     '        .long_name = NULL_IF_CONFIG_SMALL("dcxv lossless video, 8-bit and 10-bit (dcx with motion-compensated prediction)"),\n'
      "        .props     = AV_CODEC_PROP_LOSSLESS,\n"
      "    },\n\n", "before")
 edit("libavcodec/allcodecs.c", "extern const FFCodec ff_zmbv_decoder;\n",

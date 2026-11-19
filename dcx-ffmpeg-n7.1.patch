@@ -31,7 +31,7 @@ index aa0fc47..3701d28 100644
  /* audio codecs */
  extern const FFCodec ff_aac_encoder;
 diff --git a/libavcodec/codec_desc.c b/libavcodec/codec_desc.c
-index 03dea57..58a1714 100644
+index 03dea57..1dd808a 100644
 --- a/libavcodec/codec_desc.c
 +++ b/libavcodec/codec_desc.c
 @@ -1960,6 +1960,21 @@ static const AVCodecDescriptor codec_descriptors[] = {
@@ -49,7 +49,7 @@ index 03dea57..58a1714 100644
 +        .id        = AV_CODEC_ID_DCXV,
 +        .type      = AVMEDIA_TYPE_VIDEO,
 +        .name      = "dcxv",
-+        .long_name = NULL_IF_CONFIG_SMALL("dcxv lossless 8-bit video (dcx with motion-compensated prediction)"),
++        .long_name = NULL_IF_CONFIG_SMALL("dcxv lossless video, 8-bit and 10-bit (dcx with motion-compensated prediction)"),
 +        .props     = AV_CODEC_PROP_LOSSLESS,
 +    },
 +
@@ -366,12 +366,13 @@ index 0000000..6674fa8
 +#endif /* DCX_CORE_H */
 diff --git a/libavcodec/dcx_formats.h b/libavcodec/dcx_formats.h
 new file mode 100755
-index 0000000..fea8060
+index 0000000..f178618
 --- /dev/null
 +++ b/libavcodec/dcx_formats.h
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,47 @@
 +/*
 + * dcx: pixel formats carried in the packet's first byte (0x80 | code). Code 0 = original float32 depth sample.
++ * Codes 1-4 have 8-bit samples (dcx and dcxv). Codes 5-8 have 10-bit samples in 16-bit words (dcxv only).
 + *
 + * This file is part of FFmpeg.
 + *
@@ -387,9 +388,13 @@ index 0000000..fea8060
 +#include "libavutil/pixdesc.h"
 +#include "libavutil/pixfmt.h"
 +
++#define DCX_NFMT8 5                 /* codes below this have 8-bit samples (or are the float32 depth code 0) */
 +static const enum AVPixelFormat dcx_code_fmt[] = {
 +    AV_PIX_FMT_GRAYF32LE, AV_PIX_FMT_YUV420P, AV_PIX_FMT_YUV422P, AV_PIX_FMT_YUV444P, AV_PIX_FMT_GRAY8,
++    AV_PIX_FMT_YUV420P10, AV_PIX_FMT_YUV422P10, AV_PIX_FMT_YUV444P10, AV_PIX_FMT_GRAY10,
 +};
++
++static inline int dcx_code_bits(int code) { return code >= DCX_NFMT8 ? 10 : 8; }
 +
 +static inline int dcx_format_code(enum AVPixelFormat f)
 +{
@@ -414,7 +419,7 @@ index 0000000..fea8060
 +#endif /* AVCODEC_DCX_FORMATS_H */
 diff --git a/libavcodec/dcxdec.c b/libavcodec/dcxdec.c
 new file mode 100755
-index 0000000..ebd8cbe
+index 0000000..6c34a01
 --- /dev/null
 +++ b/libavcodec/dcxdec.c
 @@ -0,0 +1,103 @@
@@ -493,7 +498,7 @@ index 0000000..ebd8cbe
 +        return AVERROR_INVALIDDATA;
 +    if (avpkt->data[0] & 0x80) {                 /* 8-bit planar colour */
 +        int code = avpkt->data[0] & 0x7F;
-+        if (code < 1 || code >= FF_ARRAY_ELEMS(dcx_code_fmt))
++        if (code < 1 || code >= DCX_NFMT8)             /* dcx has no 10-bit mode */
 +            return AVERROR_INVALIDDATA;
 +        avctx->pix_fmt = dcx_code_fmt[code];
 +        if ((ret = dcx_decode_planar(avctx, frame, avpkt->data, avpkt->size)) < 0)
@@ -629,12 +634,12 @@ index 0000000..61d9cf5
 +};
 diff --git a/libavcodec/dcxv_core.h b/libavcodec/dcxv_core.h
 new file mode 100755
-index 0000000..836decd
+index 0000000..0826e04
 --- /dev/null
 +++ b/libavcodec/dcxv_core.h
-@@ -0,0 +1,437 @@
+@@ -0,0 +1,207 @@
 +/*
-+ * dcxv: lossless 8-bit planar video coder (colour), part of dcx.
++ * dcxv: lossless planar video coder (colour, 8-bit and 10-bit samples), part of dcx.
 + * Per frame and per slice: MED prediction or previous-frame prediction chosen per 16x16 block, FFV1-style
 + * 5-gradient contexts with sign folding, FFV1-style symbols, count-based adaptive binary range coding.
 + * Learned state and the previous frame carry over inside a group of frames (keyframe every g frames).
@@ -743,26 +748,142 @@ index 0000000..836decd
 +static inline int dcxv_q5(int d)  { int a = d < 0 ? -d : d, l = (a > 0) + (a > 4); return d < 0 ? -l : l; }
 +static inline int dcxv_med(int a, int b, int c) { int mx = a > b ? a : b, mn = a < b ? a : b; return c >= mx ? mn : c <= mn ? mx : a + b - c; }
 +
++/* ======================= version 2: motion vectors in half pixels ======================= */
++#define DCXV_R      8     /* search range in whole pixels */
++#define DCXV_LAMBDA 4     /* weight of vector bits in the encoder's decision (encoder only; 16 until 2026-11-19, see research/floor/RESULTS.md section 7) */
++#define DCXV_PS  (DCXV_BS + 2)
++#define DCXV_PSZ ((DCXV_BS + 1) * DCXV_PS)
++static inline int dcxv_med3(int a, int b, int c) { return a > b ? (b > c ? b : (a > c ? c : a)) : (a > c ? a : (b > c ? c : b)); }
++
++/* context quantisers for 10-bit samples: the 8-bit thresholds times 4 with exact zero kept as its own level,
++ * because the two extra bits are mostly noise. Part of the 10-bit bitstream (format codes 5-8): never change
++ * them for those codes. Chosen on tuning clips, checked on held-out clips: research/tenbit/RESULTS.md */
++#ifndef DCXV_T10
++#define DCXV_T10 0, 4, 12, 28, 60
++#endif
++#ifndef DCXV_T10B
++#define DCXV_T10B 0, 16
++#endif
++static inline int dcxv_q11_10(int d)
++{
++    static const int t[5] = { DCXV_T10 };
++    int a = d < 0 ? -d : d, l = (a > t[0]) + (a > t[1]) + (a > t[2]) + (a > t[3]) + (a > t[4]);
++    return d < 0 ? -l : l;
++}
++static inline int dcxv_q5_10(int d)
++{
++    static const int t[2] = { DCXV_T10B };
++    int a = d < 0 ? -d : d, l = (a > t[0]) + (a > t[1]);
++    return d < 0 ? -l : l;
++}
++#ifndef DCXV_LAMBDA_10
++#define DCXV_LAMBDA_10 (2 * DCXV_LAMBDA)   /* vector penalty for 10-bit samples (encoder only) */
++#endif
++
++/* 8-bit samples: the original coder, names unchanged */
++#define DCXV_PIXEL    uint8_t
++#define DCXV_PMAX     255
++#define DCXV_PHALF    128
++#define DCXV_Q11(d)   dcxv_q11(d)
++#define DCXV_Q5(d)    dcxv_q5(d)
++#define DCXV_LAMBDA_T DCXV_LAMBDA
++#include "dcxv_template.h"
++#undef DCXV_PIXEL
++#undef DCXV_PMAX
++#undef DCXV_PHALF
++#undef DCXV_Q11
++#undef DCXV_Q5
++#undef DCXV_LAMBDA_T
++
++/* 10-bit samples in 16-bit words: the same coder again, every name ends in _10 (DcxvRef becomes DcxvRef_10) */
++#define DCXV_PIXEL    uint16_t
++#define DCXV_PMAX     1023
++#define DCXV_PHALF    512
++#define DCXV_Q11(d)   dcxv_q11_10(d)
++#define DCXV_Q5(d)    dcxv_q5_10(d)
++#define DCXV_LAMBDA_T DCXV_LAMBDA_10
++#define dcxv_nbrs        dcxv_nbrs_10
++#define dcxv_tpred       dcxv_tpred_10
++#define dcxv_decide      dcxv_decide_10
++#define dcxv_code_plane  dcxv_code_plane_10
++#define DcxvRef          DcxvRef_10
++#define dcxv_px          dcxv_px_10
++#define dcxv_hs          dcxv_hs_10
++#define dcxv_blk         dcxv_blk_10
++#define dcxv_R           dcxv_R_10
++#define dcxv_mc          dcxv_mc_10
++#define dcxv_patch       dcxv_patch_10
++#define dcxv2_tpred      dcxv2_tpred_10
++#define dcxv_mvpred      dcxv_mvpred_10
++#define dcxv_sad         dcxv_sad_10
++#define dcxv_mode_costs  dcxv_mode_costs_10
++#define dcxv2_decide     dcxv2_decide_10
++#define dcxv2_code_plane dcxv2_code_plane_10
++#include "dcxv_template.h"
++#undef dcxv_nbrs
++#undef dcxv_tpred
++#undef dcxv_decide
++#undef dcxv_code_plane
++#undef DcxvRef
++#undef dcxv_px
++#undef dcxv_hs
++#undef dcxv_blk
++#undef dcxv_R
++#undef dcxv_mc
++#undef dcxv_patch
++#undef dcxv2_tpred
++#undef dcxv_mvpred
++#undef dcxv_sad
++#undef dcxv_mode_costs
++#undef dcxv2_decide
++#undef dcxv2_code_plane
++#undef DCXV_PIXEL
++#undef DCXV_PMAX
++#undef DCXV_PHALF
++#undef DCXV_Q11
++#undef DCXV_Q5
++#undef DCXV_LAMBDA_T
++
++#endif /* DCXV_CORE_H */
+diff --git a/libavcodec/dcxv_template.h b/libavcodec/dcxv_template.h
+new file mode 100755
+index 0000000..fb586b2
+--- /dev/null
++++ b/libavcodec/dcxv_template.h
+@@ -0,0 +1,332 @@
++/*
++ * dcxv coder, the part that depends on the sample size. Included by dcxv_core.h once per sample size:
++ *   DCXV_PIXEL   sample type            DCXV_PMAX / DCXV_PHALF   largest sample value / half the range
++ *   DCXV_Q11, DCXV_Q5   context quantisers          DCXV_LAMBDA_T   vector penalty of the encoder
++ * For 8-bit samples this is exactly the original coder. No include guard on purpose.
++ *
++ * This file is part of FFmpeg.
++ *
++ * FFmpeg is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ */
 +/* neighbours of (x, y) inside a slice whose first row is y0 (rows above y0 are not used) */
-+static inline void dcxv_nbrs(const uint8_t *P, ptrdiff_t ls, int w, int x, int y, int y0,
++static inline void dcxv_nbrs(const DCXV_PIXEL *P, ptrdiff_t ls, int w, int x, int y, int y0,
 +                             int *L, int *T, int *TL, int *TR, int *LL, int *TT)
 +{
-+    const uint8_t *row = P + (ptrdiff_t)y * ls, *up = row - ls, *up2 = row - 2 * ls;
-+    if (y == y0) { *L = x > 0 ? row[x - 1] : 128; *T = *TL = *TR = *L; }
++    const DCXV_PIXEL *row = P + (ptrdiff_t)y * ls, *up = row - ls, *up2 = row - 2 * ls;
++    if (y == y0) { *L = x > 0 ? row[x - 1] : DCXV_PHALF; *T = *TL = *TR = *L; }
 +    else { *T = up[x]; *L = x > 0 ? row[x - 1] : *T; *TL = x > 0 ? up[x - 1] : *T; *TR = x < w - 1 ? up[x + 1] : *T; }
 +    *LL = x > 1 ? row[x - 2] : *L;
 +    *TT = y > y0 + 1 ? up2[x] : *T;
 +}
-+static inline int dcxv_tpred(const uint8_t *Q, ptrdiff_t qs, int w, int x, int y, int y0, int mode, int L, int T, int TL)
++static inline int dcxv_tpred(const DCXV_PIXEL *Q, ptrdiff_t qs, int w, int x, int y, int y0, int mode, int L, int T, int TL)
 +{
 +    int qL, qT, qTL, qTR, qLL, qTT, p, q = Q[(ptrdiff_t)y * qs + x];
 +    if (mode == 1) return q;
 +    dcxv_nbrs(Q, qs, w, x, y, y0, &qL, &qT, &qTL, &qTR, &qLL, &qTT);
 +    p = q + dcxv_med(L - qL, T - qT, TL - qTL);
-+    return p < 0 ? 0 : p > 255 ? 255 : p;
++    return p < 0 ? 0 : p > DCXV_PMAX ? DCXV_PMAX : p;
 +}
 +/* encoder: pick a mode per block by sum of absolute errors */
-+static inline void dcxv_decide(const uint8_t *P, ptrdiff_t ls, const uint8_t *Q, ptrdiff_t qs, int w, int y0, int y1, uint8_t *modes)
++static inline void dcxv_decide(const DCXV_PIXEL *P, ptrdiff_t ls, const DCXV_PIXEL *Q, ptrdiff_t qs, int w, int y0, int y1, uint8_t *modes)
 +{
 +    int bw = (w + DCXV_BS - 1) / DCXV_BS, bh = (y1 - y0 + DCXV_BS - 1) / DCXV_BS, bx, by, x, y, m;
 +    for (by = 0; by < bh; by++)
@@ -784,13 +905,13 @@ index 0000000..836decd
 +}
 +
 +/* code rows y0..y1-1 of one plane. Q = previous frame's plane (NULL on keyframes). modes: one per block. */
-+DCX_INLINE void dcxv_code_plane(DcxCoder *c, DcxvModel *m, uint8_t *P, ptrdiff_t ls, int w, int y0, int y1,
-+                                const uint8_t *Q, ptrdiff_t qs, uint8_t *modes, const int enc)
++DCX_INLINE void dcxv_code_plane(DcxCoder *c, DcxvModel *m, DCXV_PIXEL *P, ptrdiff_t ls, int w, int y0, int y1,
++                                const DCXV_PIXEL *Q, ptrdiff_t qs, uint8_t *modes, const int enc)
 +{
 +    int x, y, bw = (w + DCXV_BS - 1) / DCXV_BS;
 +    for (y = y0; y < y1; y++)
 +        for (x = 0; x < w; x++) {
-+            uint8_t *row = P + (ptrdiff_t)y * ls;
++            DCXV_PIXEL *row = P + (ptrdiff_t)y * ls;
 +            int L, T, TL, TR, LL, TT, pred, ctx, sgn = 1, e, mode = 0;
 +            dcxv_nbrs(P, ls, w, x, y, y0, &L, &T, &TL, &TR, &LL, &TT);
 +            if (Q) {
@@ -810,28 +931,25 @@ index 0000000..836decd
 +                int qL, qT, qTL, qTR, qLL, qTT;
 +                pred = dcxv_tpred(Q, qs, w, x, y, y0, mode, L, T, TL);
 +                dcxv_nbrs(Q, qs, w, x, y, y0, &qL, &qT, &qTL, &qTR, &qLL, &qTT);
-+                ctx = (dcxv_q11(L - qL) * 11 + dcxv_q11(T - qT)) * 11 + dcxv_q11(TR - qTR);
++                ctx = (DCXV_Q11(L - qL) * 11 + DCXV_Q11(T - qT)) * 11 + DCXV_Q11(TR - qTR);
 +                if (ctx < 0) { ctx = -ctx; sgn = -1; }
 +                ctx += DCXV_NSP + (mode - 1) * 666;
 +            } else {
 +                pred = dcxv_med(L, T, TL);
-+                ctx = (dcxv_q11(L - TL) * 11 + dcxv_q11(TL - T)) * 11 + dcxv_q11(T - TR);
-+                ctx = (ctx * 5 + dcxv_q5(LL - L)) * 5 + dcxv_q5(TT - T);
++                ctx = (DCXV_Q11(L - TL) * 11 + DCXV_Q11(TL - T)) * 11 + DCXV_Q11(T - TR);
++                ctx = (ctx * 5 + DCXV_Q5(LL - L)) * 5 + DCXV_Q5(TT - T);
 +                if (ctx < 0) { ctx = -ctx; sgn = -1; }
 +            }
-+            if (enc) { e = (row[x] - pred) & 255; if (e >= 128) e -= 256; e *= sgn; }
++            if (enc) { e = (row[x] - pred) & DCXV_PMAX; if (e >= DCXV_PHALF) e -= DCXV_PMAX + 1; e *= sgn; }
 +            else e = 0;
 +            e = dcxv_sym(c, &m->st[ctx], e, enc);
-+            if (!enc) row[x] = (uint8_t)((pred + e * sgn) & 255);
++            if (!enc) row[x] = (DCXV_PIXEL)((pred + e * sgn) & DCXV_PMAX);
 +        }
 +}
 +
-+/* ======================= version 2: motion vectors in half pixels ======================= */
-+#define DCXV_R      8     /* search range in whole pixels */
-+#define DCXV_LAMBDA 4     /* weight of vector bits in the encoder's decision (encoder only; 16 until 2026-11-19, see research/floor/RESULTS.md section 7) */
 +
 +typedef struct DcxvRef {           /* previous frame plane + this slice's block vectors */
-+    const uint8_t *Q; ptrdiff_t qs; int w, h;   /* whole reference plane */
++    const DCXV_PIXEL *Q; ptrdiff_t qs; int w, h;   /* whole reference plane */
 +    int8_t *mvx, *mvy; int bw, y0;
 +} DcxvRef;
 +
@@ -858,28 +976,26 @@ index 0000000..836decd
 +}
 +/* out[j * os + i] = reference sample at pixel (x0 + i, y0 + j) displaced by (vx, vy) half pixels, i < nw, j < nh.
 + * Same values as dcxv_hs; when every sample lies inside the plane it reads rows directly (the compiler vectorizes). */
-+static inline void dcxv_mc(const DcxvRef *r, int x0, int y0, int nw, int nh, int vx, int vy, uint8_t *out, int os)
++static inline void dcxv_mc(const DcxvRef *r, int x0, int y0, int nw, int nh, int vx, int vy, DCXV_PIXEL *out, int os)
 +{
 +    int kx = vx >> 1, ky = vy >> 1, fx = vx & 1, fy = vy & 1, i, j;
 +    if (x0 + kx >= 0 && x0 + kx + nw - 1 + fx < r->w && y0 + ky >= 0 && y0 + ky + nh - 1 + fy < r->h) {
 +        for (j = 0; j < nh; j++) {
-+            const uint8_t *a = r->Q + (ptrdiff_t)(y0 + ky + j) * r->qs + x0 + kx, *b = a + (fy ? r->qs : 0);
-+            uint8_t *d = out + (ptrdiff_t)j * os;
++            const DCXV_PIXEL *a = r->Q + (ptrdiff_t)(y0 + ky + j) * r->qs + x0 + kx, *b = a + (fy ? r->qs : 0);
++            DCXV_PIXEL *d = out + (ptrdiff_t)j * os;
 +            if (!fx && !fy)  for (i = 0; i < nw; i++) d[i] = a[i];
-+            else if (!fy)    for (i = 0; i < nw; i++) d[i] = (uint8_t)((a[i] + a[i + 1] + 1) >> 1);
-+            else if (!fx)    for (i = 0; i < nw; i++) d[i] = (uint8_t)((a[i] + b[i] + 1) >> 1);
-+            else             for (i = 0; i < nw; i++) d[i] = (uint8_t)((a[i] + a[i + 1] + b[i] + b[i + 1] + 2) >> 2);
++            else if (!fy)    for (i = 0; i < nw; i++) d[i] = (DCXV_PIXEL)((a[i] + a[i + 1] + 1) >> 1);
++            else if (!fx)    for (i = 0; i < nw; i++) d[i] = (DCXV_PIXEL)((a[i] + b[i] + 1) >> 1);
++            else             for (i = 0; i < nw; i++) d[i] = (DCXV_PIXEL)((a[i] + a[i + 1] + b[i] + b[i + 1] + 2) >> 2);
 +        }
 +    } else
 +        for (j = 0; j < nh; j++)
 +            for (i = 0; i < nw; i++)
-+                out[(ptrdiff_t)j * os + i] = (uint8_t)dcxv_hs(r, 2 * (x0 + i) + vx, 2 * (y0 + j) + vy);
++                out[(ptrdiff_t)j * os + i] = (DCXV_PIXEL)dcxv_hs(r, 2 * (x0 + i) + vx, 2 * (y0 + j) + vy);
 +}
 +/* a block's displaced reference with one extra column left and right and one extra row above:
 + * the sample for pixel (x, y) at offset (ox, oy) is pt[(y - by0 + 1 + oy) * DCXV_PS + (x - bx0 + 1 + ox)] */
-+#define DCXV_PS  (DCXV_BS + 2)
-+#define DCXV_PSZ ((DCXV_BS + 1) * DCXV_PS)
-+static inline void dcxv_patch(const DcxvRef *r, int bx0, int by0, int bw, int bh, int vx, int vy, uint8_t *pt)
++static inline void dcxv_patch(const DcxvRef *r, int bx0, int by0, int bw, int bh, int vx, int vy, DCXV_PIXEL *pt)
 +{
 +    dcxv_mc(r, bx0 - 1, by0 - 1, bw + 2, bh + 1, vx, vy, pt, DCXV_PS);
 +}
@@ -888,9 +1004,8 @@ index 0000000..836decd
 +    int q = dcxv_R(r, x, y, 0, 0), p;
 +    if (mode == 1) return q;
 +    p = q + dcxv_med(L - dcxv_R(r, x, y, -1, 0), T - dcxv_R(r, x, y, 0, -1), TL - dcxv_R(r, x, y, -1, -1));
-+    return p < 0 ? 0 : p > 255 ? 255 : p;
++    return p < 0 ? 0 : p > DCXV_PMAX ? DCXV_PMAX : p;
 +}
-+static inline int dcxv_med3(int a, int b, int c) { return a > b ? (b > c ? b : (a > c ? c : a)) : (a > c ? a : (b > c ? c : b)); }
 +/* vector prediction from the left, upper and upper-right (or upper-left) blocks of the same slice */
 +static inline void dcxv_mvpred(const DcxvRef *r, const uint8_t *modes, int bx, int by, int *px, int *py)
 +{
@@ -905,14 +1020,14 @@ index 0000000..836decd
 +}
 +
 +/* encoder: copy cost of one block for a vector (half-pixel units), with early exit above `limit` */
-+static inline long dcxv_sad(const uint8_t *P, ptrdiff_t ls, const DcxvRef *r, int x0, int y0, int x1, int y1, int vx, int vy, long limit)
++static inline long dcxv_sad(const DCXV_PIXEL *P, ptrdiff_t ls, const DcxvRef *r, int x0, int y0, int x1, int y1, int vx, int vy, long limit)
 +{
 +    long s = 0; int x, y;
 +    int kx = vx >> 1, ky = vy >> 1, fx = vx & 1, fy = vy & 1, n = x1 - x0;
 +    if (x0 + kx >= 0 && x1 - 1 + kx + fx < r->w && y0 + ky >= 0 && y1 - 1 + ky + fy < r->h) {
 +        for (y = y0; y < y1 && s < limit; y++) {           /* whole block inside the reference: direct rows */
-+            const uint8_t *p = P + (ptrdiff_t)y * ls + x0, *a = r->Q + (ptrdiff_t)(y + ky) * r->qs + x0 + kx;
-+            const uint8_t *b = a + (fy ? r->qs : 0);
++            const DCXV_PIXEL *p = P + (ptrdiff_t)y * ls + x0, *a = r->Q + (ptrdiff_t)(y + ky) * r->qs + x0 + kx;
++            const DCXV_PIXEL *b = a + (fy ? r->qs : 0);
 +            int rs = 0;
 +            if (!fx && !fy)  for (x = 0; x < n; x++) rs += abs(p[x] - a[x]);
 +            else if (!fy)    for (x = 0; x < n; x++) rs += abs(p[x] - ((a[x] + a[x + 1] + 1) >> 1));
@@ -928,27 +1043,27 @@ index 0000000..836decd
 +    return s;
 +}
 +/* encoder: absolute prediction error of one block for mode 0 (spatial), 1 (displaced copy) and 2 (copy + spatial change) */
-+static inline void dcxv_mode_costs(const uint8_t *P, ptrdiff_t ls, int w, const DcxvRef *r, int vx, int vy,
++static inline void dcxv_mode_costs(const DCXV_PIXEL *P, ptrdiff_t ls, int w, const DcxvRef *r, int vx, int vy,
 +                                   int x0, int y0, int x1, int y1, long cost[3])
 +{
-+    uint8_t pt[DCXV_PSZ];
++    DCXV_PIXEL pt[DCXV_PSZ];
 +    long c0 = 0, c1 = 0, c2 = 0; int x, y;
 +    dcxv_patch(r, x0, y0, x1 - x0, y1 - y0, vx, vy, pt);
 +    for (y = y0; y < y1; y++)
 +        for (x = x0; x < x1; x++) {
 +            int L, T, TL, TR, LL, TT, v = P[(ptrdiff_t)y * ls + x], p;
-+            const uint8_t *q = pt + (y - y0 + 1) * DCXV_PS + (x - x0 + 1);
++            const DCXV_PIXEL *q = pt + (y - y0 + 1) * DCXV_PS + (x - x0 + 1);
 +            dcxv_nbrs(P, ls, w, x, y, r->y0, &L, &T, &TL, &TR, &LL, &TT);
 +            c0 += abs(v - dcxv_med(L, T, TL));
 +            c1 += abs(v - q[0]);
 +            p = q[0] + dcxv_med(L - q[-1], T - q[-DCXV_PS], TL - q[-DCXV_PS - 1]);
-+            p = p < 0 ? 0 : p > 255 ? 255 : p;
++            p = p < 0 ? 0 : p > DCXV_PMAX ? DCXV_PMAX : p;
 +            c2 += abs(v - p);
 +        }
 +    cost[0] = c0; cost[1] = c1; cost[2] = c2;
 +}
 +/* encoder: modes and vectors for every block of the slice rows y0..y1-1. full = exhaustive search, else fast search */
-+static inline void dcxv2_decide(const uint8_t *P, ptrdiff_t ls, int w, int y1, DcxvRef *r, uint8_t *modes, int full)
++static inline void dcxv2_decide(const DCXV_PIXEL *P, ptrdiff_t ls, int w, int y1, DcxvRef *r, uint8_t *modes, int full)
 +{
 +    int y0 = r->y0, bh = (y1 - y0 + DCXV_BS - 1) / DCXV_BS, bx, by;
 +    for (by = 0; by < bh; by++)
@@ -960,7 +1075,7 @@ index 0000000..836decd
 +            dcxv_mvpred(r, modes, bx, by, &px, &py);
 +#define TRY(VX, VY) do { int vx_ = (VX), vy_ = (VY);                                                   \
 +                         if (vx_ < -2 * DCXV_R || vx_ > 2 * DCXV_R || vy_ < -2 * DCXV_R || vy_ > 2 * DCXV_R) break; \
-+                         c = (long)DCXV_LAMBDA * (abs(vx_ - px) + abs(vy_ - py));                       \
++                         c = (long)DCXV_LAMBDA_T * (abs(vx_ - px) + abs(vy_ - py));                       \
 +                         c += dcxv_sad(P, ls, r, x0, yy0, x1, yy1, vx_, vy_, best - c);                 \
 +                         if (c < best) { best = c; bvx = vx_; bvy = vy_; } } while (0)
 +            best = 0x7FFFFFFF;
@@ -990,7 +1105,7 @@ index 0000000..836decd
 +            }
 +#undef TRY
 +            r->mvx[b] = (int8_t)bvx; r->mvy[b] = (int8_t)bvy;
-+            vb = (long)DCXV_LAMBDA * (abs(bvx - px) + abs(bvy - py));
++            vb = (long)DCXV_LAMBDA_T * (abs(bvx - px) + abs(bvy - py));
 +            dcxv_mode_costs(P, ls, w, r, bvx, bvy, x0, yy0, x1, yy1, cost);
 +            cost[1] += vb;
 +            cost[2] += vb;
@@ -1002,16 +1117,16 @@ index 0000000..836decd
 +}
 +
 +/* version 2 plane coding: like version 1, plus a vector per temporal block, references sampled at half pixels */
-+DCX_INLINE void dcxv2_code_plane(DcxCoder *c, DcxvModel *m, uint8_t *P, ptrdiff_t ls, int w, int y0, int y1,
++DCX_INLINE void dcxv2_code_plane(DcxCoder *c, DcxvModel *m, DCXV_PIXEL *P, ptrdiff_t ls, int w, int y0, int y1,
 +                                 DcxvRef *r, uint8_t *modes, const int enc)
 +{
 +    int x, y;
 +    /* one displaced-reference patch per block of the current block row, built when the block's vector is known
 +     * (pt == NULL if out of memory: then every sample is computed directly, same values) */
-+    uint8_t *pt = r ? (uint8_t *)malloc((size_t)r->bw * DCXV_PSZ) : NULL;
++    DCXV_PIXEL *pt = r ? (DCXV_PIXEL *)malloc((size_t)r->bw * DCXV_PSZ * sizeof(DCXV_PIXEL)) : NULL;
 +    for (y = y0; y < y1; y++)
 +        for (x = 0; x < w; x++) {
-+            uint8_t *row = P + (ptrdiff_t)y * ls;
++            DCXV_PIXEL *row = P + (ptrdiff_t)y * ls;
 +            int L, T, TL, TR, LL, TT, pred, ctx, sgn = 1, e, mode = 0;
 +            dcxv_nbrs(P, ls, w, x, y, y0, &L, &T, &TL, &TR, &LL, &TT);
 +            if (r) {
@@ -1039,45 +1154,43 @@ index 0000000..836decd
 +                mode = modes[b];
 +            }
 +            if (mode && pt) {
-+                const uint8_t *q = pt + (size_t)(x / DCXV_BS) * DCXV_PSZ + ((y - y0) % DCXV_BS + 1) * DCXV_PS + x % DCXV_BS + 1;
++                const DCXV_PIXEL *q = pt + (size_t)(x / DCXV_BS) * DCXV_PSZ + ((y - y0) % DCXV_BS + 1) * DCXV_PS + x % DCXV_BS + 1;
 +                int qL = q[-1], qT = q[-DCXV_PS];
 +                if (mode == 1) pred = q[0];
 +                else {
 +                    pred = q[0] + dcxv_med(L - qL, T - qT, TL - q[-DCXV_PS - 1]);
-+                    pred = pred < 0 ? 0 : pred > 255 ? 255 : pred;
++                    pred = pred < 0 ? 0 : pred > DCXV_PMAX ? DCXV_PMAX : pred;
 +                }
-+                ctx = (dcxv_q11(L - qL) * 11 + dcxv_q11(T - qT)) * 11 + dcxv_q11(TR - q[-DCXV_PS + 1]);
++                ctx = (DCXV_Q11(L - qL) * 11 + DCXV_Q11(T - qT)) * 11 + DCXV_Q11(TR - q[-DCXV_PS + 1]);
 +                if (ctx < 0) { ctx = -ctx; sgn = -1; }
 +                ctx += DCXV_NSP + (mode - 1) * 666;
 +            } else if (mode) {
 +                pred = dcxv2_tpred(r, mode, x, y, L, T, TL);
-+                ctx = (dcxv_q11(L - dcxv_R(r, x, y, -1, 0)) * 11 + dcxv_q11(T - dcxv_R(r, x, y, 0, -1))) * 11
-+                    + dcxv_q11(TR - dcxv_R(r, x, y, 1, -1));
++                ctx = (DCXV_Q11(L - dcxv_R(r, x, y, -1, 0)) * 11 + DCXV_Q11(T - dcxv_R(r, x, y, 0, -1))) * 11
++                    + DCXV_Q11(TR - dcxv_R(r, x, y, 1, -1));
 +                if (ctx < 0) { ctx = -ctx; sgn = -1; }
 +                ctx += DCXV_NSP + (mode - 1) * 666;
 +            } else {
 +                pred = dcxv_med(L, T, TL);
-+                ctx = (dcxv_q11(L - TL) * 11 + dcxv_q11(TL - T)) * 11 + dcxv_q11(T - TR);
-+                ctx = (ctx * 5 + dcxv_q5(LL - L)) * 5 + dcxv_q5(TT - T);
++                ctx = (DCXV_Q11(L - TL) * 11 + DCXV_Q11(TL - T)) * 11 + DCXV_Q11(T - TR);
++                ctx = (ctx * 5 + DCXV_Q5(LL - L)) * 5 + DCXV_Q5(TT - T);
 +                if (ctx < 0) { ctx = -ctx; sgn = -1; }
 +            }
-+            if (enc) { e = (row[x] - pred) & 255; if (e >= 128) e -= 256; e *= sgn; }
++            if (enc) { e = (row[x] - pred) & DCXV_PMAX; if (e >= DCXV_PHALF) e -= DCXV_PMAX + 1; e *= sgn; }
 +            else e = 0;
 +            e = dcxv_sym(c, &m->st[ctx], e, enc);
-+            if (!enc) row[x] = (uint8_t)((pred + e * sgn) & 255);
++            if (!enc) row[x] = (DCXV_PIXEL)((pred + e * sgn) & DCXV_PMAX);
 +        }
 +    free(pt);
 +}
-+
-+#endif /* DCXV_CORE_H */
 diff --git a/libavcodec/dcxvdec.c b/libavcodec/dcxvdec.c
 new file mode 100755
-index 0000000..4c891b7
+index 0000000..b83009a
 --- /dev/null
 +++ b/libavcodec/dcxvdec.c
-@@ -0,0 +1,198 @@
+@@ -0,0 +1,215 @@
 +/*
-+ * dcxv lossless 8-bit planar video decoder (part of dcx)
++ * dcxv lossless planar video decoder, 8-bit and 10-bit samples (part of dcx)
 + *
 + * This file is part of FFmpeg.
 + *
@@ -1110,7 +1223,7 @@ index 0000000..4c891b7
 +typedef struct DcxvDecContext {
 +    AVFrame *last;                    /* previous output frame (reference) */
 +    AVFrame *cur;
-+    int key, planes, pw[3], ph[3], nslices, ready, w, h, version;
++    int key, planes, pw[3], ph[3], nslices, ready, w, h, version, bits;
 +    enum AVPixelFormat fmt;
 +    DcxvDecSlice sl[MAXS];
 +} DcxvDecContext;
@@ -1190,6 +1303,19 @@ index 0000000..4c891b7
 +    for (p = 0; p < s->planes; p++) {
 +        if (s->key)
 +            dcxv_model_reset(&sl->m[p]);
++        if (s->bits == 10) {                     /* 10-bit samples: 16-bit words, strides counted in samples */
++            uint16_t *P = (uint16_t *)s->cur->data[p];
++            ptrdiff_t ls = s->cur->linesize[p] / 2;
++            if (s->key) {
++                dcxv2_code_plane_10(&c, &sl->m[p], P, ls, s->pw[p], sl->y0[p], sl->y1[p], NULL, sl->modes[p], 0);
++            } else {
++                DcxvRef_10 r;
++                r.Q = (const uint16_t *)s->last->data[p]; r.qs = s->last->linesize[p] / 2; r.w = s->pw[p]; r.h = s->ph[p];
++                r.mvx = sl->mvx[p]; r.mvy = sl->mvy[p]; r.bw = (s->pw[p] + DCXV_BS - 1) / DCXV_BS; r.y0 = sl->y0[p];
++                dcxv2_code_plane_10(&c, &sl->m[p], P, ls, s->pw[p], sl->y0[p], sl->y1[p], &r, sl->modes[p], 0);
++            }
++            continue;
++        }
 +        if (s->version == 1) {                   /* version 1 files: previous frame at the same place */
 +            const uint8_t *Q = s->key ? NULL : s->last->data[p];
 +            dcxv_code_plane(&c, &sl->m[p], s->cur->data[p], s->cur->linesize[p], s->pw[p], sl->y0[p], sl->y1[p],
@@ -1221,10 +1347,14 @@ index 0000000..4c891b7
 +    nslices = b[3];
 +    if (code < 1 || code >= FF_ARRAY_ELEMS(dcx_code_fmt) || nslices < 1 || nslices > MAXS)
 +        return AVERROR_INVALIDDATA;
++    if (s->version == 1 && code >= DCX_NFMT8)   /* version 1 files are 8-bit only */
++        return AVERROR_INVALIDDATA;
++    s->bits = dcx_code_bits(code);
 +    s->key = b[0] & 1;
 +    if (!s->key && !s->last->data[0])
 +        return AVERROR_INVALIDDATA;         /* need a keyframe first */
 +    avctx->pix_fmt = dcx_code_fmt[code];
++    avctx->bits_per_raw_sample = s->bits;
 +    if ((ret = setup(avctx, s, avctx->pix_fmt, nslices)) < 0)
 +        return ret;
 +    for (i = 0; i < nslices; i++) {
@@ -1263,7 +1393,7 @@ index 0000000..4c891b7
 +
 +const FFCodec ff_dcxv_decoder = {
 +    .p.name         = "dcxv",
-+    CODEC_LONG_NAME("dcxv lossless 8-bit video (dcx with motion-compensated prediction)"),
++    CODEC_LONG_NAME("dcxv lossless video, 8-bit and 10-bit (dcx with motion-compensated prediction)"),
 +    .p.type         = AVMEDIA_TYPE_VIDEO,
 +    .p.id           = AV_CODEC_ID_DCXV,
 +    .p.capabilities = AV_CODEC_CAP_DR1 | AV_CODEC_CAP_SLICE_THREADS,
@@ -1275,13 +1405,13 @@ index 0000000..4c891b7
 +    .caps_internal  = FF_CODEC_CAP_INIT_CLEANUP,
 +};
 diff --git a/libavcodec/dcxvenc.c b/libavcodec/dcxvenc.c
-new file mode 100644
-index 0000000..4b77e91
+new file mode 100755
+index 0000000..5edb943
 --- /dev/null
 +++ b/libavcodec/dcxvenc.c
-@@ -0,0 +1,292 @@
+@@ -0,0 +1,322 @@
 +/*
-+ * dcxv lossless 8-bit planar video encoder (part of dcx)
++ * dcxv lossless planar video encoder, 8-bit and 10-bit samples (part of dcx)
 + *
 + * This file is part of FFmpeg.
 + *
@@ -1291,6 +1421,7 @@ index 0000000..4b77e91
 + * version 2.1 of the License, or (at your option) any later version.
 + *
 + * Packet: [flags: bit0 keyframe][version 2][format code][slices] then per slice [u32le size][range-coder bytes].
++ * The format code also gives the sample size: codes 5-8 are 10-bit (dcx_formats.h); 8-bit packets are unchanged.
 + * A keyframe resets all learned state and uses no previous frame. Other frames code, per 16x16 block, either the
 + * spatial prediction or the previous frame displaced by a half-pixel motion vector (plus optional spatial change).
 + *
@@ -1339,7 +1470,7 @@ index 0000000..4b77e91
 +    int njobs;
 +    atomic_int next_job;              /* next job a worker takes */
 +    int wargs[4 * MAXS];
-+    int nslices, gop, code, planes, pw[3], ph[3];
++    int nslices, gop, code, bits, planes, pw[3], ph[3];
 +    AVFrame *ref;                     /* frame before the pending one: the pending frame's reference */
 +    AVFrame *pend;                    /* received, searched, not yet coded */
 +    AVFrame *next;                    /* received in this call; searched while the pending frame is coded */
@@ -1378,6 +1509,7 @@ index 0000000..4b77e91
 +    s->code = dcx_format_code(avctx->pix_fmt);
 +    if (s->code <= 0)
 +        return AVERROR(EINVAL);
++    s->bits = dcx_code_bits(s->code);
 +    s->ref  = av_frame_alloc();
 +    s->pend = av_frame_alloc();
 +    s->next = av_frame_alloc();
@@ -1421,18 +1553,33 @@ index 0000000..4b77e91
 +    r->bw = (s->pw[p] + DCXV_BS - 1) / DCXV_BS; r->y0 = sl->y0[p];
 +}
 +
++/* the same for 10-bit samples: planes are 16-bit words, strides are counted in samples */
++static void make_ref10(const DcxvEncContext *s, DcxvSlice *sl, const AVFrame *Q, int p, int k, DcxvRef_10 *r)
++{
++    r->Q = (const uint16_t *)Q->data[p]; r->qs = Q->linesize[p] / 2; r->w = s->pw[p]; r->h = s->ph[p];
++    r->mvx = sl->mvx[k][p]; r->mvy = sl->mvy[k][p];
++    r->bw = (s->pw[p] + DCXV_BS - 1) / DCXV_BS; r->y0 = sl->y0[p];
++}
++
 +static int slice_job(AVCodecContext *avctx, void *arg)
 +{
 +    DcxvEncContext *s = avctx->priv_data;
 +    const DcxvJob *j = arg;
 +    DcxvSlice *sl = j->sl;
 +    DcxvRef r;
++    DcxvRef_10 r10;
 +    DcxCoder c;
 +    int p;
 +
 +    if (j->search) {                          /* motion search of frame pend_no + 1 against the pending frame */
 +        int k = (int)((s->pend_no + 1) & 1);
 +        p = j->plane;
++        if (s->bits == 10) {
++            make_ref10(s, sl, s->pend, p, k, &r10);
++            dcxv2_decide_10((const uint16_t *)s->next->data[p], s->next->linesize[p] / 2, s->pw[p], sl->y1[p], &r10,
++                            sl->modes[k][p], s->me);
++            return 0;
++        }
 +        make_ref(s, sl, s->pend, p, k, &r);
 +        dcxv2_decide(s->next->data[p], s->next->linesize[p], s->pw[p], sl->y1[p], &r, sl->modes[k][p], s->me);
 +        return 0;
@@ -1442,6 +1589,18 @@ index 0000000..4b77e91
 +    for (p = 0; p < s->planes; p++) {
 +        int k = (int)(s->pend_no & 1);
 +        uint8_t *P = s->pend->data[p];
++        if (s->bits == 10) {
++            uint16_t *P10 = (uint16_t *)P;
++            ptrdiff_t ls = s->pend->linesize[p] / 2;
++            if (is_key(s, s->pend_no)) {
++                dcxv_model_reset(&sl->m[p]);
++                dcxv2_code_plane_10(&c, &sl->m[p], P10, ls, s->pw[p], sl->y0[p], sl->y1[p], NULL, sl->modes[k][p], 1);
++            } else {
++                make_ref10(s, sl, s->ref, p, k, &r10);
++                dcxv2_code_plane_10(&c, &sl->m[p], P10, ls, s->pw[p], sl->y0[p], sl->y1[p], &r10, sl->modes[k][p], 1);
++            }
++            continue;
++        }
 +        if (is_key(s, s->pend_no)) {
 +            dcxv_model_reset(&sl->m[p]);
 +            dcxv2_code_plane(&c, &sl->m[p], P, s->pend->linesize[p], s->pw[p], sl->y0[p], sl->y1[p], NULL, sl->modes[k][p], 1);
@@ -1557,7 +1716,7 @@ index 0000000..4b77e91
 +
 +const FFCodec ff_dcxv_encoder = {
 +    .p.name         = "dcxv",
-+    CODEC_LONG_NAME("dcxv lossless 8-bit video (dcx with motion-compensated prediction)"),
++    CODEC_LONG_NAME("dcxv lossless video, 8-bit and 10-bit (dcx with motion-compensated prediction)"),
 +    .p.type         = AVMEDIA_TYPE_VIDEO,
 +    .p.id           = AV_CODEC_ID_DCXV,
 +    .p.capabilities = AV_CODEC_CAP_DR1 | AV_CODEC_CAP_SLICE_THREADS | AV_CODEC_CAP_DELAY |
@@ -1568,7 +1727,8 @@ index 0000000..4b77e91
 +    FF_CODEC_ENCODE_CB(dcxv_encode),
 +    .close          = dcxv_encode_close,
 +    .p.pix_fmts     = (const enum AVPixelFormat[]){
-+        AV_PIX_FMT_YUV420P, AV_PIX_FMT_YUV422P, AV_PIX_FMT_YUV444P, AV_PIX_FMT_GRAY8, AV_PIX_FMT_NONE
++        AV_PIX_FMT_YUV420P, AV_PIX_FMT_YUV422P, AV_PIX_FMT_YUV444P, AV_PIX_FMT_GRAY8,
++        AV_PIX_FMT_YUV420P10, AV_PIX_FMT_YUV422P10, AV_PIX_FMT_YUV444P10, AV_PIX_FMT_GRAY10, AV_PIX_FMT_NONE
 +    },
 +    .caps_internal  = FF_CODEC_CAP_INIT_CLEANUP,
 +};

@@ -1,5 +1,6 @@
 /*
  * dcx: pixel formats carried in the packet's first byte (0x80 | code). Code 0 = original float32 depth sample.
+ * Codes 1-4 have 8-bit samples (dcx and dcxv). Codes 5-8 have 10-bit samples in 16-bit words (dcxv only).
  *
  * This file is part of FFmpeg.
  *
@@ -15,9 +16,13 @@
 #include "libavutil/pixdesc.h"
 #include "libavutil/pixfmt.h"
 
+#define DCX_NFMT8 5                 /* codes below this have 8-bit samples (or are the float32 depth code 0) */
 static const enum AVPixelFormat dcx_code_fmt[] = {
     AV_PIX_FMT_GRAYF32LE, AV_PIX_FMT_YUV420P, AV_PIX_FMT_YUV422P, AV_PIX_FMT_YUV444P, AV_PIX_FMT_GRAY8,
+    AV_PIX_FMT_YUV420P10, AV_PIX_FMT_YUV422P10, AV_PIX_FMT_YUV444P10, AV_PIX_FMT_GRAY10,
 };
+
+static inline int dcx_code_bits(int code) { return code >= DCX_NFMT8 ? 10 : 8; }
 
 static inline int dcx_format_code(enum AVPixelFormat f)
 {

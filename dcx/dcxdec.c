@@ -73,7 +73,7 @@ static int dcx_decode(AVCodecContext *avctx, AVFrame *frame,
         return AVERROR_INVALIDDATA;
     if (avpkt->data[0] & 0x80) {                 /* 8-bit planar colour */
         int code = avpkt->data[0] & 0x7F;
-        if (code < 1 || code >= FF_ARRAY_ELEMS(dcx_code_fmt))
+        if (code < 1 || code >= DCX_NFMT8)             /* dcx has no 10-bit mode */
             return AVERROR_INVALIDDATA;
         avctx->pix_fmt = dcx_code_fmt[code];
         if ((ret = dcx_decode_planar(avctx, frame, avpkt->data, avpkt->size)) < 0)

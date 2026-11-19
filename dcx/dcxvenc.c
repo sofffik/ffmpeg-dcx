@@ -1,5 +1,5 @@
 /*
- * dcxv lossless 8-bit planar video encoder (part of dcx)
+ * dcxv lossless planar video encoder, 8-bit and 10-bit samples (part of dcx)
  *
  * This file is part of FFmpeg.
  *
@@ -9,6 +9,7 @@
  * version 2.1 of the License, or (at your option) any later version.
  *
  * Packet: [flags: bit0 keyframe][version 2][format code][slices] then per slice [u32le size][range-coder bytes].
+ * The format code also gives the sample size: codes 5-8 are 10-bit (dcx_formats.h); 8-bit packets are unchanged.
  * A keyframe resets all learned state and uses no previous frame. Other frames code, per 16x16 block, either the
  * spatial prediction or the previous frame displaced by a half-pixel motion vector (plus optional spatial change).
  *
@@ -57,7 +58,7 @@ typedef struct DcxvEncContext {
     int njobs;
     atomic_int next_job;              /* next job a worker takes */
     int wargs[4 * MAXS];
-    int nslices, gop, code, planes, pw[3], ph[3];
+    int nslices, gop, code, bits, planes, pw[3], ph[3];
     AVFrame *ref;                     /* frame before the pending one: the pending frame's reference */
     AVFrame *pend;                    /* received, searched, not yet coded */
     AVFrame *next;                    /* received in this call; searched while the pending frame is coded */
@@ -96,6 +97,7 @@ static av_cold int dcxv_encode_init(AVCodecContext *avctx)
     s->code = dcx_format_code(avctx->pix_fmt);
     if (s->code <= 0)
         return AVERROR(EINVAL);
+    s->bits = dcx_code_bits(s->code);
     s->ref  = av_frame_alloc();
     s->pend = av_frame_alloc();
     s->next = av_frame_alloc();
@@ -139,18 +141,33 @@ static void make_ref(const DcxvEncContext *s, DcxvSlice *sl, const AVFrame *Q, i
     r->bw = (s->pw[p] + DCXV_BS - 1) / DCXV_BS; r->y0 = sl->y0[p];
 }
 
+/* the same for 10-bit samples: planes are 16-bit words, strides are counted in samples */
+static void make_ref10(const DcxvEncContext *s, DcxvSlice *sl, const AVFrame *Q, int p, int k, DcxvRef_10 *r)
+{
+    r->Q = (const uint16_t *)Q->data[p]; r->qs = Q->linesize[p] / 2; r->w = s->pw[p]; r->h = s->ph[p];
+    r->mvx = sl->mvx[k][p]; r->mvy = sl->mvy[k][p];
+    r->bw = (s->pw[p] + DCXV_BS - 1) / DCXV_BS; r->y0 = sl->y0[p];
+}
+
 static int slice_job(AVCodecContext *avctx, void *arg)
 {
     DcxvEncContext *s = avctx->priv_data;
     const DcxvJob *j = arg;
     DcxvSlice *sl = j->sl;
     DcxvRef r;
+    DcxvRef_10 r10;
     DcxCoder c;
     int p;
 
     if (j->search) {                          /* motion search of frame pend_no + 1 against the pending frame */
         int k = (int)((s->pend_no + 1) & 1);
         p = j->plane;
+        if (s->bits == 10) {
+            make_ref10(s, sl, s->pend, p, k, &r10);
+            dcxv2_decide_10((const uint16_t *)s->next->data[p], s->next->linesize[p] / 2, s->pw[p], sl->y1[p], &r10,
+                            sl->modes[k][p], s->me);
+            return 0;
+        }
         make_ref(s, sl, s->pend, p, k, &r);
         dcxv2_decide(s->next->data[p], s->next->linesize[p], s->pw[p], sl->y1[p], &r, sl->modes[k][p], s->me);
         return 0;
@@ -160,6 +177,18 @@ static int slice_job(AVCodecContext *avctx, void *arg)
     for (p = 0; p < s->planes; p++) {
         int k = (int)(s->pend_no & 1);
         uint8_t *P = s->pend->data[p];
+        if (s->bits == 10) {
+            uint16_t *P10 = (uint16_t *)P;
+            ptrdiff_t ls = s->pend->linesize[p] / 2;
+            if (is_key(s, s->pend_no)) {
+                dcxv_model_reset(&sl->m[p]);
+                dcxv2_code_plane_10(&c, &sl->m[p], P10, ls, s->pw[p], sl->y0[p], sl->y1[p], NULL, sl->modes[k][p], 1);
+            } else {
+                make_ref10(s, sl, s->ref, p, k, &r10);
+                dcxv2_code_plane_10(&c, &sl->m[p], P10, ls, s->pw[p], sl->y0[p], sl->y1[p], &r10, sl->modes[k][p], 1);
+            }
+            continue;
+        }
         if (is_key(s, s->pend_no)) {
             dcxv_model_reset(&sl->m[p]);
             dcxv2_code_plane(&c, &sl->m[p], P, s->pend->linesize[p], s->pw[p], sl->y0[p], sl->y1[p], NULL, sl->modes[k][p], 1);
@@ -275,7 +304,7 @@ static const AVClass dcxv_class = {
 
 const FFCodec ff_dcxv_encoder = {
     .p.name         = "dcxv",
-    CODEC_LONG_NAME("dcxv lossless 8-bit video (dcx with motion-compensated prediction)"),
+    CODEC_LONG_NAME("dcxv lossless video, 8-bit and 10-bit (dcx with motion-compensated prediction)"),
     .p.type         = AVMEDIA_TYPE_VIDEO,
     .p.id           = AV_CODEC_ID_DCXV,
     .p.capabilities = AV_CODEC_CAP_DR1 | AV_CODEC_CAP_SLICE_THREADS | AV_CODEC_CAP_DELAY |
@@ -286,7 +315,8 @@ const FFCodec ff_dcxv_encoder = {
     FF_CODEC_ENCODE_CB(dcxv_encode),
     .close          = dcxv_encode_close,
     .p.pix_fmts     = (const enum AVPixelFormat[]){
-        AV_PIX_FMT_YUV420P, AV_PIX_FMT_YUV422P, AV_PIX_FMT_YUV444P, AV_PIX_FMT_GRAY8, AV_PIX_FMT_NONE
+        AV_PIX_FMT_YUV420P, AV_PIX_FMT_YUV422P, AV_PIX_FMT_YUV444P, AV_PIX_FMT_GRAY8,
+        AV_PIX_FMT_YUV420P10, AV_PIX_FMT_YUV422P10, AV_PIX_FMT_YUV444P10, AV_PIX_FMT_GRAY10, AV_PIX_FMT_NONE
     },
     .caps_internal  = FF_CODEC_CAP_INIT_CLEANUP,
 };

@@ -1,5 +1,5 @@
 /*
- * dcxv lossless 8-bit planar video decoder (part of dcx)
+ * dcxv lossless planar video decoder, 8-bit and 10-bit samples (part of dcx)
  *
  * This file is part of FFmpeg.
  *
@@ -32,7 +32,7 @@ typedef struct DcxvDecSlice {
 typedef struct DcxvDecContext {
     AVFrame *last;                    /* previous output frame (reference) */
     AVFrame *cur;
-    int key, planes, pw[3], ph[3], nslices, ready, w, h, version;
+    int key, planes, pw[3], ph[3], nslices, ready, w, h, version, bits;
     enum AVPixelFormat fmt;
     DcxvDecSlice sl[MAXS];
 } DcxvDecContext;
@@ -112,6 +112,19 @@ static int decode_slice(AVCodecContext *avctx, void *arg)
     for (p = 0; p < s->planes; p++) {
         if (s->key)
             dcxv_model_reset(&sl->m[p]);
+        if (s->bits == 10) {                     /* 10-bit samples: 16-bit words, strides counted in samples */
+            uint16_t *P = (uint16_t *)s->cur->data[p];
+            ptrdiff_t ls = s->cur->linesize[p] / 2;
+            if (s->key) {
+                dcxv2_code_plane_10(&c, &sl->m[p], P, ls, s->pw[p], sl->y0[p], sl->y1[p], NULL, sl->modes[p], 0);
+            } else {
+                DcxvRef_10 r;
+                r.Q = (const uint16_t *)s->last->data[p]; r.qs = s->last->linesize[p] / 2; r.w = s->pw[p]; r.h = s->ph[p];
+                r.mvx = sl->mvx[p]; r.mvy = sl->mvy[p]; r.bw = (s->pw[p] + DCXV_BS - 1) / DCXV_BS; r.y0 = sl->y0[p];
+                dcxv2_code_plane_10(&c, &sl->m[p], P, ls, s->pw[p], sl->y0[p], sl->y1[p], &r, sl->modes[p], 0);
+            }
+            continue;
+        }
         if (s->version == 1) {                   /* version 1 files: previous frame at the same place */
             const uint8_t *Q = s->key ? NULL : s->last->data[p];
             dcxv_code_plane(&c, &sl->m[p], s->cur->data[p], s->cur->linesize[p], s->pw[p], sl->y0[p], sl->y1[p],
@@ -143,10 +156,14 @@ static int dcxv_decode(AVCodecContext *avctx, AVFrame *frame, int *got_frame, AV
     nslices = b[3];
     if (code < 1 || code >= FF_ARRAY_ELEMS(dcx_code_fmt) || nslices < 1 || nslices > MAXS)
         return AVERROR_INVALIDDATA;
+    if (s->version == 1 && code >= DCX_NFMT8)   /* version 1 files are 8-bit only */
+        return AVERROR_INVALIDDATA;
+    s->bits = dcx_code_bits(code);
     s->key = b[0] & 1;
     if (!s->key && !s->last->data[0])
         return AVERROR_INVALIDDATA;         /* need a keyframe first */
     avctx->pix_fmt = dcx_code_fmt[code];
+    avctx->bits_per_raw_sample = s->bits;
     if ((ret = setup(avctx, s, avctx->pix_fmt, nslices)) < 0)
         return ret;
     for (i = 0; i < nslices; i++) {
@@ -185,7 +202,7 @@ static void dcxv_flush(AVCodecContext *avctx)
 
 const FFCodec ff_dcxv_decoder = {
     .p.name         = "dcxv",
-    CODEC_LONG_NAME("dcxv lossless 8-bit video (dcx with motion-compensated prediction)"),
+    CODEC_LONG_NAME("dcxv lossless video, 8-bit and 10-bit (dcx with motion-compensated prediction)"),
     .p.type         = AVMEDIA_TYPE_VIDEO,
     .p.id           = AV_CODEC_ID_DCXV,
     .p.capabilities = AV_CODEC_CAP_DR1 | AV_CODEC_CAP_SLICE_THREADS,

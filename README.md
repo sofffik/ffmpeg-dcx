@@ -5,7 +5,7 @@ Lossless codecs for FFmpeg 7.1, added to the official source by a small patch:
 | codec | for | how |
 | --- | --- | --- |
 | **dcx** | 32-bit float depth (`grayf32le`), also 8-bit planar colour | every frame on its own; value-plane prediction + context-modelled range coder |
-| **dcxv** | 8-bit colour video (`yuv420p`, `yuv422p`, `yuv444p`, `gray`) | per 16x16 block: own-frame prediction or the previous frame moved by a half-pixel motion vector; keyframe every `-g` frames; slice threads; `-me 1` = exhaustive search |
+| **dcxv** | 8-bit and 10-bit colour video (`yuv420p`, `yuv422p`, `yuv444p`, `gray`, and the same four with `10le`) | per 16x16 block: own-frame prediction or the previous frame moved by a half-pixel motion vector; keyframe every `-g` frames; slice threads; `-me 1` = exhaustive search |
 
 Both decode back to the exact original bits. ffplay plays both as normal video.
 
@@ -38,12 +38,13 @@ speed (45 frames/s, 60 % load). Details: `research/speed/RESULTS.md`.
 | --- | --- |
 | dcx depth vs original C++ coder, 20 real frames | byte-identical, bit-exact; 7 % smaller than the production coder |
 | Big Buck Bunny 1080p, full film | bit-exact, 14,315/14,315 frames |
-| FFmpeg tests (`test/ci_test.sh`) | 15/15 pass (Linux, Windows); macOS passed T1-T14 before T15 was added |
+| FFmpeg tests (`test/ci_test.sh`) | 20/20 pass (Linux, Windows), T16-T20 are the 10-bit tests; macOS passed T1-T14 before T15 was added |
+| dcxv 10-bit (added 2026-11-19) | bit-exact on every test clip; 8-bit files are byte-identical to before. First sizes, on 10-bit clips made from the 8-bit ones: x264 veryslow +4.8 %, x265 +6.8 %, FFV1 +22.3 % bigger than dcxv in total (`research/tenbit/RESULTS.md`); not yet measured on native 10-bit footage |
 
 ## Build
 
 **Quickest:** `./rebuild.sh` (Linux, macOS). It pulls the latest commits, gets or resets FFmpeg 7.1, adds dcx + dcxv,
-configures, builds and runs the 12 tests. A second run only rebuilds what changed. Options: `--no-pull`, `--clean`
+configures, builds and runs the tests. A second run only rebuilds what changed. Options: `--no-pull`, `--clean`
 (fresh FFmpeg clone), `--no-test`; extra configure options via `CONFIGURE_FLAGS="..." ./rebuild.sh`.
 
 ### By hand
@@ -61,7 +62,7 @@ cd ffmpeg
 ./configure --extra-cflags=-ffp-contract=off          # add --enable-ffplay if SDL2 is installed
 make -j"$(nproc)"
 ./ffmpeg -hide_banner -encoders | grep dcx            # should list dcx and dcxv
-bash ../test/ci_test.sh .                             # 12 tests, all PASS
+bash ../test/ci_test.sh .                             # 20 tests, all PASS
 ```
 
 This full build keeps all of FFmpeg's normal codecs and formats, so dcx/dcxv work next to H.264, AV1, FFV1 and so on.
@@ -83,7 +84,7 @@ Easiest: Docker Desktop. From a Git Bash or PowerShell prompt in the cloned fold
 ```bash
 docker run --rm -v "$(pwd):/src" alpine:3.20 sh /src/local_build_win.sh          # -> out-win/ffmpeg.exe, ffprobe.exe
 docker run --rm -v "$(pwd):/src" alpine:3.20 sh /src/local_build_ffplay_win.sh   # -> out-win/ffplay.new.exe (rename to ffplay.exe)
-docker run --rm -v "$(pwd):/src" alpine:3.20 sh /src/local_build.sh              # Linux build + the 12 tests
+docker run --rm -v "$(pwd):/src" alpine:3.20 sh /src/local_build.sh              # Linux build + the tests
 ```
 
 These Docker builds are minimal (only the formats the tests need: mov/mp4, y4m, raw). For a full Windows build use MSYS2 with
@@ -97,6 +98,9 @@ Build note: always keep `-ffp-contract=off`; encoder and decoder must do the sam
 # colour video, lossless, plays in ffplay
 ffmpeg -i film.y4m -c:v dcxv -g 250 -slices 8 film.mp4
 ffplay film.mp4
+
+# 10-bit input works the same way (yuv420p10le, yuv422p10le, yuv444p10le, gray10le)
+ffmpeg -i master10.y4m -c:v dcxv -g 250 -slices 8 master10.mp4
 
 # 32-bit float depth
 ffmpeg -f rawvideo -pix_fmt grayf32le -s 960x540 -r 60 -i depth.raw -c:v dcx depth.mp4
@@ -113,11 +117,11 @@ The file is the same for any `-workers` value.
 | path | what |
 | --- | --- |
 | `dcx/dcx_core.h` | dcx coder (C, no dependencies, usable from C and C++) |
-| `dcx/dcxv_core.h` | dcxv coder |
+| `dcx/dcxv_core.h`, `dcx/dcxv_template.h` | dcxv coder: the shared part, and the part compiled once for 8-bit and once for 10-bit samples |
 | `dcx/dcxdec.c`, `dcxenc.c`, `dcxvdec.c`, `dcxvenc.c`, `dcx_formats.h` | FFmpeg decoders/encoders |
-| `apply.py` | adds dcx + dcxv to an FFmpeg 7.1 tree (9 files) |
+| `apply.py` | adds dcx + dcxv to an FFmpeg 7.1 tree (8 new files, 6 edited) |
 | `cli/dcx.c` | stand-alone C tool for depth (`.dcx` files) |
-| `test/` | depth test file, Big Buck Bunny 12-frame clip, `ci_test.sh` |
+| `test/` | depth test file, Big Buck Bunny 12-frame clip and a 6-frame 10-bit clip made from it, `ci_test.sh` |
 
 Test clip `test/bbb12.y4m`: Big Buck Bunny, (c) copyright 2008 Blender Foundation, www.bigbuckbunny.org, CC-BY 3.0.
 

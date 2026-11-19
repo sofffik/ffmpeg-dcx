@@ -5,6 +5,7 @@
 # T8-T9  dcx 8-bit colour
 # T10-T15 dcxv colour video (motion-compensated): decode, threads, keyframes, version-1 files, exhaustive search,
 #         packets byte-identical to the reference encoder
+# T16-T20 dcxv 10-bit: 4:2:0 round trip, threads, exhaustive search, 4:2:2 / 4:4:4 / grey, packets identical to the reference
 set -u
 T="$(cd "$(dirname "$0")" && pwd)"
 B="${1:-}"
@@ -68,6 +69,29 @@ check "T14 dcxv exhaustive motion search (-me 1) bit-exact" "$(ff -i "$W/vfull.m
 pk=$(ff -i "$W/v.mp4" -c copy -f framemd5 - | grep -v '^#' | awk -F, '{print $NF}' | tr -d '\r' | hsh)
 check "T15 dcxv packets byte-identical to the reference encoder (speed-ups must not change the bitstream)" "$pk" "$(tr -d '\r\n' < "$T/bbb12_dcxv_v2.pkt.sha256")"
 echo "   sizes on 12 colour frames: dcx $(fsz "$W/col.mp4"), dcxv v1 $(fsz "$T/bbb12_dcxv_v1.mp4"), dcxv v2 fast $(fsz "$W/v.mp4"), dcxv v2 exhaustive $(fsz "$W/vfull.mp4") bytes"
+
+# dcxv 10-bit: 6 frames of Big Buck Bunny 320x180 with true 10-bit samples (each one the sum of 2x2 8-bit samples)
+S10=320x180
+t10() { ff -f rawvideo -pix_fmt "$1" -s "$S10" -r 24 -i "$T/bbb6_10bit.yuv" "${@:2}"; }
+ref10=$(t10 yuv420p10le -f framemd5 - | frames)
+t10 yuv420p10le -c:v dcxv -g 4 -slices 3 "$W/v10.mp4"
+nfr() { grep -vc '^#'; }                          # number of frames in a framemd5 listing
+check "T16 dcxv 10-bit 4:2:0 -> decode bit-exact (6 frames)" "$(ff -i "$W/v10.mp4" -f framemd5 - | frames) $(ff -i "$W/v10.mp4" -f framemd5 - | nfr) frames" "$ref10 6 frames"
+pf10=$("$B/ffprobe" -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 "$W/v10.mp4" | tr -d '\r')
+check "T17 dcxv 10-bit 8-thread decode bit-exact, pixel format $pf10" "$(ff -threads 8 -i "$W/v10.mp4" -f framemd5 - | frames)$pf10" "${ref10}yuv420p10le"
+t10 yuv420p10le -c:v dcxv -me 1 -g 4 -slices 3 "$W/v10full.mp4"
+check "T18 dcxv 10-bit exhaustive motion search (-me 1) bit-exact" "$(ff -i "$W/v10full.mp4" -f framemd5 - | frames)" "$ref10"
+got10=""; want10=""
+for pfn in yuv422p10le:9:320x90 yuv444p10le:3:320x180 gray10le:9:320x180; do   # the same samples read in the other 10-bit
+  pf=${pfn%%:*}; n=${pfn#*:}; S10=${n#*:}; n=${n%:*}                           # layouts, sized so the file is whole frames
+  t10 $pf -frames:v $n -c:v dcxv -g 4 -slices 2 "$W/v10_$pf.mp4"
+  got10="$got10$(ff -i "$W/v10_$pf.mp4" -f framemd5 - | frames) $(ff -i "$W/v10_$pf.mp4" -f framemd5 - | nfr) "
+  want10="$want10$(t10 $pf -frames:v $n -f framemd5 - | frames) $n "
+done
+check "T19 dcxv 10-bit 4:2:2, 4:4:4 and grey -> decode bit-exact" "$got10" "$want10"
+pk10=$(ff -i "$W/v10.mp4" -c copy -f framemd5 - | grep -v '^#' | awk -F, '{print $NF}' | tr -d '\r' | hsh)
+check "T20 dcxv 10-bit packets byte-identical to the reference encoder" "$pk10" "$(tr -d '\r\n' < "$T/bbb6_10bit_dcxv.pkt.sha256")"
+echo "   sizes on 6 10-bit frames (raw 1036800 bytes): dcxv fast $(fsz "$W/v10.mp4"), exhaustive $(fsz "$W/v10full.mp4") bytes"
 
 echo "--- info (not gated)"
 "$B/ffprobe" -v error -show_entries stream=codec_name,codec_tag_string,width,height,pix_fmt,r_frame_rate -of default=nw=1 "$T/all20.mp4"
