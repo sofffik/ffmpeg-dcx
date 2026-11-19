@@ -60,8 +60,13 @@ Target "20 % smaller than x264" NOT reached: best is 1.1 % below x264 veryslow, 
 | how much a pixel's change resembles its neighbour's (1 same, 0 random) | 0.03 |
 | flat 16x16 areas identical to the previous frame | 1.1 % of 2,029 |
 | cost of storing that change with each pixel independent | 1.50 bits/pixel |
-The +-1 flicker is random (no spatial pattern), so no prediction can remove it; an exact codec must store it.
-dcxv already spends only 1.16 bits per matched pixel. This floor is why x264, dcxv, x265 land within a few % of each other.
+The +-1 flicker has no SIGNED spatial pattern, so no predictor of this family can guess its value; an exact codec must
+store it. dcxv already spends only 1.16 bits per matched pixel, against a 1.50 bits/pixel independent-pixel cost.
+SCOPE: this was measured only against block-motion + spatial-gradient predictors (dcxv, x264, x265, FFV1, AV1, VP9).
+It is NOT a floor for every exact codec. It says nothing about method families that were not run here -- JPEG-XL
+(modular/MA-tree), CM/mixing coders, multi-reference noise averaging, or signal-dependent (heteroscedastic) noise
+models. Zero SIGNED correlation does not imply zero MAGNITUDE correlation, and only the magnitude side bounds what a
+better context model can still take out. See research/floor/ for the re-measurement.
 
 ## Addendum D result -- B-frames (lab2.c), 1080p, keyframe every 250, all bit-exact
 | clip | x264 veryslow | x264 medium | dcxv motion+half-pel | dcxv + B-frames | dcxv+B vs veryslow |
@@ -72,4 +77,5 @@ dcxv already spends only 1.16 bits per matched pixel. This floor is why x264, dc
 GATE D (>= 10 % smaller than x264 veryslow on both held-out clips): FAIL. B-frames bought -1.2 % on TUNE and nothing on the
 held-out clips. The raw -38 % of "average of previous + next frame" (zero motion, one calm frame) does not survive once
 motion and half-pixel prediction are already used: they capture the same smooth change. At 1080p dcxv ~= x264 medium,
-1-2 % behind x264 veryslow; the random +-1 flicker is the floor for every exact codec on this film.
+1-2 % behind x264 veryslow; the random +-1 flicker is what bounds this family of predictors on this film -- not a
+floor for every exact codec (see the SCOPE note above).
