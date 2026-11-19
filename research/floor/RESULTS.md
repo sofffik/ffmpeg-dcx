@@ -234,6 +234,16 @@ CHANGE MADE 2026-11-19, kept as a SEPARATE VERSION on branch `penalty4` (main st
 NOT yet done: the full 9-clip benchmark, and a penalty that adapts to the content (the fixed lower value
 costs noisy clips about 0.1-0.2 %).
 
+## 8. What is left on the Elephants Dream pan after the penalty change (2026-11-19)
+
+With penalty 4 the title pan is about level with x265 instead of 10 % behind x264. The rest, measured:
+- Slices. 10-bit version of the pan (960x540), harness: 1 slice -0.2 % vs x264 veryslow and +0.8 % vs x265;
+  8 slices +0.7 % and +1.7 %. On the 8-bit 1080p sections 8 slices cost 1.2-1.6 % against 1 slice. Each slice
+  has its own models and no prediction across its border, which weighs more on clean footage.
+- Block edges. `test1080b.py` on frames 480-487 (brightness, lab): OBMC -1.65 %, per-block 1-ref vs 3-ref
+  -0.04 %, both -1.72 %. Extra references do nothing on this scene; blending neighbouring blocks' predictions
+  recovers about what is left against x265. OBMC is not in the codec.
+
 NOT MEASURED, and the only families with 20 %-class headroom left:
 - lossless recompression of material that has already been through a lossy codec (recover the transform and
   quantiser instead of predicting pixels) -- the one idea here that is a different method family rather than

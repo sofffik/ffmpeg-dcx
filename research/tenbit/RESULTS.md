@@ -71,4 +71,34 @@ dcxv is smallest on 5 of 7; x265 wins the pan by 1.7 % and FFV1 wins riverbed by
 
 Limits of this comparison: the clips are derived from 8-bit footage (a native 10-bit camera has more noise in
 the low bits), they are 960x540 and 8-24 frames long, and three of them were used to choose the thresholds.
-To do: the same table on native 10-bit clips, and 10-bit in the 9-clip benchmark.
+Superseded by the native-footage table below; still to do: 10-bit in the 9-clip benchmark.
+
+## Native 10-bit footage (2026-11-19, later the same day)
+
+Nine 1080p 10-bit 4:2:0 clips from the AOM common test set on media.xiph.org (a2_2k and hdr2_2k), first 12 frames
+of each: seven camera clips, MeridianShore (HDR camera) and SolLevanteDragons (HDR animation). None of them was
+used to choose anything. dcxv from the ffmpeg build, `-g 250 -slices 8`; every dcxv file decoded and compared
+bit-exact; x264, x265 and FFV1 checked lossless on every clip. How much BIGGER each rival's file is:
+
+| clip | dcxv | x264 veryslow | x264 medium | x265 | FFV1 |
+|---|---|---|---|---|---|
+| Aerial3200 | 22.42 MiB | +2.4 % | +2.8 % | +2.7 % | +11.0 % |
+| Boat | 19.88 MiB | +4.4 % | +5.4 % | +1.8 % | +22.2 % |
+| DinnerSceneCropped | 23.54 MiB | +9.8 % | +10.4 % | +12.5 % | -0.5 % |
+| FoodMarket | 22.99 MiB | +7.6 % | +8.1 % | +10.0 % | +0.3 % |
+| MeridianShore | 18.38 MiB | +7.2 % | +7.7 % | +8.6 % | +4.0 % |
+| RitualDance | 13.55 MiB | +8.7 % | +9.2 % | +14.3 % | +4.3 % |
+| SolLevanteDragons | 14.22 MiB | +7.9 % | +7.9 % | +16.4 % | +1.6 % |
+| ToddlerFountain | 24.85 MiB | +10.6 % | +11.3 % | +16.2 % | -0.6 % |
+| TunnelFlag | 21.25 MiB | +3.1 % | +4.2 % | +4.9 % | +3.5 % |
+| all nine | 181.08 MiB | +6.8 % | +7.4 % | +9.4 % | +5.0 % |
+
+dcxv is smaller than x264 and x265 on all nine and smallest overall on seven; FFV1 is 0.5 % and 0.6 % smaller on
+the two noisiest clips (DinnerSceneCropped, ToddlerFountain).
+
+Threshold check on the same nine clips (harness, 8 slices, total bytes against the chosen table 0,4,12,28,60):
+the 8-bit table +1.10 %, the x2 table +0.51 %, an x8 table (0,8,24,56,120 / 0,32) -0.13 % overall but +1.43 % on
+the animation. The chosen table stands; no format change.
+
+Limits: 12 frames per clip, so one frame in twelve is a keyframe, which is far more than in a real encode
+(`-g 250`) and favours the per-frame coder FFV1. Longer runs of these clips belong in the 9-clip benchmark.

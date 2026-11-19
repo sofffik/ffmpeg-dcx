@@ -39,7 +39,7 @@ speed (45 frames/s, 60 % load). Details: `research/speed/RESULTS.md`.
 | dcx depth vs original C++ coder, 20 real frames | byte-identical, bit-exact; 7 % smaller than the production coder |
 | Big Buck Bunny 1080p, full film | bit-exact, 14,315/14,315 frames |
 | FFmpeg tests (`test/ci_test.sh`) | 20/20 pass (Linux, Windows), T16-T20 are the 10-bit tests; macOS passed T1-T14 before T15 was added |
-| dcxv 10-bit (added 2026-11-19) | bit-exact on every test clip; 8-bit files are byte-identical to before. First sizes, on 10-bit clips made from the 8-bit ones: x264 veryslow +4.8 %, x265 +6.8 %, FFV1 +22.3 % bigger than dcxv in total (`research/tenbit/RESULTS.md`); not yet measured on native 10-bit footage |
+| dcxv 10-bit (added 2026-11-19) | bit-exact on every test clip; 8-bit files are byte-identical to before. On nine native 10-bit 1080p clips (first 12 frames each): x264 veryslow +6.8 %, x265 +9.4 %, FFV1 +5.0 % bigger than dcxv in total; dcxv smaller than x264 and x265 on all nine, FFV1 0.5-0.6 % smaller on two (`research/tenbit/RESULTS.md`) |
 
 ## Build
 
