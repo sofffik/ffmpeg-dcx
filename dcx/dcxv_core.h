@@ -193,7 +193,7 @@ DCX_INLINE void dcxv_code_plane(DcxCoder *c, DcxvModel *m, uint8_t *P, ptrdiff_t
 
 /* ======================= version 2: motion vectors in half pixels ======================= */
 #define DCXV_R      8     /* search range in whole pixels */
-#define DCXV_LAMBDA 16    /* weight of vector bits in the encoder's decision */
+#define DCXV_LAMBDA 4     /* weight of vector bits in the encoder's decision (encoder only; 16 until 2026-11-19, see research/floor/RESULTS.md section 7) */
 
 typedef struct DcxvRef {           /* previous frame plane + this slice's block vectors */
     const uint8_t *Q; ptrdiff_t qs; int w, h;   /* whole reference plane */

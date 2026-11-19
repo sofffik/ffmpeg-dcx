@@ -828,7 +828,7 @@ index 0000000..836decd
 +
 +/* ======================= version 2: motion vectors in half pixels ======================= */
 +#define DCXV_R      8     /* search range in whole pixels */
-+#define DCXV_LAMBDA 16    /* weight of vector bits in the encoder's decision */
++#define DCXV_LAMBDA 4     /* weight of vector bits in the encoder's decision (encoder only; 16 until 2026-11-19, see research/floor/RESULTS.md section 7) */
 +
 +typedef struct DcxvRef {           /* previous frame plane + this slice's block vectors */
 +    const uint8_t *Q; ptrdiff_t qs; int w, h;   /* whole reference plane */
