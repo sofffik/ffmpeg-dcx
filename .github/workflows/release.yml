@@ -1,0 +1,94 @@
+# Ready-made packages for Linux, macOS and Windows.
+# Runs on a version tag (git tag v1.2 && git push origin v1.2) or by hand from the Actions tab.
+# Output: Python wheels (pip install dcx-...whl) and the C library (libdcx-<OS>.tar.gz) for each system,
+# attached to a GitHub Release when started by a tag.
+# Copyright (c) 2026 Sofia Budman. GPL-2.0-or-later or commercial license (LICENSE.md).
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  wheels:
+    name: Python wheel (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-14, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: ARM emulation for Linux aarch64
+        if: runner.os == 'Linux'
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+      - uses: pypa/cibuildwheel@v2.22.0
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          CIBW_BUILD: "cp312-*"
+          CIBW_SKIP: "*-musllinux_*"
+          CIBW_ARCHS_LINUX: "x86_64 aarch64"
+          CIBW_ARCHS_MACOS: "universal2"
+          CIBW_ARCHS_WINDOWS: "AMD64"
+          CIBW_TEST_REQUIRES: numpy
+          CIBW_TEST_COMMAND: "python {package}/tests/test_dcx.py"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
+  clib:
+    name: C library (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-14, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        run: make -C lib
+      - name: Build (macOS, arm64 + x86_64)
+        if: runner.os == 'macOS'
+        run: clang -arch arm64 -arch x86_64 -O2 -fPIC -ffp-contract=off -fvisibility=hidden -shared -o lib/libdcx.dylib lib/dcx.c
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          python -m pip install ziglang
+          python -m ziglang cc -shared -O2 -ffp-contract=off -fvisibility=hidden -o lib/dcx.dll lib/dcx.c
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p pkg/libdcx
+          cp lib/dcx.h LICENSE.md COPYING.GPLv2 AUTHORS pkg/libdcx/
+          for f in lib/libdcx.a lib/libdcx.so lib/libdcx.dylib lib/dcx.dll lib/dcx.lib; do
+            [ -f "$f" ] && cp "$f" pkg/libdcx/ || true
+          done
+          tar -czf libdcx-${{ runner.os }}.tar.gz -C pkg libdcx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clib-${{ matrix.os }}
+          path: libdcx-*.tar.gz
+
+  publish:
+    name: GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [wheels, clib]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*

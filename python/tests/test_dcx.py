@@ -13,8 +13,12 @@ import tempfile
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..'))
-import dcx  # noqa: E402
+try:
+    import dcx  # the installed package
+except ImportError:
+    sys.path.insert(0, os.path.join(HERE, '..'))
+    import dcx  # noqa: E402
+print('package', dcx.__file__)
 
 ROOT = os.path.join(HERE, '..', '..')
 T = os.path.join(ROOT, 'test')

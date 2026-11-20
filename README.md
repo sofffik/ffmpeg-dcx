@@ -70,7 +70,10 @@ speed (45 frames/s, 60 % load). Details: `research/speed/RESULTS.md`.
 
 - **C library** `lib/` (libdcx, `lib/dcx.h`): depth frames and dcxv video packets, no FFmpeg needed. `make -C lib`.
 - **Python** `python/` (NumPy): `dcx.encode_depth` / `decode_depth`, `.dcx` files, `dcx.VideoEncoder` / `VideoDecoder`.
-  `cd python && python build_lib.py && pip install .` -- see `python/README.md`.
+  `cd python && pip install .` -- see `python/README.md`.
+- **Ready-made packages** for Linux (x86_64, ARM64), macOS (Apple Silicon + Intel) and Windows (x64): the
+  repository's Releases page -- a Python wheel (`pip install dcx-<version>-<platform>.whl`) and `libdcx-<OS>.tar.gz`
+  (library + `dcx.h`). Built and tested by `.github/workflows/release.yml` on every version tag.
 
 Packets from both are byte-identical to the FFmpeg encoders (`python python/tests/test_dcx.py` checks this against
 the FFmpeg build: depth on 20 real frames, video in 8-bit 4:2:0 and 10-bit 4:2:0 / 4:2:2 / 4:4:4 / grey).
