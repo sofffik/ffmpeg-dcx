@@ -13,6 +13,7 @@
  */
 
 #include "dcxaudio_core.h"
+#include "dcxaudio_mt.h"
 #include "libavutil/intreadwrite.h"
 #include "libavutil/mem.h"
 #include "avcodec.h"
@@ -24,6 +25,7 @@ typedef struct DcxaDecContext {
     int bits, shift, nch, have_key, alloc, live;
     DxaChan *ch;
     int32_t **x, **e;
+    DxaMT mt;
 } DcxaDecContext;
 
 static void free_state(DcxaDecContext *s)
@@ -42,7 +44,7 @@ static av_cold int dcxa_decode_init(AVCodecContext *avctx)
     s->ch = av_calloc(s->nch, sizeof(*s->ch));
     s->x  = av_calloc(s->nch, sizeof(*s->x));
     s->e  = av_calloc(s->nch, sizeof(*s->e));
-    if (!s->ch || !s->x || !s->e)
+    if (!s->ch || !s->x || !s->e || dxa_mt_init(&s->mt, s->nch) < 0)
         return AVERROR(ENOMEM);
     /* the real format is in each keyframe header; S16 until the first one is seen */
     avctx->sample_fmt = avctx->bits_per_coded_sample > 16 ? AV_SAMPLE_FMT_S32 : AV_SAMPLE_FMT_S16;
@@ -89,21 +91,19 @@ static int dcxa_decode(AVCodecContext *avctx, AVFrame *frame, int *got_frame, AV
         }
         s->alloc = n;
     }
-    for (c = 0; c < C; c++) {
-        uint32_t len; DxaRC rc;
+    for (c = 0; c < C; c++) {                /* find every channel's stream first, then decode them as a pipeline */
+        uint32_t len;
         if (size - pos < 4)
             return AVERROR_INVALIDDATA;
         len = AV_RL32(p + pos); pos += 4;
         if (len > (uint32_t)(size - pos))
             return AVERROR_INVALIDDATA;
-        dxa_dec_init(&rc, p + pos, len);
-        if (dxa_code_block(&s->ch[c], &s->par, &rc, s->x[c], s->e[c], n,
-                           c ? s->x[c - 1] : NULL, c ? s->e[c - 1] : NULL,
-                           c ? s->ch[c - 1].lastx : 0, c ? s->ch[c - 1].laste : 0, 0) < 0) {
-            s->have_key = 0;
-            return AVERROR_INVALIDDATA;
-        }
+        dxa_dec_init(&s->mt.rc[c], p + pos, len);
         pos += len;
+    }
+    if (dxa_mt_run(avctx, &s->mt, s->ch, &s->par, s->x, s->e, C, n, 0) < 0) {
+        s->have_key = 0;
+        return AVERROR_INVALIDDATA;
     }
     for (c = 0; c < C; c++) { s->ch[c].lastx = s->x[c][n - 1]; s->ch[c].laste = s->e[c][n - 1]; }
     if (ms)                                  /* mid/side back to left/right (state above stays in mid/side) */
@@ -141,6 +141,7 @@ static av_cold int dcxa_decode_close(AVCodecContext *avctx)
     if (s->x) for (c = 0; c < s->nch; c++) av_freep(&s->x[c]);
     if (s->e) for (c = 0; c < s->nch; c++) av_freep(&s->e[c]);
     av_freep(&s->x); av_freep(&s->e); av_freep(&s->ch);
+    dxa_mt_uninit(&s->mt);
     return 0;
 }
 
@@ -149,7 +150,7 @@ const FFCodec ff_dcxa_decoder = {
     CODEC_LONG_NAME("dcxa lossless audio"),
     .p.type         = AVMEDIA_TYPE_AUDIO,
     .p.id           = AV_CODEC_ID_DCXA,
-    .p.capabilities = AV_CODEC_CAP_DR1,
+    .p.capabilities = AV_CODEC_CAP_DR1 | AV_CODEC_CAP_SLICE_THREADS,
     .priv_data_size = sizeof(DcxaDecContext),
     .init           = dcxa_decode_init,
     FF_CODEC_DECODE_CB(dcxa_decode),

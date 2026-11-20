@@ -16,6 +16,7 @@
  */
 
 #include "dcxaudio_core.h"
+#include "dcxaudio_mt.h"
 #include "libavutil/intreadwrite.h"
 #include "libavutil/mem.h"
 #include "libavutil/opt.h"
@@ -32,6 +33,7 @@ typedef struct DcxaEncContext {
     DxaChan *ch;
     int32_t **x, **e;
     DxaBuf *buf;
+    DxaMT mt;
 } DcxaEncContext;
 
 static void free_state(DcxaEncContext *s)
@@ -66,7 +68,7 @@ static av_cold int dcxa_encode_init(AVCodecContext *avctx)
     s->x   = av_calloc(s->nch, sizeof(*s->x));
     s->e   = av_calloc(s->nch, sizeof(*s->e));
     s->buf = av_calloc(s->nch, sizeof(*s->buf));
-    if (!s->ch || !s->x || !s->e || !s->buf)
+    if (!s->ch || !s->x || !s->e || !s->buf || dxa_mt_init(&s->mt, s->nch) < 0)
         return AVERROR(ENOMEM);
     for (c = 0; c < s->nch; c++) {
         s->x[c] = av_malloc_array(avctx->frame_size, sizeof(int32_t));
@@ -115,13 +117,13 @@ static int dcxa_encode(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *fram
             s->x[1][t] = l - r;
         }
     for (c = 0; c < C; c++) {
-        DxaRC rc;
         s->buf[c].n = 0; s->buf[c].err = 0;
-        dxa_enc_init(&rc, &s->buf[c]);
-        dxa_code_block(&s->ch[c], &s->par, &rc, s->x[c], s->e[c], n,
-                       c ? s->x[c - 1] : NULL, c ? s->e[c - 1] : NULL,
-                       c ? s->ch[c - 1].lastx : 0, c ? s->ch[c - 1].laste : 0, 1);
-        dxa_enc_flush(&rc);
+        dxa_enc_init(&s->mt.rc[c], &s->buf[c]);
+    }
+    if ((ret = dxa_mt_run(avctx, &s->mt, s->ch, &s->par, s->x, s->e, C, n, 1)) < 0)
+        return ret;
+    for (c = 0; c < C; c++) {
+        dxa_enc_flush(&s->mt.rc[c]);
         if (s->buf[c].err)
             return AVERROR(ENOMEM);
     }
@@ -155,6 +157,7 @@ static av_cold int dcxa_encode_close(AVCodecContext *avctx)
     if (s->e) for (c = 0; c < s->nch; c++) av_freep(&s->e[c]);
     if (s->buf) for (c = 0; c < s->nch; c++) free(s->buf[c].d);
     av_freep(&s->x); av_freep(&s->e); av_freep(&s->buf); av_freep(&s->ch);
+    dxa_mt_uninit(&s->mt);
     return 0;
 }
 
@@ -180,7 +183,8 @@ const FFCodec ff_dcxa_encoder = {
     CODEC_LONG_NAME("dcxa lossless audio"),
     .p.type         = AVMEDIA_TYPE_AUDIO,
     .p.id           = AV_CODEC_ID_DCXA,
-    .p.capabilities = AV_CODEC_CAP_DR1 | AV_CODEC_CAP_SMALL_LAST_FRAME | AV_CODEC_CAP_ENCODER_REORDERED_OPAQUE,
+    .p.capabilities = AV_CODEC_CAP_DR1 | AV_CODEC_CAP_SMALL_LAST_FRAME | AV_CODEC_CAP_ENCODER_REORDERED_OPAQUE |
+                      AV_CODEC_CAP_SLICE_THREADS,
     .priv_data_size = sizeof(DcxaEncContext),
     .init           = dcxa_encode_init,
     FF_CODEC_ENCODE_CB(dcxa_encode),

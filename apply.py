@@ -20,7 +20,7 @@ def edit(rel, anchor, new, where):
     p.write_bytes(t.replace("\n", nl).encode("utf-8")); print(f"{rel}: patched")
 
 for f in ("dcx_core.h", "dcx_formats.h", "dcxdec.c", "dcxenc.c", "dcxv_core.h", "dcxv_template.h", "dcxvdec.c", "dcxvenc.c",
-          "dcxaudio_core.h", "dcxaudio_tables.h", "dcxadec.c", "dcxaenc.c"):
+          "dcxaudio_core.h", "dcxaudio_tables.h", "dcxaudio_mt.h", "dcxadec.c", "dcxaenc.c"):
     shutil.copy(here / f, src / "libavcodec" / f)
 
 edit("libavcodec/codec_id.h", '    /* various PCM "codecs" */\n    AV_CODEC_ID_FIRST_AUDIO = 0x10000,',
