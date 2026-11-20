@@ -93,14 +93,21 @@ static int dcxa_decode(AVCodecContext *avctx, AVFrame *frame, int *got_frame, AV
         s->alloc = n;
     }
     for (c = 0; c < C; c++) {                /* find every channel's stream first, then decode them as a pipeline */
-        uint32_t len;
+        uint32_t len, blen;
+        const uint8_t *rcb;
         if (size - pos < 4)
             return AVERROR_INVALIDDATA;
         len = AV_RL32(p + pos); pos += 4;
         if (len > (uint32_t)(size - pos))
             return AVERROR_INVALIDDATA;
-        dxa_dec_init(&s->mt.rc[c], p + pos, len);
-        pos += len;
+        rcb = p + pos; pos += len;
+        if (size - pos < 4)
+            return AVERROR_INVALIDDATA;
+        blen = AV_RL32(p + pos); pos += 4;
+        if (blen > (uint32_t)(size - pos))
+            return AVERROR_INVALIDDATA;
+        dxa_dec_init(&s->mt.rc[c], rcb, len, p + pos, blen);   /* range-coder bytes, bypass bits */
+        pos += blen;
     }
     if (dxa_mt_run(avctx, &s->mt, s->ch, &s->par, s->x, s->e, C, n, 0) < 0) {
         s->have_key = 0;

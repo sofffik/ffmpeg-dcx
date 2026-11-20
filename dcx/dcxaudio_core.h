@@ -29,9 +29,12 @@
 
 /* ---------------- range coder (LZMA style carry handling) ---------------- */
 typedef struct DxaBuf { uint8_t *d; size_t n, cap; int err; } DxaBuf;
+/* a range coder for the modelled symbols plus a plain bitstream for the bypass bits (signs, low bits, escapes):
+   bits with uniform probability cost the same either way, and reading them by shifts avoids a division each */
 typedef struct DxaRC {
     uint64_t low; uint32_t range; uint8_t cache; uint64_t csize; DxaBuf *out;
     uint32_t code; const uint8_t *p, *end;
+    DxaBuf *bout; uint64_t bacc; int bn; const uint8_t *bp, *bend;
 } DxaRC;
 
 static inline void dxa_put(DxaBuf *b, uint8_t v)
@@ -54,13 +57,44 @@ static inline void dxa_shift_low(DxaRC *c)
     c->csize++;
     c->low = (c->low & 0x00FFFFFFu) << 8;
 }
-static inline void dxa_enc_init(DxaRC *c, DxaBuf *out) { memset(c, 0, sizeof(*c)); c->range = 0xFFFFFFFFu; c->csize = 1; c->out = out; }
-static inline void dxa_enc_flush(DxaRC *c) { int i; for (i = 0; i < 5; i++) dxa_shift_low(c); }
-static inline uint8_t dxa_next(DxaRC *c) { return c->p < c->end ? *c->p++ : 0; }
-static inline void dxa_dec_init(DxaRC *c, const uint8_t *b, size_t n)
+static inline void dxa_enc_init(DxaRC *c, DxaBuf *out, DxaBuf *bout)
 {
-    int i; memset(c, 0, sizeof(*c)); c->range = 0xFFFFFFFFu; c->p = b; c->end = b + n;
+    memset(c, 0, sizeof(*c)); c->range = 0xFFFFFFFFu; c->csize = 1; c->out = out; c->bout = bout;
+}
+static inline void dxa_enc_flush(DxaRC *c)
+{
+    int i; for (i = 0; i < 5; i++) dxa_shift_low(c);
+    if (c->bn) dxa_put(c->bout, (uint8_t)(c->bacc << (8 - c->bn)));
+    c->bn = 0;
+}
+static inline uint8_t dxa_next(DxaRC *c) { return c->p < c->end ? *c->p++ : 0; }
+static inline void dxa_dec_init(DxaRC *c, const uint8_t *b, size_t n, const uint8_t *bb, size_t bn)
+{
+    int i; memset(c, 0, sizeof(*c)); c->range = 0xFFFFFFFFu; c->p = b; c->end = b + n; c->bp = bb; c->bend = bb + bn;
     for (i = 0; i < 5; i++) c->code = (c->code << 8) | dxa_next(c);
+}
+static inline void dxa_wbits32(DxaRC *c, uint32_t v, int nb)       /* nb 1..32, MSB first */
+{
+    c->bacc = (c->bacc << nb) | v; c->bn += nb;
+    while (c->bn >= 8) { c->bn -= 8; dxa_put(c->bout, (uint8_t)(c->bacc >> c->bn)); }
+}
+static inline uint32_t dxa_rbits32(DxaRC *c, int nb)
+{
+    while (c->bn < nb) { c->bacc = (c->bacc << 8) | (c->bp < c->bend ? *c->bp++ : 0); c->bn += 8; }
+    c->bn -= nb;
+    return (uint32_t)((c->bacc >> c->bn) & (((uint64_t)1 << nb) - 1));
+}
+static inline void dxa_wbits(DxaRC *c, uint64_t v, int nb)
+{
+    while (nb > 32) { nb -= 32; dxa_wbits32(c, (uint32_t)(v >> nb), 32); }
+    if (nb > 0) dxa_wbits32(c, (uint32_t)(v & (((uint64_t)1 << nb) - 1)), nb);
+}
+static inline uint64_t dxa_rbits(DxaRC *c, int nb)
+{
+    uint64_t v = 0;
+    while (nb > 32) { nb -= 32; v = (v << 32) | dxa_rbits32(c, 32); }
+    if (nb > 0) v = (v << nb) | dxa_rbits32(c, nb);
+    return v;
 }
 static inline void dxa_norm_enc(DxaRC *c) { while (c->range < (1u << 24)) { c->range <<= 8; dxa_shift_low(c); } }
 static inline void dxa_norm_dec(DxaRC *c) { while (c->range < (1u << 24)) { c->range <<= 8; c->code = (c->code << 8) | dxa_next(c); } }
@@ -99,14 +133,6 @@ static void dxa_tables_init(DxaTable *t, int n)
         dxa_rebuild(&t[k]);
     }
 }
-static inline void dxa_enc_raw(DxaRC *c, uint32_t v, int nb) { c->range >>= nb; c->low += (uint64_t)c->range * v; dxa_norm_enc(c); }
-static inline uint32_t dxa_dec_raw(DxaRC *c, int nb)
-{
-    uint32_t v; c->range >>= nb; v = c->code / c->range; if (v >= (1u << nb)) v = (1u << nb) - 1;
-    c->code -= v * c->range; dxa_norm_dec(c); return v;
-}
-static inline void dxa_enc_bits(DxaRC *c, uint64_t v, int nb) { while (nb > 16) { nb -= 16; dxa_enc_raw(c, (uint32_t)(v >> nb) & 0xFFFF, 16); } if (nb > 0) dxa_enc_raw(c, (uint32_t)v & ((1u << nb) - 1), nb); }
-static inline uint64_t dxa_dec_bits(DxaRC *c, int nb) { uint64_t v = 0; while (nb > 16) { nb -= 16; v = (v << 16) | dxa_dec_raw(c, 16); } if (nb > 0) v = (v << nb) | dxa_dec_raw(c, nb); return v; }
 static inline void dxa_enc_sym(DxaRC *c, DxaTable *t, int s)
 {
     uint32_t r = c->range >> DXA_TB;
@@ -123,7 +149,27 @@ static inline int dxa_dec_sym(DxaRC *c, DxaTable *t)
     return s;
 }
 static inline int dxa_bitlen(uint64_t v) { int n = 0; while (v) { n++; v >>= 1; } return n; }
-static inline int dxa_shift(double scale) { int k = 0; double s = scale; while (s >= 8.0) { s *= 0.5; k++; } return k; }
+/* number of halvings that bring scale below 8, read from the exponent bits (scale is a normal number >= 0.3):
+   scale = 1.f * 2^E gives max(0, E - 2). Inline bit arithmetic: frexp/ldexp are library calls on some compilers */
+static inline int dxa_shift(double scale)
+{
+    uint64_t b; int E;
+    memcpy(&b, &scale, 8);
+    E = (int)((b >> 52) & 0x7FF) - 1023;
+    return E > 2 ? E - 2 : 0;
+}
+/* llround (half away from zero) without the library call; exact for |x| <= 2^31 */
+static inline int64_t dxa_round(double x)
+{
+    int64_t i = (int64_t)x; double f = x - (double)i;
+    return f >= 0.5 ? i + 1 : f <= -0.5 ? i - 1 : i;
+}
+static inline double dxa_pow2neg(int k)               /* exactly 2^-k, 0 <= k < 1000 */
+{
+    uint64_t b = (uint64_t)(1023 - k) << 52; double d;
+    memcpy(&d, &b, 8);
+    return d;
+}
 
 static inline int64_t dxa_code(DxaRC *c, DxaTable *tabs, int ctx, int k, int64_t e, const int enc)
 {
@@ -133,21 +179,24 @@ static inline int64_t dxa_code(DxaRC *c, DxaTable *tabs, int ctx, int k, int64_t
         uint64_t lowbits = (uint64_t)(e >= 0 ? e : -e) & (((uint64_t)1 << k) - 1);
         if (q > DXA_QMAX || q < -DXA_QMAX) {
             uint64_t ex = (uint64_t)((q < 0 ? -q : q) - DXA_QMAX - 1); int nb = dxa_bitlen(ex + 1) - 1;
-            dxa_enc_sym(c, t, DXA_ESC); dxa_enc_raw(c, q < 0, 1);
-            dxa_enc_bits(c, (uint64_t)nb, 6); dxa_enc_bits(c, (ex + 1) & (((uint64_t)1 << nb) - 1), nb);
+            dxa_enc_sym(c, t, DXA_ESC);
+            dxa_wbits(c, ((uint64_t)(q < 0) << 6) | (uint64_t)nb, 7); dxa_wbits(c, (ex + 1) & (((uint64_t)1 << nb) - 1), nb);
         } else
             dxa_enc_sym(c, t, (int)(q + DXA_QMAX));
-        if (k) { if (q == 0) dxa_enc_raw(c, e < 0, 1); dxa_enc_bits(c, lowbits, k); }
+        if (k) { if (q == 0) dxa_wbits(c, ((uint64_t)(e < 0) << k) | lowbits, k + 1); else dxa_wbits(c, lowbits, k); }
         return e;
     } else {
         int s = dxa_dec_sym(c, t), neg; int64_t q, mag;
         if (s == DXA_ESC) {
-            int sg = (int)dxa_dec_raw(c, 1), nb = (int)dxa_dec_bits(c, 6);
-            uint64_t ex = (((uint64_t)1 << nb) | dxa_dec_bits(c, nb)) - 1;
-            q = (int64_t)(ex + DXA_QMAX + 1); if (sg) q = -q;
+            int sn = (int)dxa_rbits(c, 7), nb = sn & 63;
+            uint64_t ex = (((uint64_t)1 << nb) | dxa_rbits(c, nb)) - 1;
+            q = (int64_t)(ex + DXA_QMAX + 1); if (sn >> 6) q = -q;
         } else q = s - DXA_QMAX;
         neg = q < 0;
-        if (k) { if (q == 0) neg = (int)dxa_dec_raw(c, 1); mag = ((neg ? -q : q) << k) | (int64_t)dxa_dec_bits(c, k); }
+        if (k) {
+            if (q == 0) { uint64_t v = dxa_rbits(c, k + 1); neg = (int)(v >> k); mag = (int64_t)(v & (((uint64_t)1 << k) - 1)); }
+            else mag = ((neg ? -q : q) << k) | (int64_t)dxa_rbits(c, k);
+        }
         else mag = neg ? -q : q;
         return neg ? -mag : mag;
     }
@@ -280,9 +329,9 @@ static int dxa_code_block(DxaChan *s, const DxaPar *p, DxaRC *rc, int32_t *x, in
         pt = p1 + p2 + p3;
         if (pt > 2147483647.0) pt = 2147483647.0;
         if (pt < -2147483648.0) pt = -2147483648.0;
-        pr = (int64_t)llround(pt);
+        pr = dxa_round(pt);
         sc = 0.5 * s->sf + 0.5 * s->s8 + 0.3;
-        kk = dxa_shift(sc); bk = (int)(sc / (double)((int64_t)1 << kk)); if (bk > 7) bk = 7;
+        kk = dxa_shift(sc); bk = (int)(sc * dxa_pow2neg(kk)); if (bk > 7) bk = 7;
         nbm = (double)((eL < 0 ? -eL : eL) + (s->eprev < 0 ? -s->eprev : s->eprev)) / (2.0 * sc + 1.0);
         cl = nbm < 0.5 ? 0 : nbm < 1.0 ? 1 : nbm < 2.0 ? 2 : 3;
         if (enc) { xi = x[t]; e = dxa_code(rc, s->tab, bk * 4 + cl, kk, xi - pr, 1); }
@@ -325,7 +374,7 @@ static int dxa_code_block(DxaChan *s, const DxaPar *p, DxaRC *rc, int32_t *x, in
 static void dxa_write_header(uint8_t *h, int bits, int shift, const DxaPar *p)
 {
     uint32_t v[3]; int i;
-    h[0] = 'D'; h[1] = 'X'; h[2] = 'A'; h[3] = 1; h[4] = (uint8_t)bits; h[5] = (uint8_t)shift; h[6] = (uint8_t)p->K; h[7] = (uint8_t)p->L3;
+    h[0] = 'D'; h[1] = 'X'; h[2] = 'A'; h[3] = 2; h[4] = (uint8_t)bits; h[5] = (uint8_t)shift; h[6] = (uint8_t)p->K; h[7] = (uint8_t)p->L3;
     h[8] = (uint8_t)p->B; h[9] = (uint8_t)(p->B >> 8); h[10] = (uint8_t)p->L2; h[11] = (uint8_t)(p->L2 >> 8);
     v[0] = (uint32_t)llround(p->lam * 1e6); v[1] = (uint32_t)llround(p->mu2 * 1e6); v[2] = (uint32_t)llround(p->mu3 * 1e6);
     for (i = 0; i < 3; i++) { h[12 + 4 * i] = (uint8_t)v[i]; h[13 + 4 * i] = (uint8_t)(v[i] >> 8); h[14 + 4 * i] = (uint8_t)(v[i] >> 16); h[15 + 4 * i] = (uint8_t)(v[i] >> 24); }
@@ -333,7 +382,7 @@ static void dxa_write_header(uint8_t *h, int bits, int shift, const DxaPar *p)
 static int dxa_read_header(const uint8_t *h, int *bits, int *shift, DxaPar *p)
 {
     uint32_t v[3]; int i;
-    if (h[0] != 'D' || h[1] != 'X' || h[2] != 'A' || h[3] != 1) return -1;
+    if (h[0] != 'D' || h[1] != 'X' || h[2] != 'A' || h[3] != 2) return -1;
     *bits = h[4]; *shift = h[5]; p->K = h[6]; p->L3 = h[7]; p->B = h[8] | (h[9] << 8); p->L2 = h[10] | (h[11] << 8);
     for (i = 0; i < 3; i++) v[i] = h[12 + 4 * i] | (h[13 + 4 * i] << 8) | (h[14 + 4 * i] << 16) | ((uint32_t)h[15 + 4 * i] << 24);
     p->lam = v[0] / 1e6; p->mu2 = v[1] / 1e6; p->mu3 = v[2] / 1e6;

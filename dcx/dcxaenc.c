@@ -12,7 +12,7 @@
  * General Public License (COPYING.GPLv2) for more details.
  *
  * Packet: u8 flags (bit 0 = keyframe, always set; bit 1 = stereo coded as mid/side) | 24-byte header |
- *         u32 samples per channel | per channel: u32 length, range-coder bytes.
+ *         u32 samples per channel | per channel: u32 length + range-coder bytes, u32 length + bypass bits.
  * Every packet is self-contained (default 131072 samples, ~3 s at 44.1 kHz; +0.1% size against one endless
  * stream), so packets encode and decode on separate cores (frame threads) and every packet is a seek point.
  */
@@ -68,7 +68,7 @@ static av_cold int dcxa_encode_init(AVCodecContext *avctx)
     s->ch  = av_calloc(s->nch, sizeof(*s->ch));
     s->x   = av_calloc(s->nch, sizeof(*s->x));
     s->e   = av_calloc(s->nch, sizeof(*s->e));
-    s->buf = av_calloc(s->nch, sizeof(*s->buf));
+    s->buf = av_calloc(2 * s->nch, sizeof(*s->buf));   /* [c] range coder, [nch + c] bypass bits */
     if (!s->ch || !s->x || !s->e || !s->buf || dxa_mt_init(&s->mt, s->nch) < 0)
         return AVERROR(ENOMEM);
     for (c = 0; c < s->nch; c++) {
@@ -118,29 +118,32 @@ static int dcxa_encode(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *fram
             s->x[1][t] = l - r;
         }
     for (c = 0; c < C; c++) {
-        s->buf[c].n = 0; s->buf[c].err = 0;
-        dxa_enc_init(&s->mt.rc[c], &s->buf[c]);
+        s->buf[c].n = s->buf[C + c].n = 0; s->buf[c].err = s->buf[C + c].err = 0;
+        dxa_enc_init(&s->mt.rc[c], &s->buf[c], &s->buf[C + c]);
     }
     if ((ret = dxa_mt_run(avctx, &s->mt, s->ch, &s->par, s->x, s->e, C, n, 1)) < 0)
         return ret;
     for (c = 0; c < C; c++) {
         dxa_enc_flush(&s->mt.rc[c]);
-        if (s->buf[c].err)
+        if (s->buf[c].err || s->buf[C + c].err)
             return AVERROR(ENOMEM);
     }
     for (c = 0; c < C; c++) { s->ch[c].lastx = s->x[c][n - 1]; s->ch[c].laste = s->e[c][n - 1]; }
 
     size = 1 + (key ? DXA_HDR : 0) + 4;
-    for (c = 0; c < C; c++) size += 4 + s->buf[c].n;
+    for (c = 0; c < C; c++) size += 8 + s->buf[c].n + s->buf[C + c].n;
     if ((ret = ff_get_encode_buffer(avctx, pkt, size, 0)) < 0)
         return ret;
     p = pkt->data; pos = 0;
     p[pos++] = key | (s->mid_side << 1);
     if (key) { dxa_write_header(p + pos, s->bits, s->shift, &s->par); pos += DXA_HDR; }
     AV_WL32(p + pos, n); pos += 4;
-    for (c = 0; c < C; c++) {
-        AV_WL32(p + pos, (uint32_t)s->buf[c].n); pos += 4;
-        memcpy(p + pos, s->buf[c].d, s->buf[c].n); pos += (int)s->buf[c].n;
+    for (c = 0; c < C; c++) {                /* range-coder bytes, then bypass bits */
+        int k;
+        for (k = c; k <= C + c; k += C) {
+            AV_WL32(p + pos, (uint32_t)s->buf[k].n); pos += 4;
+            memcpy(p + pos, s->buf[k].d, s->buf[k].n); pos += (int)s->buf[k].n;
+        }
     }
     if (key)
         pkt->flags |= AV_PKT_FLAG_KEY;
@@ -155,7 +158,7 @@ static av_cold int dcxa_encode_close(AVCodecContext *avctx)
     free_state(s);
     if (s->x) for (c = 0; c < s->nch; c++) av_freep(&s->x[c]);
     if (s->e) for (c = 0; c < s->nch; c++) av_freep(&s->e[c]);
-    if (s->buf) for (c = 0; c < s->nch; c++) free(s->buf[c].d);
+    if (s->buf) for (c = 0; c < 2 * s->nch; c++) free(s->buf[c].d);
     av_freep(&s->x); av_freep(&s->e); av_freep(&s->buf); av_freep(&s->ch);
     dxa_mt_uninit(&s->mt);
     return 0;
