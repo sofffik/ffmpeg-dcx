@@ -25,6 +25,11 @@ riverbed, sunflower, elephants_dream; 100 frames each), all codecs with 8 thread
 dcxv is smallest on 5 of 6 videos (from -1.3 % on crowd_run to -12.8 % on riverbed); on the animated elephants_dream it
 ties x264 (+0.4 % with 8 slices, -1.8 % with 1 slice). Full tables: `research/derf/RESULTS.md`.
 
+Correction (2026-11-20): the table above predates the encoder change of 2026-11-19 (vector penalty 16 -> 4), and the
+elephants_dream tie held only for those first 100 frames (the fade-in). On the film's opening title pan the old
+encoder was about 10 % behind x264; with the change x264 veryslow and x265 are 5.7 % and 6.6 % bigger than dcxv on
+that scene (`research/floor/RESULTS.md` section 7, `research/headroom/RESULTS.md` section 3).
+
 Scope of this comparison: every codec above predicts with block motion and/or spatial gradients. JPEG-XL
 (modular mode) and context-mixing coders are a different method family and have not been run, so these numbers
 rank dcxv within its own family, and no result here should be read as a limit for lossless video in general.
@@ -37,6 +42,9 @@ speed (45 frames/s, 60 % load). Details: `research/speed/RESULTS.md`.
 | other tests | result |
 | --- | --- |
 | dcx depth vs original C++ coder, 20 real frames | byte-identical, bit-exact; 7 % smaller than the production coder |
+| dcx depth vs float formats, same 20 frames (2026-11-20) | OpenEXR ZIP / PIZ 2.5x / 2.8x bigger, TIFF float + zstd +15 %, LERC +272 %; JPEG-XL effort 9 +0.8 % at 6.4 s per frame |
+| dcxv vs AV1 and VP9 lossless, 10 clips (2026-11-20) | libaom +16.6 %, SVT-AV1 +9.6 %, VP9 +13.0 % bigger than dcxv in total; AV1 was not bit-exact on one clip |
+| how much room is left (2026-11-20) | on noisy camera footage dcxv is within 1-2.5 % of the noise floor; every idea tested is in `research/headroom/RESULTS.md` |
 | Big Buck Bunny 1080p, full film | bit-exact, 14,315/14,315 frames |
 | FFmpeg tests (`test/ci_test.sh`) | 20/20 pass (Linux, Windows), T16-T20 are the 10-bit tests; macOS passed T1-T14 before T15 was added |
 | dcxv 10-bit (added 2026-11-19) | bit-exact on every test clip; 8-bit files are byte-identical to before. On nine native 10-bit 1080p clips (first 12 frames each): x264 veryslow +6.8 %, x265 +9.4 %, FFV1 +5.0 % bigger than dcxv in total; dcxv smaller than x264 and x265 on all nine, FFV1 0.5-0.6 % smaller on two (`research/tenbit/RESULTS.md`) |
