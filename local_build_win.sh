@@ -12,9 +12,11 @@ python3 apply.py ffmpeg
 cd ffmpeg
 ./configure --enable-gpl --enable-cross-compile --target-os=mingw32 --arch=x86_64 --cross-prefix=x86_64-w64-mingw32- \
   --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-w32threads \
-  --enable-decoder=dcx,dcxv,rawvideo --enable-encoder=dcx,dcxv,rawvideo,wrapped_avframe \
-  --enable-demuxer=mov,rawvideo,yuv4mpegpipe --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe \
+  --enable-decoder=dcx,dcxv,dcxa,rawvideo,pcm_s16le,pcm_s24le,pcm_s32le --enable-encoder=dcx,dcxv,dcxa,rawvideo,wrapped_avframe,pcm_s16le,pcm_s24le,pcm_s32le \
+  --enable-demuxer=mov,rawvideo,yuv4mpegpipe,wav --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe,wav \
+  --enable-filter=aformat,anull,aresample \
   --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off --extra-ldflags=-static > /b/configure.log 2>&1 || { tail -30 /b/configure.log; exit 1; }
 grep -E "define (CONFIG_FFMPEG|CONFIG_DCX_DECODER|HAVE_W32THREADS) " config.h; make -j"$(nproc)" ffmpeg.exe ffprobe.exe > /b/make.log 2>&1 || { grep -E "error|Error" /b/make.log | head -30; tail -20 /b/make.log; exit 1; }
-mkdir -p /src/out-win && cp ffmpeg.exe ffprobe.exe /src/out-win/
-ls -l /src/out-win
+OUT="/src/${OUT:-out-win}"
+mkdir -p "$OUT" && cp ffmpeg.exe ffprobe.exe "$OUT"/
+ls -l "$OUT"
