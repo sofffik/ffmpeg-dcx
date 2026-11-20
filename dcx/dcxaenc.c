@@ -28,7 +28,7 @@
 
 typedef struct DcxaEncContext {
     const AVClass *class;
-    int order, refresh, long_taps, mid_side;
+    int order, refresh, long_taps, short_taps, mid_side;
     DxaPar par;
     int bits, shift, nch, alloc;
     DxaChan *ch;
@@ -63,7 +63,7 @@ static av_cold int dcxa_encode_init(AVCodecContext *avctx)
     s->mid_side = s->mid_side && s->nch == 2 && s->bits < 32;
     if (avctx->frame_size <= 0)
         avctx->frame_size = 131072;
-    s->par.K = s->order; s->par.B = s->refresh; s->par.L2 = s->long_taps; s->par.L3 = 16;
+    s->par.K = s->order; s->par.B = s->refresh; s->par.L2 = s->long_taps; s->par.L3 = s->short_taps;
     s->par.lam = 0.997; s->par.mu2 = 0.004; s->par.mu3 = 0.008;
     s->ch  = av_calloc(s->nch, sizeof(*s->ch));
     s->x   = av_calloc(s->nch, sizeof(*s->x));
@@ -167,7 +167,8 @@ static av_cold int dcxa_encode_close(AVCodecContext *avctx)
 #define OFFSET(x) offsetof(DcxaEncContext, x)
 #define AE AV_OPT_FLAG_AUDIO_PARAM | AV_OPT_FLAG_ENCODING_PARAM
 static const AVOption options[] = {
-    { "order",     "own-history predictor order (24 balanced, 32 max)",           OFFSET(order),     AV_OPT_TYPE_INT, { .i64 = 24 }, 1, DXA_MAXK, AE },
+    { "order",     "own-history predictor order (12 default; 24 or 32 smaller and slower)", OFFSET(order), AV_OPT_TYPE_INT, { .i64 = 12 }, 1, DXA_MAXK, AE },
+    { "short_taps", "short adaptive filter taps",                                 OFFSET(short_taps), AV_OPT_TYPE_INT, { .i64 = 32 }, 0, 255, AE },
     { "refresh",   "samples between predictor solves",                            OFFSET(refresh),   AV_OPT_TYPE_INT, { .i64 = 64 }, 1, 65535, AE },
     { "long_taps", "long adaptive filter taps (0 balanced, 256 max)",             OFFSET(long_taps), AV_OPT_TYPE_INT, { .i64 = 0 },  0, 4096, AE },
     { "mid_side",  "code stereo as mid/side (16/24-bit stereo only)",             OFFSET(mid_side),  AV_OPT_TYPE_BOOL, { .i64 = 1 }, 0, 1, AE },
