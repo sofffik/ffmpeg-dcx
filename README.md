@@ -66,6 +66,15 @@ speed (45 frames/s, 60 % load). Details: `research/speed/RESULTS.md`.
 | FFmpeg tests (`test/ci_test.sh`) | 20/20 pass (Linux, Windows), T16-T20 are the 10-bit tests; macOS passed T1-T14 before T15 was added |
 | dcxv 10-bit (added 2026-11-19) | bit-exact on every test clip; 8-bit files are byte-identical to before. On nine native 10-bit 1080p clips (first 12 frames each): x264 veryslow +6.8 %, x265 +9.4 %, FFV1 +5.0 % bigger than dcxv in total; dcxv smaller than x264 and x265 on all nine, FFV1 0.5-0.6 % smaller on two (`research/tenbit/RESULTS.md`) |
 
+## Without FFmpeg: C library and Python
+
+- **C library** `lib/` (libdcx, `lib/dcx.h`): depth frames and dcxv video packets, no FFmpeg needed. `make -C lib`.
+- **Python** `python/` (NumPy): `dcx.encode_depth` / `decode_depth`, `.dcx` files, `dcx.VideoEncoder` / `VideoDecoder`.
+  `cd python && python build_lib.py && pip install .` -- see `python/README.md`.
+
+Packets from both are byte-identical to the FFmpeg encoders (`python python/tests/test_dcx.py` checks this against
+the FFmpeg build: depth on 20 real frames, video in 8-bit 4:2:0 and 10-bit 4:2:0 / 4:2:2 / 4:4:4 / grey).
+
 ## Build
 
 **Quickest:** `./rebuild.sh` (Linux, macOS). It pulls the latest commits, gets or resets FFmpeg 7.1, adds dcx + dcxv,

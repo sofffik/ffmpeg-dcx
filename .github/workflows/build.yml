@@ -26,6 +26,12 @@ jobs:
         run: make -j"$(nproc)" ffmpeg ffprobe
       - name: Test
         run: bash test/ci_test.sh ffmpeg
+      - name: libdcx and Python package (packets compared with the FFmpeg build)
+        run: |
+          make -C lib
+          pip install numpy
+          python3 python/build_lib.py
+          python3 python/tests/test_dcx.py
       - name: C tool
         run: |
           cc -O2 -std=c11 -Wall -ffp-contract=off -o dcxcli cli/dcx.c -pthread

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dcx"
+version = "1.1.0"
+description = "dcx / dcxv lossless codecs: 32-bit float depth and 8/10-bit video, for NumPy"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = ["numpy"]
+license = { text = "GPL-2.0-or-later OR LicenseRef-dcx-commercial" }
+authors = [{ name = "Sofia Budman" }]
+
+[tool.setuptools]
+packages = ["dcx"]
+
+[tool.setuptools.package-data]
+dcx = ["_lib/*"]

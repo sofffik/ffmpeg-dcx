@@ -12,3 +12,12 @@ out-win-v1/
 out-win-v2a
 out-win-v2b
 research/speed/ref/
+lib/*.o
+lib/*.a
+lib/*.so
+lib/*.dylib
+python/dcx/_lib/
+python/build/
+python/dist/
+python/*.egg-info/
+__pycache__/
