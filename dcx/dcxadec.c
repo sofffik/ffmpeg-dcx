@@ -19,6 +19,7 @@
 #include "avcodec.h"
 #include "codec_internal.h"
 #include "decode.h"
+#include "thread.h"
 
 typedef struct DcxaDecContext {
     DxaPar par;
@@ -75,8 +76,8 @@ static int dcxa_decode(AVCodecContext *avctx, AVFrame *frame, int *got_frame, AV
         s->have_key = 1;
         avctx->sample_fmt = s->bits == 16 ? AV_SAMPLE_FMT_S16 : AV_SAMPLE_FMT_S32;
         avctx->bits_per_raw_sample = s->bits;
-    } else if (!s->have_key) {
-        return AVERROR_INVALIDDATA;          /* after a seek: wait for the next keyframe */
+    } else {
+        return AVERROR_INVALIDDATA;          /* every packet is self-contained */
     }
     if (size - pos < 4)
         return AVERROR_INVALIDDATA;
@@ -114,7 +115,7 @@ static int dcxa_decode(AVCodecContext *avctx, AVFrame *frame, int *got_frame, AV
         }
 
     frame->nb_samples = n;
-    if ((ret = ff_get_buffer(avctx, frame, 0)) < 0)
+    if ((ret = ff_thread_get_buffer(avctx, frame, 0)) < 0)
         return ret;
     if (s->bits == 16) {
         int16_t *o = (int16_t *)frame->data[0];
@@ -150,7 +151,7 @@ const FFCodec ff_dcxa_decoder = {
     CODEC_LONG_NAME("dcxa lossless audio"),
     .p.type         = AVMEDIA_TYPE_AUDIO,
     .p.id           = AV_CODEC_ID_DCXA,
-    .p.capabilities = AV_CODEC_CAP_DR1 | AV_CODEC_CAP_SLICE_THREADS,
+    .p.capabilities = AV_CODEC_CAP_DR1 | AV_CODEC_CAP_SLICE_THREADS | AV_CODEC_CAP_FRAME_THREADS,
     .priv_data_size = sizeof(DcxaDecContext),
     .init           = dcxa_decode_init,
     FF_CODEC_DECODE_CB(dcxa_decode),

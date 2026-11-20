@@ -2,7 +2,7 @@
 Copyright (c) 2026 Sofia Budman, GPL-2.0-or-later or commercial license (see LICENSE.md).
   dcx  : lossless 32-bit float depth (every frame independent) and 8-bit planar colour (intra)
   dcxv : lossless planar colour video, 8-bit and 10-bit, with previous-frame prediction (keyframe every -g frames)
-  dcxa : lossless 16/24-bit multichannel audio (adaptive least squares + innovation sharing; keyframe every -keyint packets)
+  dcxa : lossless 16/24-bit multichannel audio (adaptive least squares + innovation sharing; every packet a self-contained ~3 s segment)
 usage: python3 apply.py <path to ffmpeg source>
 Each edit is anchored on one exact line; the script stops if an anchor is missing or appears more than once."""
 import shutil, sys, pathlib
@@ -48,7 +48,7 @@ edit("libavcodec/codec_desc.c", "    /* subtitle codecs */",
      "        .type      = AVMEDIA_TYPE_AUDIO,\n"
      '        .name      = "dcxa",\n'
      '        .long_name = NULL_IF_CONFIG_SMALL("dcxa lossless audio"),\n'
-     "        .props     = AV_CODEC_PROP_LOSSLESS,\n"
+     "        .props     = AV_CODEC_PROP_INTRA_ONLY | AV_CODEC_PROP_LOSSLESS,\n"
      "    },\n\n", "before")
 edit("libavcodec/allcodecs.c", "extern const FFCodec ff_zmbv_decoder;\n",
      "extern const FFCodec ff_dcx_encoder;\nextern const FFCodec ff_dcx_decoder;\n"

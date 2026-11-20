@@ -11,8 +11,10 @@
  * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
  * General Public License (COPYING.GPLv2) for more details.
  *
- * Packet: u8 flags (bit 0 = keyframe, bit 1 = stereo coded as mid/side) | keyframe: 22-byte header | u32 samples per channel |
- *         per channel: u32 length, range-coder bytes. State carries over between packets and is reset at keyframes.
+ * Packet: u8 flags (bit 0 = keyframe, always set; bit 1 = stereo coded as mid/side) | 24-byte header |
+ *         u32 samples per channel | per channel: u32 length, range-coder bytes.
+ * Every packet is self-contained (default 131072 samples, ~3 s at 44.1 kHz; +0.1% size against one endless
+ * stream), so packets encode and decode on separate cores (frame threads) and every packet is a seek point.
  */
 
 #include "dcxaudio_core.h"
@@ -26,10 +28,9 @@
 
 typedef struct DcxaEncContext {
     const AVClass *class;
-    int keyint, order, refresh, long_taps, mid_side;
+    int order, refresh, long_taps, mid_side;
     DxaPar par;
     int bits, shift, nch, alloc;
-    int64_t npkt;
     DxaChan *ch;
     int32_t **x, **e;
     DxaBuf *buf;
@@ -61,7 +62,7 @@ static av_cold int dcxa_encode_init(AVCodecContext *avctx)
     /* stereo as mid/side: channel 1 (side) then models L-R directly; needs one spare bit, so not for 32-bit input */
     s->mid_side = s->mid_side && s->nch == 2 && s->bits < 32;
     if (avctx->frame_size <= 0)
-        avctx->frame_size = 8192;
+        avctx->frame_size = 131072;
     s->par.K = s->order; s->par.B = s->refresh; s->par.L2 = s->long_taps; s->par.L3 = 16;
     s->par.lam = 0.997; s->par.mu2 = 0.004; s->par.mu3 = 0.008;
     s->ch  = av_calloc(s->nch, sizeof(*s->ch));
@@ -83,7 +84,7 @@ static av_cold int dcxa_encode_init(AVCodecContext *avctx)
 static int dcxa_encode(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *frame, int *got_packet)
 {
     DcxaEncContext *s = avctx->priv_data;
-    const int n = frame->nb_samples, C = s->nch, key = s->npkt % s->keyint == 0;
+    const int n = frame->nb_samples, C = s->nch, key = 1;
     size_t size;
     int c, t, ret, pos;
     uint8_t *p;
@@ -143,7 +144,6 @@ static int dcxa_encode(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *fram
     }
     if (key)
         pkt->flags |= AV_PKT_FLAG_KEY;
-    s->npkt++;
     *got_packet = 1;
     return 0;
 }
@@ -164,7 +164,6 @@ static av_cold int dcxa_encode_close(AVCodecContext *avctx)
 #define OFFSET(x) offsetof(DcxaEncContext, x)
 #define AE AV_OPT_FLAG_AUDIO_PARAM | AV_OPT_FLAG_ENCODING_PARAM
 static const AVOption options[] = {
-    { "keyint",    "packets between keyframes (seek points); state resets there", OFFSET(keyint),    AV_OPT_TYPE_INT, { .i64 = 32 }, 1, INT_MAX, AE },
     { "order",     "own-history predictor order (24 balanced, 32 max)",           OFFSET(order),     AV_OPT_TYPE_INT, { .i64 = 24 }, 1, DXA_MAXK, AE },
     { "refresh",   "samples between predictor solves",                            OFFSET(refresh),   AV_OPT_TYPE_INT, { .i64 = 64 }, 1, 65535, AE },
     { "long_taps", "long adaptive filter taps (0 balanced, 256 max)",             OFFSET(long_taps), AV_OPT_TYPE_INT, { .i64 = 0 },  0, 4096, AE },
@@ -184,7 +183,7 @@ const FFCodec ff_dcxa_encoder = {
     .p.type         = AVMEDIA_TYPE_AUDIO,
     .p.id           = AV_CODEC_ID_DCXA,
     .p.capabilities = AV_CODEC_CAP_DR1 | AV_CODEC_CAP_SMALL_LAST_FRAME | AV_CODEC_CAP_ENCODER_REORDERED_OPAQUE |
-                      AV_CODEC_CAP_SLICE_THREADS,
+                      AV_CODEC_CAP_SLICE_THREADS | AV_CODEC_CAP_FRAME_THREADS,
     .priv_data_size = sizeof(DcxaEncContext),
     .init           = dcxa_encode_init,
     FF_CODEC_ENCODE_CB(dcxa_encode),
