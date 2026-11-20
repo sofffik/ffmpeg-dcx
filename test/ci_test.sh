@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright (c) 2026 Sofia Budman, LGPL-2.1-or-later (see COPYING.LGPLv2.1)
+# Copyright (c) 2026 Sofia Budman, GPL-2.0-or-later or commercial license (see LICENSE.md)
 # Tests dcx and dcxv inside a built FFmpeg. Works on Linux, macOS and Windows (Git Bash).
 # usage: bash test/ci_test.sh [ffmpeg build folder]   (default: the ffmpeg folder next to test/, or the current folder)
 # T1-T7  dcx 32-bit depth: decode, identical bytes to the C++ coder, round trip, threads, ffprobe, .mp4, pipes

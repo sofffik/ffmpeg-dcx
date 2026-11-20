@@ -1,5 +1,5 @@
 """Add the dcx codecs to an official FFmpeg source tree (tested on n7.1).
-Copyright (c) 2026 Sofia Budman, LGPL-2.1-or-later (see COPYING.LGPLv2.1).
+Copyright (c) 2026 Sofia Budman, GPL-2.0-or-later or commercial license (see LICENSE.md).
   dcx  : lossless 32-bit float depth (every frame independent) and 8-bit planar colour (intra)
   dcxv : lossless planar colour video, 8-bit and 10-bit, with previous-frame prediction (keyframe every -g frames)
 usage: python3 apply.py <path to ffmpeg source>

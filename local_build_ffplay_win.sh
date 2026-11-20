@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copyright (c) 2026 Sofia Budman, LGPL-2.1-or-later (see COPYING.LGPLv2.1)
+# Copyright (c) 2026 Sofia Budman, GPL-2.0-or-later or commercial license (see LICENSE.md)
 # Cross-compile ffplay.exe (FFmpeg 7.1 + dcx) for Windows in a Linux container, SDL2 linked in statically.
 # usage (from Windows): docker run --rm -v C:/tmp/ffmpeg-dcx:/src alpine:3.20 sh /src/local_build_ffplay_win.sh
 set -e
@@ -15,7 +15,7 @@ cp -r /src/dcx /src/apply.py /b/
 sed -i 's/\r$//' /b/apply.py /b/dcx/*
 python3 apply.py ffmpeg
 cd ffmpeg
-PKG_CONFIG_LIBDIR=$SDL/lib/pkgconfig ./configure --enable-cross-compile --target-os=mingw32 --arch=x86_64 \
+PKG_CONFIG_LIBDIR=$SDL/lib/pkgconfig ./configure --enable-gpl --enable-cross-compile --target-os=mingw32 --arch=x86_64 \
   --cross-prefix=x86_64-w64-mingw32- --pkg-config=pkg-config --pkg-config-flags=--static \
   --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-w32threads --enable-sdl2 \
   --disable-ffmpeg --disable-ffprobe --enable-ffplay \

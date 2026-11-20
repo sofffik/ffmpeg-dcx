@@ -16,7 +16,7 @@ jobs:
       - name: Configure (minimal build)
         working-directory: ffmpeg
         run: |
-          ./configure --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-pthreads \
+          ./configure --enable-gpl --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-pthreads \
             --enable-decoder=dcx,dcxv,rawvideo --enable-encoder=dcx,dcxv,rawvideo,wrapped_avframe \
             --enable-demuxer=mov,rawvideo,yuv4mpegpipe --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe \
             --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off
@@ -57,7 +57,7 @@ jobs:
       - name: Configure for Windows
         working-directory: ffmpeg
         run: |
-          ./configure --enable-cross-compile --target-os=mingw32 --arch=x86_64 --cross-prefix=x86_64-w64-mingw32- \
+          ./configure --enable-gpl --enable-cross-compile --target-os=mingw32 --arch=x86_64 --cross-prefix=x86_64-w64-mingw32- \
             --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-w32threads \
             --enable-decoder=dcx,dcxv,rawvideo --enable-encoder=dcx,dcxv,rawvideo,wrapped_avframe \
             --enable-demuxer=mov,rawvideo,yuv4mpegpipe --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe \

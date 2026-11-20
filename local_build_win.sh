@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copyright (c) 2026 Sofia Budman, LGPL-2.1-or-later (see COPYING.LGPLv2.1)
+# Copyright (c) 2026 Sofia Budman, GPL-2.0-or-later or commercial license (see LICENSE.md)
 # Cross-compile FFmpeg 7.1 + dcx for Windows (ffmpeg.exe, ffprobe.exe) in a Linux container.
 # usage (from Windows): docker run --rm -v C:/tmp/ffmpeg-dcx:/src alpine:3.20 sh /src/local_build_win.sh
 set -e
@@ -10,7 +10,7 @@ cp -r /src/dcx /src/apply.py /b/
 sed -i 's/\r$//' /b/apply.py /b/dcx/*
 python3 apply.py ffmpeg
 cd ffmpeg
-./configure --enable-cross-compile --target-os=mingw32 --arch=x86_64 --cross-prefix=x86_64-w64-mingw32- \
+./configure --enable-gpl --enable-cross-compile --target-os=mingw32 --arch=x86_64 --cross-prefix=x86_64-w64-mingw32- \
   --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-w32threads \
   --enable-decoder=dcx,dcxv,rawvideo --enable-encoder=dcx,dcxv,rawvideo,wrapped_avframe \
   --enable-demuxer=mov,rawvideo,yuv4mpegpipe --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe \

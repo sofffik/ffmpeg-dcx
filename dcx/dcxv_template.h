@@ -6,12 +6,13 @@
  *
  * Copyright (c) 2026 Sofia Budman
  *
- * This file is part of FFmpeg.
+ * Dual-licensed. You may redistribute and/or modify this file under the terms of the GNU General
+ * Public License as published by the Free Software Foundation, either version 2 of the License or
+ * (at your option) any later version; OR under a commercial license from the author. See LICENSE.md.
  *
- * FFmpeg is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Lesser General Public
- * License as published by the Free Software Foundation; either
- * version 2.1 of the License, or (at your option) any later version.
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+ * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * General Public License (COPYING.GPLv2) for more details.
  */
 /* neighbours of (x, y) inside a slice whose first row is y0 (rows above y0 are not used) */
 static inline void dcxv_nbrs(const DCXV_PIXEL *P, ptrdiff_t ls, int w, int x, int y, int y0,

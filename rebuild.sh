@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright (c) 2026 Sofia Budman, LGPL-2.1-or-later (see COPYING.LGPLv2.1)
+# Copyright (c) 2026 Sofia Budman, GPL-2.0-or-later or commercial license (see LICENSE.md)
 # rebuild.sh -- update ffmpeg-dcx to the latest commits and rebuild FFmpeg 7.1 with dcx + dcxv, then run the tests.
 # Works on Linux and macOS (and Windows Git Bash/MSYS2 with a C compiler). Run from anywhere:
 #   ./rebuild.sh                 pull, re-patch, configure, build, test
@@ -66,7 +66,7 @@ case "$(uname -m)" in
 esac
 cd "$SRC"
 # shellcheck disable=SC2086
-./configure $FLAGS > ffbuild/rebuild_configure.log 2>&1 || { tail -30 ffbuild/rebuild_configure.log; echo "configure failed"; exit 1; }
+./configure --enable-gpl $FLAGS > ffbuild/rebuild_configure.log 2>&1 || { tail -30 ffbuild/rebuild_configure.log; echo "configure failed"; exit 1; }
 echo "configure ok ($FLAGS)"
 
 say "5/6 building with $JOBS jobs"

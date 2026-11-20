@@ -72,10 +72,10 @@ index 0a8d3be..bae8561 100644
      AV_CODEC_ID_PCM_S16LE = 0x10000,
 diff --git a/libavcodec/dcx_core.h b/libavcodec/dcx_core.h
 new file mode 100755
-index 0000000..6902f18
+index 0000000..7eafb7b
 --- /dev/null
 +++ b/libavcodec/dcx_core.h
-@@ -0,0 +1,297 @@
+@@ -0,0 +1,298 @@
 +/*
 + * dcx: lossless coder for 32-bit float depth frames (C port of dcx.cpp, single mode).
 + * Every frame is coded on its own. Sample layout: [1 byte predictor id][range-coder bytes].
@@ -85,12 +85,13 @@ index 0000000..6902f18
 + *
 + * Copyright (c) 2026 Sofia Budman
 + *
-+ * This file is part of FFmpeg.
++ * Dual-licensed. You may redistribute and/or modify this file under the terms of the GNU General
++ * Public License as published by the Free Software Foundation, either version 2 of the License or
++ * (at your option) any later version; OR under a commercial license from the author. See LICENSE.md.
 + *
-+ * FFmpeg is free software; you can redistribute it and/or
-+ * modify it under the terms of the GNU Lesser General Public
-+ * License as published by the Free Software Foundation; either
-+ * version 2.1 of the License, or (at your option) any later version.
++ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
++ * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
++ * General Public License (COPYING.GPLv2) for more details.
 + */
 +#ifndef DCX_CORE_H
 +#define DCX_CORE_H
@@ -375,22 +376,23 @@ index 0000000..6902f18
 +#endif /* DCX_CORE_H */
 diff --git a/libavcodec/dcx_formats.h b/libavcodec/dcx_formats.h
 new file mode 100755
-index 0000000..9dca922
+index 0000000..128483c
 --- /dev/null
 +++ b/libavcodec/dcx_formats.h
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,50 @@
 +/*
 + * dcx: pixel formats carried in the packet's first byte (0x80 | code). Code 0 = original float32 depth sample.
 + * Codes 1-4 have 8-bit samples (dcx and dcxv). Codes 5-8 have 10-bit samples in 16-bit words (dcxv only).
 + *
 + * Copyright (c) 2026 Sofia Budman
 + *
-+ * This file is part of FFmpeg.
++ * Dual-licensed. You may redistribute and/or modify this file under the terms of the GNU General
++ * Public License as published by the Free Software Foundation, either version 2 of the License or
++ * (at your option) any later version; OR under a commercial license from the author. See LICENSE.md.
 + *
-+ * FFmpeg is free software; you can redistribute it and/or
-+ * modify it under the terms of the GNU Lesser General Public
-+ * License as published by the Free Software Foundation; either
-+ * version 2.1 of the License, or (at your option) any later version.
++ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
++ * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
++ * General Public License (COPYING.GPLv2) for more details.
 + */
 +#ifndef AVCODEC_DCX_FORMATS_H
 +#define AVCODEC_DCX_FORMATS_H
@@ -430,21 +432,22 @@ index 0000000..9dca922
 +#endif /* AVCODEC_DCX_FORMATS_H */
 diff --git a/libavcodec/dcxdec.c b/libavcodec/dcxdec.c
 new file mode 100755
-index 0000000..93f64ac
+index 0000000..e5a8c77
 --- /dev/null
 +++ b/libavcodec/dcxdec.c
-@@ -0,0 +1,105 @@
+@@ -0,0 +1,106 @@
 +/*
 + * dcx lossless decoder: 32-bit float depth (grayf32le) and 8-bit planar colour video
 + *
 + * Copyright (c) 2026 Sofia Budman
 + *
-+ * This file is part of FFmpeg.
++ * Dual-licensed. You may redistribute and/or modify this file under the terms of the GNU General
++ * Public License as published by the Free Software Foundation, either version 2 of the License or
++ * (at your option) any later version; OR under a commercial license from the author. See LICENSE.md.
 + *
-+ * FFmpeg is free software; you can redistribute it and/or
-+ * modify it under the terms of the GNU Lesser General Public
-+ * License as published by the Free Software Foundation; either
-+ * version 2.1 of the License, or (at your option) any later version.
++ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
++ * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
++ * General Public License (COPYING.GPLv2) for more details.
 + */
 +
 +#include "dcx_core.h"
@@ -541,21 +544,22 @@ index 0000000..93f64ac
 +};
 diff --git a/libavcodec/dcxenc.c b/libavcodec/dcxenc.c
 new file mode 100755
-index 0000000..4d9bf98
+index 0000000..542922b
 --- /dev/null
 +++ b/libavcodec/dcxenc.c
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,103 @@
 +/*
 + * dcx lossless encoder: 32-bit float depth (grayf32le) and 8-bit planar colour video
 + *
 + * Copyright (c) 2026 Sofia Budman
 + *
-+ * This file is part of FFmpeg.
++ * Dual-licensed. You may redistribute and/or modify this file under the terms of the GNU General
++ * Public License as published by the Free Software Foundation, either version 2 of the License or
++ * (at your option) any later version; OR under a commercial license from the author. See LICENSE.md.
 + *
-+ * FFmpeg is free software; you can redistribute it and/or
-+ * modify it under the terms of the GNU Lesser General Public
-+ * License as published by the Free Software Foundation; either
-+ * version 2.1 of the License, or (at your option) any later version.
++ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
++ * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
++ * General Public License (COPYING.GPLv2) for more details.
 + *
 + * Packet layouts:
 + *   grayf32le : [predictor byte 0..2][range-coder bytes]                 (original dcx sample)
@@ -649,10 +653,10 @@ index 0000000..4d9bf98
 +};
 diff --git a/libavcodec/dcxv_core.h b/libavcodec/dcxv_core.h
 new file mode 100755
-index 0000000..e45a3b6
+index 0000000..10a5a6a
 --- /dev/null
 +++ b/libavcodec/dcxv_core.h
-@@ -0,0 +1,209 @@
+@@ -0,0 +1,210 @@
 +/*
 + * dcxv: lossless planar video coder (colour, 8-bit and 10-bit samples), part of dcx.
 + * Per frame and per slice: MED prediction or previous-frame prediction chosen per 16x16 block, FFV1-style
@@ -662,12 +666,13 @@ index 0000000..e45a3b6
 + *
 + * Copyright (c) 2026 Sofia Budman
 + *
-+ * This file is part of FFmpeg.
++ * Dual-licensed. You may redistribute and/or modify this file under the terms of the GNU General
++ * Public License as published by the Free Software Foundation, either version 2 of the License or
++ * (at your option) any later version; OR under a commercial license from the author. See LICENSE.md.
 + *
-+ * FFmpeg is free software; you can redistribute it and/or
-+ * modify it under the terms of the GNU Lesser General Public
-+ * License as published by the Free Software Foundation; either
-+ * version 2.1 of the License, or (at your option) any later version.
++ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
++ * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
++ * General Public License (COPYING.GPLv2) for more details.
 + */
 +#ifndef DCXV_CORE_H
 +#define DCXV_CORE_H
@@ -864,10 +869,10 @@ index 0000000..e45a3b6
 +#endif /* DCXV_CORE_H */
 diff --git a/libavcodec/dcxv_template.h b/libavcodec/dcxv_template.h
 new file mode 100755
-index 0000000..e457fe0
+index 0000000..7b30bad
 --- /dev/null
 +++ b/libavcodec/dcxv_template.h
-@@ -0,0 +1,334 @@
+@@ -0,0 +1,335 @@
 +/*
 + * dcxv coder, the part that depends on the sample size. Included by dcxv_core.h once per sample size:
 + *   DCXV_PIXEL   sample type            DCXV_PMAX / DCXV_PHALF   largest sample value / half the range
@@ -876,12 +881,13 @@ index 0000000..e457fe0
 + *
 + * Copyright (c) 2026 Sofia Budman
 + *
-+ * This file is part of FFmpeg.
++ * Dual-licensed. You may redistribute and/or modify this file under the terms of the GNU General
++ * Public License as published by the Free Software Foundation, either version 2 of the License or
++ * (at your option) any later version; OR under a commercial license from the author. See LICENSE.md.
 + *
-+ * FFmpeg is free software; you can redistribute it and/or
-+ * modify it under the terms of the GNU Lesser General Public
-+ * License as published by the Free Software Foundation; either
-+ * version 2.1 of the License, or (at your option) any later version.
++ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
++ * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
++ * General Public License (COPYING.GPLv2) for more details.
 + */
 +/* neighbours of (x, y) inside a slice whose first row is y0 (rows above y0 are not used) */
 +static inline void dcxv_nbrs(const DCXV_PIXEL *P, ptrdiff_t ls, int w, int x, int y, int y0,
@@ -1204,21 +1210,22 @@ index 0000000..e457fe0
 +}
 diff --git a/libavcodec/dcxvdec.c b/libavcodec/dcxvdec.c
 new file mode 100755
-index 0000000..79e8cc4
+index 0000000..c4f44e4
 --- /dev/null
 +++ b/libavcodec/dcxvdec.c
-@@ -0,0 +1,217 @@
+@@ -0,0 +1,218 @@
 +/*
 + * dcxv lossless planar video decoder, 8-bit and 10-bit samples (part of dcx)
 + *
 + * Copyright (c) 2026 Sofia Budman
 + *
-+ * This file is part of FFmpeg.
++ * Dual-licensed. You may redistribute and/or modify this file under the terms of the GNU General
++ * Public License as published by the Free Software Foundation, either version 2 of the License or
++ * (at your option) any later version; OR under a commercial license from the author. See LICENSE.md.
 + *
-+ * FFmpeg is free software; you can redistribute it and/or
-+ * modify it under the terms of the GNU Lesser General Public
-+ * License as published by the Free Software Foundation; either
-+ * version 2.1 of the License, or (at your option) any later version.
++ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
++ * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
++ * General Public License (COPYING.GPLv2) for more details.
 + */
 +
 +#include "dcxv_core.h"
@@ -1427,21 +1434,22 @@ index 0000000..79e8cc4
 +};
 diff --git a/libavcodec/dcxvenc.c b/libavcodec/dcxvenc.c
 new file mode 100755
-index 0000000..d91f373
+index 0000000..2ac24df
 --- /dev/null
 +++ b/libavcodec/dcxvenc.c
-@@ -0,0 +1,324 @@
+@@ -0,0 +1,325 @@
 +/*
 + * dcxv lossless planar video encoder, 8-bit and 10-bit samples (part of dcx)
 + *
 + * Copyright (c) 2026 Sofia Budman
 + *
-+ * This file is part of FFmpeg.
++ * Dual-licensed. You may redistribute and/or modify this file under the terms of the GNU General
++ * Public License as published by the Free Software Foundation, either version 2 of the License or
++ * (at your option) any later version; OR under a commercial license from the author. See LICENSE.md.
 + *
-+ * FFmpeg is free software; you can redistribute it and/or
-+ * modify it under the terms of the GNU Lesser General Public
-+ * License as published by the Free Software Foundation; either
-+ * version 2.1 of the License, or (at your option) any later version.
++ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
++ * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
++ * General Public License (COPYING.GPLv2) for more details.
 + *
 + * Packet: [flags: bit0 keyframe][version 2][format code][slices] then per slice [u32le size][range-coder bytes].
 + * The format code also gives the sample size: codes 5-8 are 10-bit (dcx_formats.h); 8-bit packets are unchanged.

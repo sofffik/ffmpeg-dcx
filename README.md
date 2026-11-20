@@ -1,7 +1,7 @@
 # ffmpeg-dcx
 
 **dcx** and **dcxv**: lossless codecs designed and written by **Sofia Budman** (2026).
-Licensed LGPL-2.1-or-later (`COPYING.LGPLv2.1`); see `AUTHORS`.
+Dual-licensed: GPL-2.0-or-later (`COPYING.GPLv2`) **or** a commercial license from the author; see `LICENSE.md` and `AUTHORS`.
 
 ## Results at a glance
 

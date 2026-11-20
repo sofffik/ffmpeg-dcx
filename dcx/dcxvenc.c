@@ -3,12 +3,13 @@
  *
  * Copyright (c) 2026 Sofia Budman
  *
- * This file is part of FFmpeg.
+ * Dual-licensed. You may redistribute and/or modify this file under the terms of the GNU General
+ * Public License as published by the Free Software Foundation, either version 2 of the License or
+ * (at your option) any later version; OR under a commercial license from the author. See LICENSE.md.
  *
- * FFmpeg is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Lesser General Public
- * License as published by the Free Software Foundation; either
- * version 2.1 of the License, or (at your option) any later version.
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+ * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * General Public License (COPYING.GPLv2) for more details.
  *
  * Packet: [flags: bit0 keyframe][version 2][format code][slices] then per slice [u32le size][range-coder bytes].
  * The format code also gives the sample size: codes 5-8 are 10-bit (dcx_formats.h); 8-bit packets are unchanged.

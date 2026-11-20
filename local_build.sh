@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copyright (c) 2026 Sofia Budman, LGPL-2.1-or-later (see COPYING.LGPLv2.1)
+# Copyright (c) 2026 Sofia Budman, GPL-2.0-or-later or commercial license (see LICENSE.md)
 # Build FFmpeg 7.1 + dcx in a Linux container and run the bit-exact tests (same steps as the GitHub workflow).
 # usage (from Windows): docker run --rm -v C:/tmp/ffmpeg-dcx:/src alpine:3.20 sh /src/local_build.sh
 set -e
@@ -10,7 +10,7 @@ cp -r /src/dcx /src/apply.py /src/test /b/
 sed -i 's/\r$//' /b/apply.py /b/test/ci_test.sh /b/dcx/*
 python3 apply.py ffmpeg
 cd ffmpeg
-./configure --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-pthreads \
+./configure --enable-gpl --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-pthreads \
   --enable-decoder=dcx,dcxv,rawvideo --enable-encoder=dcx,dcxv,rawvideo,wrapped_avframe \
   --enable-demuxer=mov,rawvideo,yuv4mpegpipe --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe \
   --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off > /b/configure.log 2>&1 || { tail -30 /b/configure.log; exit 1; }
