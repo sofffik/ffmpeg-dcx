@@ -11,6 +11,7 @@ All numbers are bit-exact lossless round trips measured on standard test sequenc
 | --- | --- | --- |
 | **dcxv** (8/10-bit colour video) | x264 veryslow, x265, FFV1, AV1 (libaom, SVT), VP9 lossless; 10 clips at 1080p | every one of them is bigger in total: x264 +7.6 %, x265 +12.7 %, FFV1 +7.1 %, AV1 +9.6 to +16.6 %, VP9 +13.0 % |
 | **dcxv** | x264 veryslow / x265, 9-clip benchmark | about 8x / 10x less CPU for smaller files |
+| **dcxv** decoding | x264 / x265 decoders | dcxv decodes **slower**: 1.1-2.6x; 1080p at 22-45 frames/s on a laptop (not real-time 60) |
 | **dcxv** | the noise floor of noisy camera footage | within 1-2.5 % of what any lossless coder can reach |
 | **dcx** (32-bit float depth) | OpenEXR, the film/VFX standard | OpenEXR files are 2.5x to 3.7x bigger |
 | **dcx** | TIFF float, LERC, Blosc2, production coder | 15 % to 272 % bigger; dcx runs in real time |
