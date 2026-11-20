@@ -1,4 +1,5 @@
 #!/bin/sh
+# Copyright (c) 2026 Sofia Budman, LGPL-2.1-or-later (see COPYING.LGPLv2.1)
 # Cross-compile FFmpeg 7.1 + dcx for Windows (ffmpeg.exe, ffprobe.exe) in a Linux container.
 # usage (from Windows): docker run --rm -v C:/tmp/ffmpeg-dcx:/src alpine:3.20 sh /src/local_build_win.sh
 set -e

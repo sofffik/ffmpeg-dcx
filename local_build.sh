@@ -1,4 +1,5 @@
 #!/bin/sh
+# Copyright (c) 2026 Sofia Budman, LGPL-2.1-or-later (see COPYING.LGPLv2.1)
 # Build FFmpeg 7.1 + dcx in a Linux container and run the bit-exact tests (same steps as the GitHub workflow).
 # usage (from Windows): docker run --rm -v C:/tmp/ffmpeg-dcx:/src alpine:3.20 sh /src/local_build.sh
 set -e

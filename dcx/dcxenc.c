@@ -1,6 +1,8 @@
 /*
  * dcx lossless encoder: 32-bit float depth (grayf32le) and 8-bit planar colour video
  *
+ * Copyright (c) 2026 Sofia Budman
+ *
  * This file is part of FFmpeg.
  *
  * FFmpeg is free software; you can redistribute it and/or

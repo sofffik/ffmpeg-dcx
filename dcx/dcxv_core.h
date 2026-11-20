@@ -5,6 +5,8 @@
  * Learned state and the previous frame carry over inside a group of frames (keyframe every g frames).
  * Header-only, no dependencies beyond libc and dcx_core.h (range coder).
  *
+ * Copyright (c) 2026 Sofia Budman
+ *
  * This file is part of FFmpeg.
  *
  * FFmpeg is free software; you can redistribute it and/or

@@ -1,6 +1,8 @@
 /*
  * dcxv lossless planar video encoder, 8-bit and 10-bit samples (part of dcx)
  *
+ * Copyright (c) 2026 Sofia Budman
+ *
  * This file is part of FFmpeg.
  *
  * FFmpeg is free software; you can redistribute it and/or

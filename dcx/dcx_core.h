@@ -4,6 +4,15 @@
  * Header-only, no dependencies beyond libc; usable from C and C++.
  * Build note: the value-plane predictor needs IEEE double arithmetic without fused multiply-add
  * (compile with -ffp-contract=off); encoder and decoder must do the same arithmetic.
+ *
+ * Copyright (c) 2026 Sofia Budman
+ *
+ * This file is part of FFmpeg.
+ *
+ * FFmpeg is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 2.1 of the License, or (at your option) any later version.
  */
 #ifndef DCX_CORE_H
 #define DCX_CORE_H

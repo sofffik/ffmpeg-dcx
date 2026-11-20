@@ -2,6 +2,8 @@
  * dcx: pixel formats carried in the packet's first byte (0x80 | code). Code 0 = original float32 depth sample.
  * Codes 1-4 have 8-bit samples (dcx and dcxv). Codes 5-8 have 10-bit samples in 16-bit words (dcxv only).
  *
+ * Copyright (c) 2026 Sofia Budman
+ *
  * This file is part of FFmpeg.
  *
  * FFmpeg is free software; you can redistribute it and/or

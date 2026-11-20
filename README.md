@@ -1,5 +1,22 @@
 # ffmpeg-dcx
 
+**dcx** and **dcxv**: lossless codecs designed and written by **Sofia Budman** (2026).
+Licensed LGPL-2.1-or-later (`COPYING.LGPLv2.1`); see `AUTHORS`.
+
+## Results at a glance
+
+All numbers are bit-exact lossless round trips measured on standard test sequences (Xiph and AOM test sets):
+
+| codec | compared with | result |
+| --- | --- | --- |
+| **dcxv** (8/10-bit colour video) | x264 veryslow, x265, FFV1, AV1 (libaom, SVT), VP9 lossless; 10 clips at 1080p | every one of them is bigger in total: x264 +7.6 %, x265 +12.7 %, FFV1 +7.1 %, AV1 +9.6 to +16.6 %, VP9 +13.0 % |
+| **dcxv** | x264 veryslow / x265, 9-clip benchmark | about 8x / 10x less CPU for smaller files |
+| **dcxv** | the noise floor of noisy camera footage | within 1-2.5 % of what any lossless coder can reach |
+| **dcx** (32-bit float depth) | OpenEXR, the film/VFX standard | OpenEXR files are 2.5x to 3.7x bigger |
+| **dcx** | TIFF float, LERC, Blosc2, production coder | 15 % to 272 % bigger; dcx runs in real time |
+
+Details: `research/headroom/RESULTS.md`, `research/tenbit/RESULTS.md`, `research/floor/RESULTS.md`.
+
 Lossless codecs for FFmpeg 7.1, added to the official source by a small patch:
 
 | codec | for | how |

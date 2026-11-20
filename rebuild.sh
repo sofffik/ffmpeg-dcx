@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sofia Budman, LGPL-2.1-or-later (see COPYING.LGPLv2.1)
 # rebuild.sh -- update ffmpeg-dcx to the latest commits and rebuild FFmpeg 7.1 with dcx + dcxv, then run the tests.
 # Works on Linux and macOS (and Windows Git Bash/MSYS2 with a C compiler). Run from anywhere:
 #   ./rebuild.sh                 pull, re-patch, configure, build, test

@@ -1,4 +1,5 @@
 #!/bin/sh
+# Copyright (c) 2026 Sofia Budman, LGPL-2.1-or-later (see COPYING.LGPLv2.1)
 # Cross-compile ffplay.exe (FFmpeg 7.1 + dcx) for Windows in a Linux container, SDL2 linked in statically.
 # usage (from Windows): docker run --rm -v C:/tmp/ffmpeg-dcx:/src alpine:3.20 sh /src/local_build_ffplay_win.sh
 set -e

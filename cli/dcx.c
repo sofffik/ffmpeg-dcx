@@ -7,6 +7,15 @@
  * .dcx file: "DCX1" | u32 W | u32 H | u32 flags (0) | then per frame: u32 size | sample   (little-endian)
  * A file cut short (crash) keeps every complete frame: the reader stops at the first incomplete one.
  * Build: cc -O2 -ffp-contract=off -o dcx dcx.c  (Windows: add nothing; POSIX: add -pthread)
+ *
+ * Copyright (c) 2026 Sofia Budman
+ *
+ * This file is part of FFmpeg.
+ *
+ * FFmpeg is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 2.1 of the License, or (at your option) any later version.
  */
 #ifndef _WIN32
 #define _POSIX_C_SOURCE 200809L   /* clock_gettime, pthreads under strict -std=c11 */

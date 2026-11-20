@@ -4,6 +4,8 @@
  *   DCXV_Q11, DCXV_Q5   context quantisers          DCXV_LAMBDA_T   vector penalty of the encoder
  * For 8-bit samples this is exactly the original coder. No include guard on purpose.
  *
+ * Copyright (c) 2026 Sofia Budman
+ *
  * This file is part of FFmpeg.
  *
  * FFmpeg is free software; you can redistribute it and/or
