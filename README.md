@@ -128,7 +128,10 @@ docker run --rm -v "$(pwd):/src" alpine:3.20 sh /src/local_build.sh             
 These Docker builds are minimal (only the formats the tests need: mov/mp4, y4m, raw). For a full Windows build use MSYS2 with
 the Linux steps above.
 
-Build note: always keep `-ffp-contract=off`; encoder and decoder must do the same floating-point arithmetic (dcx depth).
+Build note: keep `-ffp-contract=off`. Encoder and decoder must do the same floating-point arithmetic on every machine,
+and a fused multiply-add (FMA) rounds differently. dcxa (audio) also switches FMA off in its own source, so plain GCC and
+clang builds are safe without the flag, and it refuses to run if a build fused it anyway (clang `-ffp-contract=fast`).
+dcx and dcxv have no arithmetic the compiler could fuse. Files are byte-identical on x86-64 and ARM64.
 
 ## Use
 

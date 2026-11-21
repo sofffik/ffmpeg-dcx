@@ -39,6 +39,10 @@ static void free_state(DcxaDecContext *s)
 static av_cold int dcxa_decode_init(AVCodecContext *avctx)
 {
     DcxaDecContext *s = avctx->priv_data;
+    if (!dxa_fp_unfused()) {
+        av_log(avctx, AV_LOG_ERROR, "this build fuses floating-point multiply-add (FMA); rebuild with -ffp-contract=off\n");
+        return AVERROR_BUG;
+    }
     s->nch = avctx->ch_layout.nb_channels;
     if (s->nch < 1 || s->nch > 64)
         return AVERROR_INVALIDDATA;

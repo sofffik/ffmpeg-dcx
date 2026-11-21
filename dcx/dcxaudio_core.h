@@ -13,7 +13,8 @@
  *            structure; Cholesky solve every B samples
  *   stage 2  optional long NLMS filter (L2 taps), stage 3 short NLMS filter (L3 taps)
  *   coder    scale from running means of |e| -> shift k; q = e >> k with one adaptive table per context; low bits raw
- * The decoder repeats the same arithmetic. Build with -ffp-contract=off so that encoder and decoder round alike.
+ * The decoder repeats the same arithmetic. FMA contraction is switched off inside this header (see the pragmas
+ * below) so that encoder and decoder round alike; -ffp-contract=off in the build is kept as a second guard.
  * Self-contained (only libc + libm); every name is prefixed dxa_.
  */
 #ifndef DCXAUDIO_CORE_H
@@ -24,8 +25,31 @@
 #include <string.h>
 #include <math.h>
 
+/* The encoder and decoder must round every a*b+c alike on every machine, so the dxa_ code below is compiled
+ * without fused multiply-add (FMA) contraction, whatever the build flags. The setting is restored at the end. */
+#if defined(__clang__)
+#pragma float_control(push)
+#pragma clang fp contract(off)
+#elif defined(__GNUC__)
+#pragma GCC push_options
+#pragma GCC optimize("fp-contract=off")
+#elif defined(_MSC_VER)
+#pragma fp_contract(off)
+#endif
+
 #define DXA_MAXK 64
 #define DXA_MAXM (DXA_MAXK + 4)
+
+/* 1 when this build rounds a*a-c as two operations, 0 when the compiler fused it into one FMA. The pragmas
+ * above cannot stop clang -ffp-contract=fast, which ignores them; such a build would write and read files
+ * that do not match other machines, so the codec refuses to run. a = 1+2^-27: a*a = 1+2^-26+2^-54 exactly,
+ * which rounds to c = 1+2^-26 when unfused (result 0) and keeps the 2^-54 when fused. */
+static int dxa_fp_unfused(void)
+{
+    volatile double va = 1.0 + 1.0 / 134217728.0, vc = 1.0 + 1.0 / 67108864.0;
+    double a = va, c = vc;
+    return a * a - c == 0.0;
+}
 
 /* ---------------- range coder (LZMA style carry handling) ---------------- */
 typedef struct DxaBuf { uint8_t *d; size_t n, cap; int err; } DxaBuf;
@@ -389,5 +413,11 @@ static int dxa_read_header(const uint8_t *h, int *bits, int *shift, DxaPar *p)
     if (p->K < 1 || p->K > DXA_MAXK || p->B < 1 || p->L2 > 4096 || p->L3 > 1024 || *shift > 31 || p->lam <= 0 || p->lam > 1) return -1;
     return 0;
 }
+
+#if defined(__clang__)
+#pragma float_control(pop)
+#elif defined(__GNUC__)
+#pragma GCC pop_options
+#endif
 
 #endif /* DCXAUDIO_CORE_H */
