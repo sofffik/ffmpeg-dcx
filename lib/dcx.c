@@ -23,7 +23,7 @@
 
 #define MAXS 16
 
-const char *dcx_version(void) { return "1.2"; }
+const char *dcx_version(void) { return "1.2.1"; }
 void dcx_free(void *p) { free(p); }
 
 /* ------------------------------------------------------------------ depth */
