@@ -134,11 +134,11 @@ Build note: always keep `-ffp-contract=off`; encoder and decoder must do the sam
 
 ```bash
 # colour video, lossless, plays in ffplay
-ffmpeg -i film.y4m -c:v dcxv -g 250 -slices 8 film.mp4
+ffmpeg -i film.y4m -c:v dcxv -g 250 -slices 12 film.mp4
 ffplay film.mp4
 
 # 10-bit input works the same way (yuv420p10le, yuv422p10le, yuv444p10le, gray10le)
-ffmpeg -i master10.y4m -c:v dcxv -g 250 -slices 8 master10.mp4
+ffmpeg -i master10.y4m -c:v dcxv -g 250 -slices 12 master10.mp4
 
 # 32-bit float depth
 ffmpeg -f rawvideo -pix_fmt grayf32le -s 960x540 -r 60 -i depth.raw -c:v dcx depth.mp4
@@ -146,7 +146,7 @@ ffmpeg -i depth.mp4 -f rawvideo -pix_fmt grayf32le depth_out.raw
 ffplay -vf "format=gray,lutyuv=y=val*16" depth.mp4     # brightened for viewing only
 ```
 
-`-g`: frames per group (keyframe interval, seek points). `-slices`: parallel slices per frame (more = faster, ~1-2 % bigger).
+`-g`: frames per group (keyframe interval, seek points). `-slices`: parallel slices per frame, up to 16. 12 is the recommended value: on a 12-thread laptop it decodes 17 % faster than 8 for +0.2 % size (16 is no faster there; set it near the number of CPU threads that will play the file; `research/speed/RESULTS.md`).
 `-workers`: threads that encode; default 0 = a third of the CPU's threads (low load), `-workers 64` = full speed.
 The file is the same for any `-workers` value.
 
