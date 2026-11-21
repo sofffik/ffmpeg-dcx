@@ -83,3 +83,36 @@ frame clips, `-g 1`/`-g 2`, `-me 1`, motion past the frame edge); `test/ci_test.
   symbol coder, which changes the bitstream (a version 3).
 - With 8 slices about 6.5 of 12 threads stay busy: each frame waits for its slowest coding job, and the
   efficiency cores are slower. More slices give more parallel jobs but bigger files (16 slices: about +0.7 %).
+
+## Decoder speed (2026-11-21, version 1.2.1)
+
+Harness `decspeed.c` (libdcx: encodes a clip with 8 slices, then times single-thread decoding, checks every frame
+against the source and prints a hash of the packets). Comparisons are alternating pairs (old, new, new, old ...)
+because other work on the laptop moves single runs by +-5 %. `dec_ab.sh` runs the two FFmpeg builds the same way.
+
+| idea | result | status |
+|---|---|---|
+| Statistics of one bit side by side / most-used bits in one cache line (2 layouts) | within +-5 % noise | dropped |
+| `-O3`, `-march=native` | within noise | dropped |
+| **Branch-free bit decode** (the decoded bit is hard to predict, so the branch was mispredicted) | see below | **in 1.2.1** |
+| Branch-free byte refill (at most one byte per bit, since p stays in 31..2017) | -1 to +1 % | dropped |
+| Slices: the slowest of 8 slices takes 1.09-1.19x the mean | load is already balanced | -- |
+
+Branch-free bit decode, single thread, median of 4 pairs, 12 frames:
+
+| clip | GCC -O3 (FFmpeg's compiler) | Clang -O2 (zig, Python package) |
+|---|---|---|
+| crowd_run | +5.8 % | +17.5 % |
+| Boat 10-bit | +9.5 % | +23.5 % |
+| Elephants Dream f1000 | +0.6 % | +10.3 % |
+
+Clang's build was already 5-12 % faster than GCC's before the change. Packets are byte-identical (encoder untouched),
+every decoded frame is bit-exact, all 24 Python tests pass.
+
+In the FFmpeg build (GCC, `dec_ab.sh`, files from the decode-speed table): single thread +2 % crowd, +17 % Boat,
++12 % DinnerScene, -5 % Elephants Dream; **with all threads no change** (-5 to +3 %, noise). With 12 threads the
+stalls of a mispredicted branch are largely hidden (two threads per core, efficiency cores), so the change helps
+single-threaded decoding (libdcx, Python, small CPUs) but not FFmpeg playback on this laptop.
+
+What does speed up FFmpeg playback today: encoding with **12 slices instead of 8**: +17 % decode frames/s with all
+threads (crowd 29.2 -> 34.2, Boat 27.3 -> 32.1), files +0.2 %; 16 slices was no faster on 12 threads.

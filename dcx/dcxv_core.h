@@ -76,14 +76,22 @@ DCX_INLINE int dcxv_bit(DcxCoder *c, DcxvSt *s, int i, int bit, const int enc)
         if (!b) c->range = bound; else { c->low += bound; c->range -= bound; }
         while (c->range < (1u << 24)) { c->range <<= 8; dcx_shift_low(c); }
     } else {
-        if (c->code < bound) { c->range = bound; b = 0; } else { c->code -= bound; c->range -= bound; b = 1; }
+        /* branch-free (same result): m is all ones when the decoded bit is 1. The bit is hard to predict,
+         * so a branch here is mispredicted often; this makes decoding 6-17 % faster (research/speed). */
+        uint32_t m = 0u - (uint32_t)(c->code >= bound);
+        b = (int)(m & 1u);
+        c->code -= bound & m;
+        c->range = (bound & ~m) | ((c->range - bound) & m);
         while (c->range < (1u << 24)) { c->range <<= 8; c->code = (c->code << 8) | dcx_next(c); }
     }
     n = s->n[i];
     p = s->p[i];
     d = (b ? 0 : 2048) - p;
-    q = (int)(((uint64_t)(d < 0 ? -d : d) * dcxv_rcp[n]) >> 32);
-    p += d < 0 ? -q : q;
+    {
+        int sm = d >> 31;                                 /* -1 when d < 0: |d| and the sign without a branch */
+        q = (int)(((uint64_t)(uint32_t)((d ^ sm) - sm) * dcxv_rcp[n]) >> 32);
+        p += (q ^ sm) - sm;
+    }
     if (p < 31) p = 31;
     if (p > 2017) p = 2017;
     s->p[i] = (uint16_t)p;
