@@ -254,18 +254,162 @@ int dcxv_encode(DcxvEncoder *e, const void *const planes[3], const ptrdiff_t str
     return 0;
 }
 
+/* ------------------------------------------------------------------ threads: a small pool, the caller works too */
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+typedef CRITICAL_SECTION PoolMutex;
+typedef CONDITION_VARIABLE PoolCond;
+typedef HANDLE PoolThread;
+#define pool_lock(m)       EnterCriticalSection(m)
+#define pool_unlock(m)     LeaveCriticalSection(m)
+#define pool_wait(c, m)    SleepConditionVariableCS(c, m, INFINITE)
+#define pool_wake_all(c)   WakeAllConditionVariable(c)
+#else
+#include <pthread.h>
+#include <unistd.h>
+typedef pthread_mutex_t PoolMutex;
+typedef pthread_cond_t PoolCond;
+typedef pthread_t PoolThread;
+#define pool_lock(m)       pthread_mutex_lock(m)
+#define pool_unlock(m)     pthread_mutex_unlock(m)
+#define pool_wait(c, m)    pthread_cond_wait(c, m)
+#define pool_wake_all(c)   pthread_cond_broadcast(c)
+#endif
+
+typedef struct Pool {
+    int nworkers, njobs, next, left, gen, stop;
+    void (*fn)(void *ctx, int job);
+    void *ctx;
+    PoolMutex mu;
+    PoolCond go, done;
+    PoolThread th[MAXS];
+} Pool;
+
+static int cpu_count(void)
+{
+#ifdef _WIN32
+    SYSTEM_INFO si;
+    GetSystemInfo(&si);
+    return si.dwNumberOfProcessors > 0 ? (int)si.dwNumberOfProcessors : 1;
+#else
+    long n = sysconf(_SC_NPROCESSORS_ONLN);
+    return n > 0 ? (int)n : 1;
+#endif
+}
+
+/* runs jobs until none is left; called and returns with p->mu held */
+static void pool_work(Pool *p)
+{
+    while (p->next < p->njobs) {
+        int j = p->next++;
+        pool_unlock(&p->mu);
+        p->fn(p->ctx, j);
+        pool_lock(&p->mu);
+        if (--p->left == 0) pool_wake_all(&p->done);
+    }
+}
+
+static void pool_loop(Pool *p)
+{
+    int seen = 0;
+    pool_lock(&p->mu);
+    for (;;) {
+        while (p->gen == seen && !p->stop) pool_wait(&p->go, &p->mu);
+        if (p->stop) break;
+        seen = p->gen;
+        pool_work(p);
+    }
+    pool_unlock(&p->mu);
+}
+#ifdef _WIN32
+static DWORD WINAPI pool_main(LPVOID a) { pool_loop((Pool *)a); return 0; }
+#else
+static void *pool_main(void *a) { pool_loop((Pool *)a); return NULL; }
+#endif
+
+/* nworkers threads besides the caller; NULL (everything then runs on the caller) if none can be made */
+static Pool *pool_create(int nworkers)
+{
+    Pool *p;
+    int i;
+    if (nworkers < 1 || !(p = calloc(1, sizeof(*p)))) return NULL;
+#ifdef _WIN32
+    InitializeCriticalSection(&p->mu);
+    InitializeConditionVariable(&p->go);
+    InitializeConditionVariable(&p->done);
+#else
+    if (pthread_mutex_init(&p->mu, NULL)) { free(p); return NULL; }
+    if (pthread_cond_init(&p->go, NULL)) { pthread_mutex_destroy(&p->mu); free(p); return NULL; }
+    if (pthread_cond_init(&p->done, NULL)) { pthread_cond_destroy(&p->go); pthread_mutex_destroy(&p->mu); free(p); return NULL; }
+#endif
+    for (i = 0; i < nworkers && i < MAXS; i++) {
+#ifdef _WIN32
+        if (!(p->th[i] = CreateThread(NULL, 0, pool_main, p, 0, NULL))) break;
+#else
+        if (pthread_create(&p->th[i], NULL, pool_main, p)) break;
+#endif
+    }
+    p->nworkers = i;
+    return p;
+}
+
+static void pool_free(Pool *p)
+{
+    int i;
+    if (!p) return;
+    pool_lock(&p->mu);
+    p->stop = 1;
+    pool_wake_all(&p->go);
+    pool_unlock(&p->mu);
+    for (i = 0; i < p->nworkers; i++) {
+#ifdef _WIN32
+        WaitForSingleObject(p->th[i], INFINITE);
+        CloseHandle(p->th[i]);
+#else
+        pthread_join(p->th[i], NULL);
+#endif
+    }
+#ifdef _WIN32
+    DeleteCriticalSection(&p->mu);
+#else
+    pthread_cond_destroy(&p->done);
+    pthread_cond_destroy(&p->go);
+    pthread_mutex_destroy(&p->mu);
+#endif
+    free(p);
+}
+
+/* fn(ctx, 0 .. njobs-1) on the pool's threads and the caller; returns when all are done */
+static void pool_run(Pool *p, void (*fn)(void *, int), void *ctx, int njobs)
+{
+    int j;
+    if (!p || !p->nworkers || njobs < 2) { for (j = 0; j < njobs; j++) fn(ctx, j); return; }
+    pool_lock(&p->mu);
+    p->fn = fn; p->ctx = ctx; p->njobs = njobs; p->next = 0; p->left = njobs; p->gen++;
+    pool_wake_all(&p->go);
+    pool_work(p);
+    while (p->left) pool_wait(&p->done, &p->mu);
+    pool_unlock(&p->mu);
+}
+
 /* ------------------------------------------------------------------ decoder */
 struct DcxvDecoder {
     Layout L;
-    int ready, have_ref;
+    int ready, have_ref, threads, key, pool_size;   /* pool_size: workers asked for when the pool was made */
     void *cur[3], *prev[3];
     SliceState s[MAXS];
+    const uint8_t *data[MAXS];
+    uint32_t len[MAXS];
+    Pool *pool;
 };
 
 void dcxv_decoder_free(DcxvDecoder *d)
 {
     int p;
     if (!d) return;
+    pool_free(d->pool);
     slices_free(d->s);
     for (p = 0; p < 3; p++) { free(d->cur[p]); free(d->prev[p]); }
     free(d);
@@ -280,6 +424,30 @@ DcxvDecoder *dcxv_decoder_create(int width, int height)
     return d;
 }
 
+int dcxv_decoder_set_threads(DcxvDecoder *d, int threads)
+{
+    if (!d || threads < 0) return DCX_E_ARG;
+    d->threads = threads;
+    pool_free(d->pool);                        /* made again, at the new size, by the next frame */
+    d->pool = NULL;
+    d->pool_size = 0;
+    return 0;
+}
+
+/* one slice of the current frame: its own range-coded stream and statistics, so the slices run in parallel */
+static void decode_slice_job(void *ctx, int i)
+{
+    DcxvDecoder *d = ctx;
+    const Layout *L = &d->L;
+    DcxCoder c;
+    int p;
+    dcx_dec_init(&c, d->data[i], d->len[i]);
+    for (p = 0; p < L->planes; p++) {
+        if (d->key) dcxv_model_reset(&d->s[i].m[p]);
+        code_slice_plane(&c, d->s, L, i, p, d->cur[p], d->key ? NULL : d->prev[p], 0);
+    }
+}
+
 int dcxv_packet_format(const uint8_t *b, size_t n)
 {
     if (!b || n < 4 || b[1] != 2 || b[2] < 1 || b[2] > 8 || b[3] < 1 || b[3] > MAXS) return DCX_E_DATA;
@@ -288,10 +456,8 @@ int dcxv_packet_format(const uint8_t *b, size_t n)
 
 int dcxv_decode(DcxvDecoder *d, const uint8_t *b, size_t n, void *const planes[3], const ptrdiff_t strides[3], int *format)
 {
-    const uint8_t *data[MAXS];
-    uint32_t len[MAXS];
     size_t pos = 4;
-    int i, p, key, fmt, ns, bps;
+    int i, p, key, fmt, ns, bps, nt;
     Layout *L;
     if (!d || !b || !planes || !strides) return DCX_E_ARG;
     if ((fmt = dcxv_packet_format(b, n)) < 0) return fmt;
@@ -312,21 +478,24 @@ int dcxv_decode(DcxvDecoder *d, const uint8_t *b, size_t n, void *const planes[3
     if (!key && !d->have_ref) return DCX_E_ORDER;
     for (p = 0; p < L->planes; p++) if (!planes[p]) return DCX_E_ARG;
     for (i = 0; i < ns; i++) {
+        uint32_t len;
         if (n - pos < 4) return DCX_E_DATA;
-        len[i] = b[pos] | (b[pos + 1] << 8) | (b[pos + 2] << 16) | ((uint32_t)b[pos + 3] << 24);
+        len = b[pos] | (b[pos + 1] << 8) | (b[pos + 2] << 16) | ((uint32_t)b[pos + 3] << 24);
         pos += 4;
-        if (len[i] > n - pos) return DCX_E_DATA;
-        data[i] = b + pos;
-        pos += len[i];
+        if (len > n - pos) return DCX_E_DATA;
+        d->data[i] = b + pos;
+        d->len[i] = len;
+        pos += len;
     }
-    for (i = 0; i < ns; i++) {
-        DcxCoder c;
-        dcx_dec_init(&c, data[i], len[i]);
-        for (p = 0; p < L->planes; p++) {
-            if (key) dcxv_model_reset(&d->s[i].m[p]);
-            code_slice_plane(&c, d->s, L, i, p, d->cur[p], key ? NULL : d->prev[p], 0);
-        }
+    d->key = key;
+    nt = d->threads ? d->threads : cpu_count();
+    if (nt > ns) nt = ns;
+    if (nt > 1 && d->pool_size < nt - 1) {    /* grows to the slice count of the stream */
+        pool_free(d->pool);
+        d->pool = pool_create(nt - 1);
+        d->pool_size = nt - 1;
     }
+    pool_run(nt > 1 ? d->pool : NULL, decode_slice_job, d, ns);
     bps = L->bits == 10 ? 2 : 1;
     for (p = 0; p < L->planes; p++) {
         int y;

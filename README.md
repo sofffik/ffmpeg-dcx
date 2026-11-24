@@ -70,6 +70,7 @@ speed (45 frames/s, 60 % load). Details: `research/speed/RESULTS.md`.
 ## Without FFmpeg: C library and Python
 
 - **C library** `lib/` (libdcx, `lib/dcx.h`): depth frames and dcxv video packets, no FFmpeg needed. `make -C lib`.
+  The video decoder runs the slices of a frame on parallel threads (`dcxv_decoder_set_threads`, default one per CPU).
 - **Python** `python/` (NumPy): `dcx.encode_depth` / `decode_depth`, `.dcx` files, `dcx.VideoEncoder` / `VideoDecoder`.
   `cd python && pip install .` -- see `python/README.md`.
 - **Ready-made packages** for Linux (x86_64, ARM64), macOS (Apple Silicon + Intel) and Windows (x64): the

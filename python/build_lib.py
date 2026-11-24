@@ -20,7 +20,7 @@ name = {'win32': 'dcx.dll', 'darwin': 'libdcx.dylib'}.get(sys.platform, 'libdcx.
 out = os.path.join(outdir, name)
 flags = ['-shared', '-O2', '-ffp-contract=off', '-fvisibility=hidden', '-o', out, src]
 if sys.platform != 'win32':
-    flags.insert(0, '-fPIC')
+    flags[:0] = ['-fPIC', '-pthread']              # the decoder runs slices on threads
 zig = [sys.executable, '-m', 'ziglang', 'cc']
 if sys.platform == 'darwin':
     arch = shlex.split(os.environ.get('ARCHFLAGS', ''))

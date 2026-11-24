@@ -73,6 +73,9 @@ DCX_API int dcxv_encode(DcxvEncoder *e, const void *const planes[3], const ptrdi
 DCX_API void dcxv_encoder_free(DcxvEncoder *e);
 
 DCX_API DcxvDecoder *dcxv_decoder_create(int width, int height);
+/* threads that decode the slices of a frame in parallel (same output for any value): 0 = one per CPU (the default),
+ * 1 = only the calling thread. A file decodes on at most as many threads as it has slices (-slices / slices=). */
+DCX_API int dcxv_decoder_set_threads(DcxvDecoder *d, int threads);
 /* reads the format from the packet (returned in *format); planes must be large enough for that format */
 DCX_API int dcxv_decode(DcxvDecoder *d, const uint8_t *packet, size_t size, void *const planes[3],
                         const ptrdiff_t strides[3], int *format);

@@ -103,6 +103,10 @@ def video_case(name, fmt, w, h, frames, gop, slices, ff_input):
     dec = dcx.VideoDecoder(w, h)
     ok = all(all(np.array_equal(a, b) for a, b in zip(dec.decode(p), f)) for (p, k), f in zip(pk, frames))
     check('%s: decode bit-exact (%d frames)' % (name, len(frames)), ok)
+    for nt in (1, 2, 3):
+        dn = dcx.VideoDecoder(w, h, threads=nt)
+        check('%s: decode bit-exact with threads=%d' % (name, nt),
+              all(all(np.array_equal(a, b) for a, b in zip(dn.decode(p), f)) for (p, k), f in zip(pk, frames)))
     check('%s: keyframes every %d' % (name, gop), [k for p, k in pk] == [i % gop == 0 for i in range(len(frames))])
     if ff:
         with tempfile.TemporaryDirectory() as td:

@@ -116,3 +116,24 @@ single-threaded decoding (libdcx, Python, small CPUs) but not FFmpeg playback on
 
 What does speed up FFmpeg playback today: encoding with **12 slices instead of 8**: +17 % decode frames/s with all
 threads (crowd 29.2 -> 34.2, Boat 27.3 -> 32.1), files +0.2 %; 16 slices was no faster on 12 threads.
+
+## Decoding speed, part 2 (2026-11-24)
+
+Test clips (the 1080p Xiph clips were not on this machine): a 640x360 camera clip scaled up 3x to 1080p, once as is
+(smooth, 0.4-0.5 bits per sample) and once with temporal noise added (`noise=alls=10:allf=t`: 4.7 bits per sample
+8-bit, 6.8 bits 10-bit, close to real camera footage such as crowd_run). Other work kept the laptop at 80-99 % CPU during
+these runs, so wall-clock figures move by +-20 %; comparisons of two versions of the code use `abin.c`-style in-process
+pairs instead (both versions in one program, alternating per frame, timed in cycles of the decoding thread only).
+
+Where single-thread decoding time goes (sampling profile of libdcx, noisy 1080p): binary range decoding 64 %,
+turning bits into numbers (`dcxv_sym`) 11 %, context quantizer 6 %, neighbours / prediction / motion patches 12 %.
+The noisy clip needs 6.0 binary decisions per sample (10-bit: 9.5), the smooth one 1.25. One slice's statistics are
+small in practice (90 % of accesses go to ~800 context records, ~100 KB), so they stay in the core's cache: the time is
+the serial chain (each sample's context needs the sample before it, then ~6 dependent binary decisions).
+
+| idea | result | status |
+|---|---|---|
+| **libdcx / Python: decode the slices of a frame on parallel threads** (`dcxv_decoder_set_threads`, default one per CPU) | noisy 1080p 8 slices 4.9 -> 26.2 fps (5.3x), 12 slices 5.0 -> 25.1 fps, 360p 4 slices 2.6x; same frames, all 43 Python tests incl. `threads=1/2/3` | **done** |
+| context quantizer as a bit length (`clz`) instead of 5 compares | exact on all inputs; +1.6 to +2.7 % on 8-bit, -4 % on 10-bit, same-code control +-1.5 % | dropped |
+
+`libdec_threads.c` is the harness for the first row.

@@ -26,11 +26,15 @@ frames = list(dcx.load_depth("clip.dcx"))
 ```python
 enc = dcx.VideoEncoder(1920, 1080, "yuv420p10", gop=250, slices=8)   # also yuv420p, yuv422p(10), yuv444p(10), gray(10)
 packet, keyframe = enc.encode(y, u, v)         # uint8 planes for 8-bit formats, uint16 for 10-bit
-dec = dcx.VideoDecoder(1920, 1080)
+dec = dcx.VideoDecoder(1920, 1080)            # threads=0 (default): the slices of a frame decode in parallel
 y2, u2, v2 = dec.decode(packet)
 ```
 
 Packets are byte-identical to `ffmpeg -c:v dcxv -g <gop> -slices <slices>` (tested), so the same data can be
 written to .mp4 with the FFmpeg build. `save_video` / `load_video` store packets in a simple `.dcxv` stream file.
+
+Decoding uses one thread per slice (up to one per CPU; `threads=1` for the calling thread only). A stream with 8
+slices decodes about 5x faster than on one thread (1080p, 12-thread laptop); the decoded frames are the same for any
+thread count. The encoder's default is 4 slices; more slices allow more decoding threads (`slices=8` or `12`).
 
 Tests: `python tests/test_dcx.py` (round trips, and packets compared with the FFmpeg build if one is found).

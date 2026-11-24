@@ -61,6 +61,7 @@ _L.dcxv_encode.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ct
 _L.dcxv_encoder_free.argtypes = [ctypes.c_void_p]
 _L.dcxv_decoder_create.restype = ctypes.c_void_p
 _L.dcxv_decoder_create.argtypes = [ctypes.c_int, ctypes.c_int]
+_L.dcxv_decoder_set_threads.argtypes = [ctypes.c_void_p, ctypes.c_int]
 _L.dcxv_decode.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_void_p,
                            ctypes.POINTER(ctypes.c_int)]
 _L.dcxv_packet_format.argtypes = [ctypes.c_char_p, ctypes.c_size_t]
@@ -179,11 +180,14 @@ class VideoEncoder:
 
 
 class VideoDecoder:
-    def __init__(self, width, height):
+    def __init__(self, width, height, threads=0):
+        """threads: decoding threads, 0 = one per CPU (default), 1 = the calling thread only. Same frames for any
+        value; a stream decodes on at most as many threads as it has slices."""
         self.width, self.height = width, height
         self._h = _L.dcxv_decoder_create(width, height)
         if not self._h:
             raise DcxError('cannot create the decoder')
+        _check(_L.dcxv_decoder_set_threads(self._h, int(threads)))
 
     def decode(self, packet):
         """decode one packet; returns a tuple of planes (uint8 or uint16 arrays)"""
@@ -214,13 +218,13 @@ def save_video(path, width, height, format, packets):
             f.write(struct.pack('<I', len(p)) + p)
 
 
-def load_video(path):
-    """yield decoded frames (tuples of planes) from a .dcxv stream file"""
+def load_video(path, threads=0):
+    """yield decoded frames (tuples of planes) from a .dcxv stream file (threads: as for VideoDecoder)"""
     with open(path, 'rb') as f:
         if f.read(4) != b'DCXV':
             raise DcxError('not a .dcxv file')
         w, h, _fmt = struct.unpack('<III', f.read(12))
-        dec = VideoDecoder(w, h)
+        dec = VideoDecoder(w, h, threads)
         while True:
             hdr = f.read(4)
             if len(hdr) < 4:
