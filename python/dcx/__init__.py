@@ -116,21 +116,41 @@ def save_depth(path, frames):
             f.write(struct.pack('<I', len(b)) + b)
 
 
-def load_depth(path):
-    """yield the frames of a .dcx file as float32 arrays (stops at an incomplete last frame)"""
+def load_depth(path, threads=0):
+    """yield the frames of a .dcx file as float32 arrays, in order (stops at an incomplete last frame).
+    threads: frames decoded in parallel (each frame is coded on its own), 0 = one per CPU (default), 1 = one at a
+    time on the calling thread. Same frames for any value."""
+    nt = int(threads) if threads else (os.cpu_count() or 1)
     with open(path, 'rb') as f:
         if f.read(4) != b'DCX1':
             raise DcxError('not a .dcx file')
         w, h, _flags = struct.unpack('<III', f.read(12))
-        while True:
-            hdr = f.read(4)
-            if len(hdr) < 4:
-                return
-            n = struct.unpack('<I', hdr)[0]
-            b = f.read(n)
-            if len(b) < n:
-                return
-            yield decode_depth(b, w, h)
+
+        def blobs():
+            while True:
+                hdr = f.read(4)
+                if len(hdr) < 4:
+                    return
+                n = struct.unpack('<I', hdr)[0]
+                b = f.read(n)
+                if len(b) < n:
+                    return
+                yield b
+
+        if nt <= 1:
+            for b in blobs():
+                yield decode_depth(b, w, h)
+            return
+        from collections import deque
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(nt) as ex:              # the library releases the GIL while it decodes
+            q = deque()
+            for b in blobs():
+                q.append(ex.submit(decode_depth, b, w, h))
+                if len(q) >= 2 * nt:                    # at most 2 frames per thread in flight
+                    yield q.popleft().result()
+            while q:
+                yield q.popleft().result()
 
 
 # ------------------------------------------------------------------ video
@@ -146,7 +166,7 @@ def _plane_shapes(w, h, fmt):
 class VideoEncoder:
     """dcxv encoder. format: one of FORMATS. Planes: uint8 for 8-bit formats, uint16 (0..1023) for 10-bit ones."""
 
-    def __init__(self, width, height, format='yuv420p', gop=12, slices=4, exhaustive=False):
+    def __init__(self, width, height, format='yuv420p', gop=12, slices=12, exhaustive=False):
         self.fmt = FORMATS[format] if isinstance(format, str) else int(format)
         self.width, self.height = width, height
         self.dtype = np.uint16 if self.fmt >= 5 else np.uint8

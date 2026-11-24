@@ -136,4 +136,15 @@ the serial chain (each sample's context needs the sample before it, then ~6 depe
 | **libdcx / Python: decode the slices of a frame on parallel threads** (`dcxv_decoder_set_threads`, default one per CPU) | noisy 1080p 8 slices 4.9 -> 26.2 fps (5.3x), 12 slices 5.0 -> 25.1 fps, 360p 4 slices 2.6x; same frames, all 43 Python tests incl. `threads=1/2/3` | **done** |
 | context quantizer as a bit length (`clz`) instead of 5 compares | exact on all inputs; +1.6 to +2.7 % on 8-bit, -4 % on 10-bit, same-code control +-1.5 % | dropped |
 
-`libdec_threads.c` is the harness for the first row.
+| **encoder default 12 slices instead of 4** (FFmpeg, libdcx, Python; a file decodes on at most as many threads as it has slices) | FFmpeg decode, all threads, 4 -> 12 slices: noisy 1080p 15.7 -> 27.4 fps (1.75x), smooth 1080p 32.8 -> 67.6 (2.06x), smooth 4K 9.9 -> 18.1 (1.83x); files +0.30 / +0.41 / +0.18 %. 16 slices: no faster on this laptop | **done** |
+| version-3 coder prototype: size class as one 11-way adaptive symbol (instead of zero flag + unary exponent), sign adaptive, top 0-1 mantissa bits adaptive, the rest raw in a second stream | bit-exact; 8-bit 0.94-1.06x decode speed, 10-bit 1.21-1.34x, files -0.8 to +1.6 %. Not worth a new bitstream | dropped |
+| Python `load_depth`: frames decoded on parallel threads (`threads=0` = one per CPU) | 960x540 real depth frames: 21 -> 122-142 frames/s, same frames | **done** |
+
+`libdec_threads.c` is the harness for the first row; the v3 prototype (`v3lab.c`, `v3_plane.h`) is in `research/speed/v3/`.
+
+Why version 3 does not pay: the profile charges 64 % to the binary decoder, but most of those samples are the CPU
+waiting on the chain sample -> context -> statistics -> decision -> next sample. A multi-way symbol replaces about two
+of the six decisions of a noisy sample and costs about as much as they did (a division and a 16-lane compare and
+update), while the chain stays. Faster single-thread decoding would need contexts that do not depend on the sample just
+decoded. That was not measured for these contexts; the closest test (the neural predictor without the left
+neighbour, `research/headroom/RESULTS.md`) lost 7-23 %. The speed has to come from threads.

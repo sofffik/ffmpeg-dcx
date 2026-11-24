@@ -108,7 +108,7 @@ static av_cold int dcxv_encode_init(AVCodecContext *avctx)
         return AVERROR(ENOMEM);
     s->planes = d->nb_components;
     s->gop = avctx->gop_size > 0 ? avctx->gop_size : 12;
-    s->nslices = avctx->slices > 0 ? avctx->slices : 4;
+    s->nslices = avctx->slices > 0 ? avctx->slices : 12;  /* a file decodes on at most `slices` threads; 4 until 2026-11-24 */
     s->nslices = FFMIN(s->nslices, MAXS);
     s->nslices = FFMAX(1, FFMIN(s->nslices, avctx->height / (2 * DCXV_BS)));
     for (p = 0; p < s->planes; p++)

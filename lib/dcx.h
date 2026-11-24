@@ -62,7 +62,8 @@ DCX_API int dcx_depth_decode(const uint8_t *in, size_t size, int width, int heig
 /* ---- dcxv: video, frames coded in order, a keyframe every `gop` frames ----
  * Planes: Y, then U and V (not for GRAY formats). Chroma size: 4:2:0 = ((w+1)/2, (h+1)/2), 4:2:2 = ((w+1)/2, h).
  * 8-bit formats take uint8 samples, 10-bit formats uint16 samples (0..1023). Strides are in BYTES.
- * gop <= 0 means 12 and slices <= 0 means 4 (the FFmpeg defaults); exhaustive = 1 is FFmpeg's -me 1. */
+ * gop <= 0 means 12 and slices <= 0 means 12 (the FFmpeg defaults; a stream decodes on at most `slices` threads);
+ * exhaustive = 1 is FFmpeg's -me 1. */
 typedef struct DcxvEncoder DcxvEncoder;
 typedef struct DcxvDecoder DcxvDecoder;
 

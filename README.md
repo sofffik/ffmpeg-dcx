@@ -150,7 +150,7 @@ ffmpeg -i depth.mp4 -f rawvideo -pix_fmt grayf32le depth_out.raw
 ffplay -vf "format=gray,lutyuv=y=val*16" depth.mp4     # brightened for viewing only
 ```
 
-`-g`: frames per group (keyframe interval, seek points). `-slices`: parallel slices per frame, up to 16. 12 is the recommended value: on a 12-thread laptop it decodes 17 % faster than 8 for +0.2 % size (16 is no faster there; set it near the number of CPU threads that will play the file; `research/speed/RESULTS.md`).
+`-g`: frames per group (keyframe interval, seek points). `-slices`: parallel slices per frame, up to 16; default 12 (4 before 1.3). A file decodes on at most as many threads as it has slices: on a 12-thread laptop 12 slices decode 1.75-2x faster than 4 for +0.2-0.4 % size, and 16 is no faster there (set it near the number of CPU threads that will play the file; `research/speed/RESULTS.md`).
 `-workers`: threads that encode; default 0 = a third of the CPU's threads (low load), `-workers 64` = full speed.
 The file is the same for any `-workers` value.
 

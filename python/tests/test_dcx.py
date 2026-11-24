@@ -95,6 +95,7 @@ if ff:
         p = os.path.join(td, 'x.dcx')
         dcx.save_depth(p, fr[:5])
         check('depth .dcx file round trip', all(np.array_equal(a.view(np.uint32), b.view(np.uint32)) for a, b in zip(dcx.load_depth(p), fr[:5])))
+        check('depth .dcx file round trip with threads=1 and threads=3', all(all(np.array_equal(a.view(np.uint32), b.view(np.uint32)) for a, b in zip(dcx.load_depth(p, threads=t), fr[:5])) and len(list(dcx.load_depth(p, threads=t))) == 5 for t in (1, 3)))
 
 # ---- video
 def video_case(name, fmt, w, h, frames, gop, slices, ff_input):

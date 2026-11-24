@@ -35,6 +35,6 @@ written to .mp4 with the FFmpeg build. `save_video` / `load_video` store packets
 
 Decoding uses one thread per slice (up to one per CPU; `threads=1` for the calling thread only). A stream with 8
 slices decodes about 5x faster than on one thread (1080p, 12-thread laptop); the decoded frames are the same for any
-thread count. The encoder's default is 4 slices; more slices allow more decoding threads (`slices=8` or `12`).
+thread count. The encoder's default is 12 slices (4 before 1.3), so a stream can use up to 12 decoding threads.
 
 Tests: `python tests/test_dcx.py` (round trips, and packets compared with the FFmpeg build if one is found).

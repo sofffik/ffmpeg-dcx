@@ -196,7 +196,7 @@ DcxvEncoder *dcxv_encoder_create(int width, int height, int format, int gop, int
 {
     DcxvEncoder *e = calloc(1, sizeof(*e));
     if (!e) return NULL;
-    if (layout(&e->L, width, height, format, slices > 0 ? slices : 4) < 0) { free(e); return NULL; }
+    if (layout(&e->L, width, height, format, slices > 0 ? slices : 12) < 0) { free(e); return NULL; }
     e->gop = gop > 0 ? gop : 12;
     e->full = exhaustive ? 1 : 0;
     if (slices_alloc(e->s, &e->L) < 0 || frames_alloc(e->cur, &e->L) < 0 || frames_alloc(e->prev, &e->L) < 0) {
