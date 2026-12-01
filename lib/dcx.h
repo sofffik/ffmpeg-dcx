@@ -37,8 +37,8 @@ extern "C" {
 #endif
 
 #define DCX_VERSION_MAJOR 1
-#define DCX_VERSION_MINOR 2
-#define DCX_VERSION_PATCH 1
+#define DCX_VERSION_MINOR 3
+#define DCX_VERSION_PATCH 0
 
 #define DCX_E_ARG     (-1)    /* invalid argument */
 #define DCX_E_MEM     (-2)    /* out of memory */
@@ -72,6 +72,9 @@ DCX_API DcxvEncoder *dcxv_encoder_create(int width, int height, int format, int 
 DCX_API int dcxv_encode(DcxvEncoder *e, const void *const planes[3], const ptrdiff_t strides[3],
                         uint8_t **packet, size_t *packet_size, int *keyframe);
 DCX_API void dcxv_encoder_free(DcxvEncoder *e);
+/* bitstream version of the packets: 2 (the default) or 3 (decodes 5-13x faster on x86-64 with AVX2, about the same
+ * size). Only before the first frame. Every decoder of libdcx >= 1.3 reads both. */
+DCX_API int dcxv_encoder_set_version(DcxvEncoder *e, int version);
 
 DCX_API DcxvDecoder *dcxv_decoder_create(int width, int height);
 /* threads that decode the slices of a frame in parallel (same output for any value): 0 = one per CPU (the default),
@@ -80,6 +83,11 @@ DCX_API int dcxv_decoder_set_threads(DcxvDecoder *d, int threads);
 /* reads the format from the packet (returned in *format); planes must be large enough for that format */
 DCX_API int dcxv_decode(DcxvDecoder *d, const uint8_t *packet, size_t size, void *const planes[3],
                         const ptrdiff_t strides[3], int *format);
+/* version-3 decoder kind: -1 = the fastest for this CPU (default), 0 = scalar, 1 = AVX2 with gathers (fastest on
+ * Intel), 2 = AVX2 with permutes (fastest on AMD). Same output for every value; AVX2 falls back to scalar on CPUs
+ * without it. dcxv_decoder_get_simd returns the kind in use (or that will be used). */
+DCX_API int dcxv_decoder_set_simd(DcxvDecoder *d, int simd);
+DCX_API int dcxv_decoder_get_simd(const DcxvDecoder *d);
 /* format of a packet without decoding it (or a negative error) */
 DCX_API int dcxv_packet_format(const uint8_t *packet, size_t size);
 DCX_API void dcxv_decoder_free(DcxvDecoder *d);

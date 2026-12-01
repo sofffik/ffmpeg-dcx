@@ -7,6 +7,8 @@
 # T10-T15 dcxv colour video (motion-compensated): decode, threads, keyframes, version-1 files, exhaustive search,
 #         packets byte-identical to the reference encoder
 # T16-T20 dcxv 10-bit: 4:2:0 round trip, threads, exhaustive search, 4:2:2 / 4:4:4 / grey, packets identical to the reference
+# T21-T27 dcxv bitstream version 3 (-dcxv_version 3): round trip, threads, keyframe intervals, every format, odd and
+#         narrow sizes, 10-bit, packets identical to the reference encoder (libdcx)
 set -u
 T="$(cd "$(dirname "$0")" && pwd)"
 B="${1:-}"
@@ -93,6 +95,41 @@ check "T19 dcxv 10-bit 4:2:2, 4:4:4 and grey -> decode bit-exact" "$got10" "$wan
 pk10=$(ff -i "$W/v10.mp4" -c copy -f framemd5 - | grep -v '^#' | awk -F, '{print $NF}' | tr -d '\r' | hsh)
 check "T20 dcxv 10-bit packets byte-identical to the reference encoder" "$pk10" "$(tr -d '\r\n' < "$T/bbb6_10bit_dcxv.pkt.sha256")"
 echo "   sizes on 6 10-bit frames (raw 1036800 bytes): dcxv fast $(fsz "$W/v10.mp4"), exhaustive $(fsz "$W/v10full.mp4") bytes"
+
+# dcxv bitstream version 3: same block decisions as version 2, laid out for fast decoding (dcxv3.h)
+pkh() { ff -i "$1" -c copy -f framemd5 - | grep -v '^#' | awk -F, '{print $NF}' | tr -d '\r' | hsh; }
+ff -i "$T/bbb12.y4m" -c:v dcxv -dcxv_version 3 -g 5 -slices 3 "$W/v3.mp4"
+check "T21 dcxv version 3 -> decode bit-exact (12 frames)" "$(ff -i "$W/v3.mp4" -f framemd5 - | frames)" "$ref"
+check "T22 dcxv version 3, 8-thread decode bit-exact" "$(ff -threads 8 -i "$W/v3.mp4" -f framemd5 - | frames)" "$ref"
+got=""; want=""
+for g in 1 2 250; do
+  ff -i "$T/bbb12.y4m" -c:v dcxv -dcxv_version 3 -g $g -slices 4 "$W/v3g$g.mp4"
+  got="$got$(ff -threads 3 -i "$W/v3g$g.mp4" -f framemd5 - | frames) "; want="$want$ref "
+done
+check "T23 dcxv version 3 with keyframe intervals 1, 2 and 250 bit-exact" "$got" "$want"
+got=""; want=""
+for vf in "format=yuv422p" "format=yuv444p" "format=gray" "crop=317:181:3:5" "crop=9:64:100:50" "crop=33:35:0:0,format=yuv444p"; do
+  ff -i "$T/bbb12.y4m" -frames:v 7 -vf "$vf" "$W/v3src.y4m"    # written once: format conversions can differ between runs
+  ff -i "$W/v3src.y4m" -c:v dcxv -dcxv_version 3 -g 4 -slices 5 "$W/v3f.mp4"
+  got="$got$(ff -threads 2 -i "$W/v3f.mp4" -f framemd5 - | frames) "
+  want="$want$(ff -i "$W/v3src.y4m" -f framemd5 - | frames) "
+done
+check "T24 dcxv version 3: 4:2:2, 4:4:4, grey, odd size 317x181, narrow 9x64 and 33x35 bit-exact" "$got" "$want"
+t10 yuv420p10le -c:v dcxv -dcxv_version 3 -g 4 -slices 3 "$W/v3_10.mp4"
+check "T25 dcxv version 3, 10-bit 4:2:0 bit-exact, 1 and 8 threads" \
+  "$(ff -i "$W/v3_10.mp4" -f framemd5 - | frames) $(ff -threads 8 -i "$W/v3_10.mp4" -f framemd5 - | frames)" "$ref10 $ref10"
+got10=""; want10=""
+for pfn in yuv422p10le:9:320x90 yuv444p10le:3:320x180 gray10le:9:320x180; do
+  pf=${pfn%%:*}; n=${pfn#*:}; S10=${n#*:}; n=${n%:*}
+  t10 $pf -frames:v $n -c:v dcxv -dcxv_version 3 -g 4 -slices 2 "$W/v3_10_$pf.mp4"
+  got10="$got10$(ff -i "$W/v3_10_$pf.mp4" -f framemd5 - | frames) $(ff -i "$W/v3_10_$pf.mp4" -f framemd5 - | nfr) "
+  want10="$want10$(t10 $pf -frames:v $n -f framemd5 - | frames) $n "
+done
+S10=320x180
+check "T26 dcxv version 3, 10-bit 4:2:2, 4:4:4 and grey bit-exact" "$got10" "$want10"
+check "T27 dcxv version 3 packets byte-identical to the reference encoder (8-bit and 10-bit)" \
+  "$(pkh "$W/v3.mp4") $(pkh "$W/v3_10.mp4")" "$(tr -d '\r\n' < "$T/bbb12_dcxv_v3.pkt.sha256") $(tr -d '\r\n' < "$T/bbb6_10bit_dcxv_v3.pkt.sha256")"
+echo "   sizes on 12 colour frames: dcxv v2 $(fsz "$W/v.mp4"), v3 $(fsz "$W/v3.mp4") bytes; 6 10-bit frames: v2 $(fsz "$W/v10.mp4"), v3 $(fsz "$W/v3_10.mp4") bytes"
 
 echo "--- info (not gated)"
 "$B/ffprobe" -v error -show_entries stream=codec_name,codec_tag_string,width,height,pix_fmt,r_frame_rate -of default=nw=1 "$T/all20.mp4"

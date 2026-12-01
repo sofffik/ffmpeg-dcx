@@ -11,7 +11,9 @@
  * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
  * General Public License (COPYING.GPLv2) for more details.
  *
- * Packet: [flags: bit0 keyframe][version 2][format code][slices] then per slice [u32le size][range-coder bytes].
+ * Packet (version 2, the default): [flags: bit0 keyframe][version 2][format code][slices] then per slice
+ * [u32le size][range-coder bytes]. Option dcxv_version 3 writes the fast-decoding layout of dcxv3.h instead (same
+ * modes, vectors and contexts; decodes 5-13x faster on x86-64 with AVX2, about the same size).
  * The format code also gives the sample size: codes 5-8 are 10-bit (dcx_formats.h); 8-bit packets are unchanged.
  * A keyframe resets all learned state and uses no previous frame. Other frames code, per 16x16 block, either the
  * spatial prediction or the previous frame displaced by a half-pixel motion vector (plus optional spatial change).
@@ -27,6 +29,7 @@
 #include <stdatomic.h>
 #include <stddef.h>
 #include "dcxv_core.h"
+#include "dcxv3.h"
 #include "libavutil/cpu.h"
 #include "libavutil/imgutils.h"
 #include "libavutil/intreadwrite.h"
@@ -50,13 +53,16 @@ typedef struct DcxvSlice {
 
 typedef struct DcxvJob {
     DcxvSlice *sl;
-    int search;                       /* 1 = motion search of the newest frame, 0 = code the pending frame */
+    int search;                       /* 1 = motion search of the newest frame, 0 = code the pending frame (version 3:
+                                         analyse it), 2 = version 3: write the slice's streams */
     int plane;                        /* plane searched (searches are split by plane: more, smaller jobs) */
 } DcxvJob;
 
 typedef struct DcxvEncContext {
     const AVClass *class;
     int me;                           /* 0 fast motion search, 1 exhaustive */
+    int version;                      /* bitstream version: 2 or 3 */
+    Dcxv3Enc *v3;
     int workers;                      /* threads that take jobs; 0 = a third of the CPU's threads */
     int njobs;
     atomic_int next_job;              /* next job a worker takes */
@@ -88,6 +94,10 @@ static av_cold int dcxv_encode_close(AVCodecContext *avctx)
     av_frame_free(&s->ref);
     av_frame_free(&s->pend);
     av_frame_free(&s->next);
+    if (s->v3) {
+        dcxv3_enc_free(s->v3);
+        av_freep(&s->v3);
+    }
     return 0;
 }
 
@@ -121,7 +131,7 @@ static av_cold int dcxv_encode_init(AVCodecContext *avctx)
             size_t nb;
             s->sl[i].y0[p] = y0 >> sh;
             s->sl[i].y1[p] = i == s->nslices - 1 ? s->ph[p] : (y1 >> sh);
-            if (dcxv_model_alloc(&s->sl[i].m[p]) < 0)
+            if (s->version != 3 && dcxv_model_alloc(&s->sl[i].m[p]) < 0)
                 return AVERROR(ENOMEM);
             nb = (size_t)((s->pw[p] + DCXV_BS - 1) / DCXV_BS) * ((s->sl[i].y1[p] - s->sl[i].y0[p] + DCXV_BS - 1) / DCXV_BS + 1);
             for (k = 0; k < 2; k++) {
@@ -132,6 +142,16 @@ static av_cold int dcxv_encode_init(AVCodecContext *avctx)
                     return AVERROR(ENOMEM);
             }
         }
+    }
+    if (s->version == 3) {
+        Dcxv3Geom g;
+        memset(&g, 0, sizeof(g));
+        g.bits = s->bits; g.planes = s->planes; g.ns = s->nslices;
+        for (p = 0; p < s->planes; p++) { g.pw[p] = s->pw[p]; g.ph[p] = s->ph[p]; }
+        for (i = 0; i < s->nslices; i++)
+            for (p = 0; p < s->planes; p++) { g.y0[i][p] = s->sl[i].y0[p]; g.y1[i][p] = s->sl[i].y1[p]; }
+        if (!(s->v3 = av_malloc(sizeof(*s->v3))) || dcxv3_enc_init(s->v3, &g) < 0)
+            return AVERROR(ENOMEM);
     }
     return 0;
 }
@@ -162,7 +182,7 @@ static int slice_job(AVCodecContext *avctx, void *arg)
     DcxCoder c;
     int p;
 
-    if (j->search) {                          /* motion search of frame pend_no + 1 against the pending frame */
+    if (j->search == 1) {                     /* motion search of frame pend_no + 1 against the pending frame */
         int k = (int)((s->pend_no + 1) & 1);
         p = j->plane;
         if (s->bits == 10) {
@@ -173,6 +193,28 @@ static int slice_job(AVCodecContext *avctx, void *arg)
         }
         make_ref(s, sl, s->pend, p, k, &r);
         dcxv2_decide(s->next->data[p], s->next->linesize[p], s->pw[p], sl->y1[p], &r, sl->modes[k][p], s->me);
+        return 0;
+    }
+    if (s->version == 3) {
+        int i = (int)(sl - s->sl), key = is_key(s, s->pend_no);
+        memset(&sl->out, 0, sizeof(sl->out));
+        if (j->search == 2)                   /* after the frame's tables: the slice's streams */
+            return dcxv3_enc_slice(s->v3, i, key, &sl->out) < 0 ? AVERROR(ENOMEM) : 0;
+        {
+            int k = (int)(s->pend_no & 1), sh = s->bits == 10;
+            const void *cur[3], *ref[3];
+            ptrdiff_t cs[3], rs[3];
+            uint8_t *mo[3];
+            int8_t *mx[3], *my[3];
+            for (p = 0; p < 3; p++) {
+                cur[p] = p < s->planes ? s->pend->data[p] : NULL;
+                cs[p] = p < s->planes ? s->pend->linesize[p] >> sh : 0;
+                ref[p] = !key && p < s->planes ? s->ref->data[p] : NULL;
+                rs[p] = !key && p < s->planes ? s->ref->linesize[p] >> sh : 0;
+                mo[p] = sl->modes[k][p]; mx[p] = sl->mvx[k][p]; my[p] = sl->mvy[k][p];
+            }
+            dcxv3_enc_analyse(s->v3, i, key, cur, cs, ref, rs, mo, mx, my);
+        }
         return 0;
     }
     memset(&sl->out, 0, sizeof(sl->out));
@@ -214,12 +256,27 @@ static int worker_job(AVCodecContext *avctx, void *arg)
     return 0;
 }
 
+/* jobs 0 .. n-1 on up to `workers` threads */
+static void run_jobs(AVCodecContext *avctx, DcxvEncContext *s, int n)
+{
+    int k = s->workers > 0 ? s->workers : (av_cpu_count() + 2) / 3;
+    k = FFMAX(1, FFMIN(k, avctx->thread_count > 0 ? avctx->thread_count : 1));
+    if (k >= n)
+        avctx->execute(avctx, slice_job, s->jobs, NULL, n, sizeof(DcxvJob));
+    else {
+        s->njobs = n;
+        atomic_store(&s->next_job, 0);
+        avctx->execute(avctx, worker_job, s->wargs, NULL, k, sizeof(int));
+    }
+}
+
 static int dcxv_encode(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *frame, int *got_packet)
 {
     DcxvEncContext *s = avctx->priv_data;
     int i, p, n = 0, ret = 0, coding = s->pend->buf[0] != NULL;
     int64_t size = 4;
     uint8_t *q;
+    DcxBuf hdr = { 0 };
 
     *got_packet = 0;
     if (frame && (ret = av_frame_ref(s->next, frame)) < 0)
@@ -233,16 +290,18 @@ static int dcxv_encode(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *fram
             for (i = 0; i < s->nslices; i++) {
                 s->jobs[n].sl = &s->sl[i]; s->jobs[n].search = 1; s->jobs[n].plane = p; n++;
             }
-    if (n) {
-        int k = s->workers > 0 ? s->workers : (av_cpu_count() + 2) / 3;
-        k = FFMAX(1, FFMIN(k, avctx->thread_count > 0 ? avctx->thread_count : 1));
-        if (k >= n)
-            avctx->execute(avctx, slice_job, s->jobs, NULL, n, sizeof(DcxvJob));
-        else {
-            s->njobs = n;
-            atomic_store(&s->next_job, 0);
-            avctx->execute(avctx, worker_job, s->wargs, NULL, k, sizeof(int));
+    if (n)
+        run_jobs(avctx, s, n);
+    if (coding && s->version == 3) {           /* version 3: the frame's maps and tables, then the slices' streams */
+        if (dcxv3_enc_frame(s->v3, is_key(s, s->pend_no), &hdr) < 0) {
+            ret = AVERROR(ENOMEM);
+            goto fail;
         }
+        size += hdr.n;
+        for (i = 0; i < s->nslices; i++) {
+            s->jobs[i].sl = &s->sl[i]; s->jobs[i].search = 2; s->jobs[i].plane = 0;
+        }
+        run_jobs(avctx, s, s->nslices);
     }
 
     if (coding) {
@@ -257,9 +316,13 @@ static int dcxv_encode(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *fram
             goto fail;
         q = pkt->data;
         *q++ = (uint8_t)is_key(s, s->pend_no);
-        *q++ = 2;                              /* bitstream version 2: motion vectors */
+        *q++ = (uint8_t)s->version;            /* bitstream version 2 (motion vectors) or 3 (fast decoding) */
         *q++ = (uint8_t)s->code;
         *q++ = (uint8_t)s->nslices;
+        if (hdr.n) {
+            memcpy(q, hdr.d, hdr.n);
+            q += hdr.n;
+        }
         for (i = 0; i < s->nslices; i++) {
             AV_WL32(q, (uint32_t)s->sl[i].out.n);
             q += 4;
@@ -286,6 +349,7 @@ fail:
         free(s->sl[i].out.d);
         s->sl[i].out.d = NULL;
     }
+    free(hdr.d);
     return ret;
 }
 
@@ -296,6 +360,8 @@ static const AVOption options[] = {
     { "workers", "threads that encode: 0 = a third of the CPU's threads (default, low CPU load), "
       "N = up to N (e.g. 64 for full speed). Output is the same for any value", offsetof(DcxvEncContext, workers),
       AV_OPT_TYPE_INT, { .i64 = 0 }, 0, 1024, VE },
+    { "dcxv_version", "bitstream version: 2 (default) or 3 (decodes 5-13x faster on x86-64 with AVX2, about the same "
+      "size; needs a decoder from 2026-12 or later)", offsetof(DcxvEncContext, version), AV_OPT_TYPE_INT, { .i64 = 2 }, 2, 3, VE },
     { NULL }
 };
 static const AVClass dcxv_class = {

@@ -71,6 +71,7 @@ speed (45 frames/s, 60 % load). Details: `research/speed/RESULTS.md`.
 
 - **C library** `lib/` (libdcx, `lib/dcx.h`): depth frames and dcxv video packets, no FFmpeg needed. `make -C lib`.
   The video decoder runs the slices of a frame on parallel threads (`dcxv_decoder_set_threads`, default one per CPU).
+  `dcxv_encoder_set_version(e, 3)` writes bitstream version 3 (see below); the decoder reads versions 2 and 3.
 - **Python** `python/` (NumPy): `dcx.encode_depth` / `decode_depth`, `.dcx` files, `dcx.VideoEncoder` / `VideoDecoder`.
   `cd python && pip install .` -- see `python/README.md`.
 - **Ready-made packages** for Linux (x86_64, ARM64), macOS (Apple Silicon + Intel) and Windows (x64): the
@@ -151,6 +152,13 @@ ffplay -vf "format=gray,lutyuv=y=val*16" depth.mp4     # brightened for viewing 
 ```
 
 `-g`: frames per group (keyframe interval, seek points). `-slices`: parallel slices per frame, up to 16; default 12 (4 before 1.3). A file decodes on at most as many threads as it has slices: on a 12-thread laptop 12 slices decode 1.75-2x faster than 4 for +0.2-0.4 % size, and 16 is no faster there (set it near the number of CPU threads that will play the file; `research/speed/RESULTS.md`).
+
+`-dcxv_version 3` (libdcx: `dcxv_encoder_set_version`): bitstream version 3, the same block modes, vectors and contexts
+as version 2, laid out for fast decoding: static per-frame tables for 16 context clusters, one rANS symbol per residual,
+8 rows decoded together in AVX2 lanes. On x86-64 with AVX2 it decodes 5-13x faster than version 2 per thread (faster
+than x264 `-qp 0 -preset ultrafast` on most clips), at -0.8..+0.9 % size on 1080p camera clips; small or very easy clips
+grow a few % (fixed table costs per frame). Other CPUs use a scalar decoder with the same output. Version 2 stays the
+default; files of every version keep decoding. Measurements: `research/dcxv-decode-speed/` (branch dcxv-fast-decode-lab).
 `-workers`: threads that encode; default 0 = a third of the CPU's threads (low load), `-workers 64` = full speed.
 The file is the same for any `-workers` value.
 
@@ -160,6 +168,8 @@ The file is the same for any `-workers` value.
 | --- | --- |
 | `dcx/dcx_core.h` | dcx coder (C, no dependencies, usable from C and C++) |
 | `dcx/dcxv_core.h`, `dcx/dcxv_template.h` | dcxv coder: the shared part, and the part compiled once for 8-bit and once for 10-bit samples |
+| `dcx/dcxv3.h`, `dcx/dcxv3_template.h`, `dcx/dcxv3_avx2.h`, `dcx/dcxv3_drv.h` | dcxv bitstream version 3: format, encoder, scalar and AVX2 decoders |
+| `test/v3_check.c` | libdcx version-3 check: every decoder kind bit-exact against the source, size and speed against version 2 |
 | `dcx/dcxdec.c`, `dcxenc.c`, `dcxvdec.c`, `dcxvenc.c`, `dcx_formats.h` | FFmpeg decoders/encoders |
 | `apply.py` | adds dcx + dcxv to an FFmpeg 7.1 tree (8 new files, 6 edited) |
 | `cli/dcx.c` | stand-alone C tool for depth (`.dcx` files) |
