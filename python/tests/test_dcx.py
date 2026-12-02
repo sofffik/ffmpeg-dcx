@@ -98,8 +98,8 @@ if ff:
         check('depth .dcx file round trip with threads=1 and threads=3', all(all(np.array_equal(a.view(np.uint32), b.view(np.uint32)) for a, b in zip(dcx.load_depth(p, threads=t), fr[:5])) and len(list(dcx.load_depth(p, threads=t))) == 5 for t in (1, 3)))
 
 # ---- video
-def video_case(name, fmt, w, h, frames, gop, slices, ff_input):
-    enc = dcx.VideoEncoder(w, h, fmt, gop=gop, slices=slices)
+def video_case(name, fmt, w, h, frames, gop, slices, ff_input, version=2):
+    enc = dcx.VideoEncoder(w, h, fmt, gop=gop, slices=slices, version=version)
     pk = [enc.encode(*f) for f in frames]
     dec = dcx.VideoDecoder(w, h)
     ok = all(all(np.array_equal(a, b) for a, b in zip(dec.decode(p), f)) for (p, k), f in zip(pk, frames))
@@ -113,7 +113,7 @@ def video_case(name, fmt, w, h, frames, gop, slices, ff_input):
         with tempfile.TemporaryDirectory() as td:
             out = os.path.join(td, 'v.mp4')
             subprocess.run([ff, '-v', 'error', '-y'] + ff_input + ['-frames:v', str(len(frames)), '-c:v', 'dcxv', '-g', str(gop),
-                            '-slices', str(slices), out], check=True)
+                            '-slices', str(slices), '-dcxv_version', str(version), out], check=True)
             check('%s: packets byte-identical to ffmpeg -c:v dcxv' % name,
                   [hashlib.md5(p).hexdigest() for p, k in pk] == ff_packet_md5(ff, ['-i', out]))
     return pk
@@ -126,8 +126,11 @@ yuv = os.path.join(T, 'bbb6_10bit.yuv')
 for fmt, ffpf, size, gop, sl in (('yuv420p10', 'yuv420p10le', (320, 180), 4, 3), ('yuv422p10', 'yuv422p10le', (320, 90), 4, 2),
                                  ('yuv444p10', 'yuv444p10le', (320, 180), 4, 2), ('gray10', 'gray10le', (320, 180), 4, 2)):
     frames = raw_frames(yuv, fmt, *size)
-    video_case('10-bit %s, g%d s%d' % (fmt, gop, sl), fmt, size[0], size[1], frames, gop, sl,
-               ['-f', 'rawvideo', '-pix_fmt', ffpf, '-s', '%dx%d' % size, '-r', '24', '-i', yuv])
+    for ver in (2, 3):
+        video_case('10-bit %s, g%d s%d, version %d' % (fmt, gop, sl, ver), fmt, size[0], size[1], frames, gop, sl,
+                   ['-f', 'rawvideo', '-pix_fmt', ffpf, '-s', '%dx%d' % size, '-r', '24', '-i', yuv], version=ver)
+for gop, sl in ((5, 3), (1, 4), (250, 2)):
+    video_case('8-bit 4:2:0, g%d s%d, version 3' % (gop, sl), 'yuv420p', w, h, fr8, gop, sl, ['-i', os.path.join(T, 'bbb12.y4m')], version=3)
 
 with tempfile.TemporaryDirectory() as td:
     p = os.path.join(td, 'v.dcxv')
