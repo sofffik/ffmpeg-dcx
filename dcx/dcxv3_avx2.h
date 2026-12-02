@@ -32,10 +32,25 @@ static inline __m256i N(dcxv3x_q5)(__m256i d)
     __m256i a = _mm256_abs_epi32(d), l = _mm256_add_epi32(_mm256_cmpgt_epi32(a, DCXV3_V(T5A)), _mm256_cmpgt_epi32(a, DCXV3_V(T5B)));
     return _mm256_sign_epi32(_mm256_sub_epi32(_mm256_setzero_si256(), l), d);
 }
+/* the five patch samples of each lane (q0, qL, qT, qTL, qTR): qL q0 and qTL qT qTR are adjacent in memory, so 8-bit
+ * samples need 2 gathers and 10-bit samples 3 (gathers are slow on AMD: research/dcxv-decode-speed, step 6) */
 #if PMAX == 255
-#define DCXV3_GATP(pt, idx) _mm256_and_si256(_mm256_i32gather_epi32((const int *)(const void *)(pt), idx, 1), DCXV3_V(255))
+#define DCXV3_PATCH5(pt, idx, q0, qL, qT, qTL, qTR) do {                                                                  \
+        __m256i g0_ = _mm256_i32gather_epi32((const int *)(const void *)(pt), _mm256_sub_epi32(idx, DCXV3_V(1)), 1);           \
+        __m256i g1_ = _mm256_i32gather_epi32((const int *)(const void *)(pt), _mm256_sub_epi32(idx, DCXV3_V(DCXV_PS + 1)), 1); \
+        qL = _mm256_and_si256(g0_, DCXV3_V(255)); q0 = _mm256_and_si256(_mm256_srli_epi32(g0_, 8), DCXV3_V(255));         \
+        qTL = _mm256_and_si256(g1_, DCXV3_V(255)); qT = _mm256_and_si256(_mm256_srli_epi32(g1_, 8), DCXV3_V(255));         \
+        qTR = _mm256_and_si256(_mm256_srli_epi32(g1_, 16), DCXV3_V(255));                                                  \
+    } while (0)
 #else
-#define DCXV3_GATP(pt, idx) _mm256_and_si256(_mm256_i32gather_epi32((const int *)(const void *)(pt), idx, 2), DCXV3_V(0xffff))
+#define DCXV3_PATCH5(pt, idx, q0, qL, qT, qTL, qTR) do {                                                                  \
+        __m256i g0_ = _mm256_i32gather_epi32((const int *)(const void *)(pt), _mm256_sub_epi32(idx, DCXV3_V(1)), 2);           \
+        __m256i g1_ = _mm256_i32gather_epi32((const int *)(const void *)(pt), _mm256_sub_epi32(idx, DCXV3_V(DCXV_PS + 1)), 2); \
+        __m256i g2_ = _mm256_i32gather_epi32((const int *)(const void *)(pt), _mm256_sub_epi32(idx, DCXV3_V(DCXV_PS - 1)), 2); \
+        qL = _mm256_and_si256(g0_, DCXV3_V(0xffff)); q0 = _mm256_srli_epi32(g0_, 16);                                     \
+        qTL = _mm256_and_si256(g1_, DCXV3_V(0xffff)); qT = _mm256_srli_epi32(g1_, 16);                                    \
+        qTR = _mm256_and_si256(g2_, DCXV3_V(0xffff));                                                                      \
+    } while (0)
 #endif
 
 typedef struct N(Dcxv3Job) {
@@ -81,15 +96,20 @@ DCX_INLINE void N(dcxv3x_step)(const int EDGE, const int PERM, Dcxv3St *s, int t
     c = _mm256_add_epi32(dcxv3x_m5(_mm256_add_epi32(dcxv3x_m5(c), N(dcxv3x_q5)(_mm256_sub_epi32(LL, L)))), N(dcxv3x_q5)(_mm256_sub_epi32(TT, T)));
     if (mrow) {
         __m256i Xc = _mm256_max_epi32(_mm256_min_epi32(X, DCXV3_V(w - 1)), DCXV3_V(0));
-        __m256i Mv = dcxv3x_gat8(mrow, _mm256_srli_epi32(Xc, 4)), isT = _mm256_cmpgt_epi32(Mv, DCXV3_V(0));
+        __m256i Mv, isT;
+        if (EDGE) Mv = dcxv3x_gat8(mrow, _mm256_srli_epi32(Xc, 4));
+        else {        /* inside the plane the lanes span 15 samples: block t / 16 for x & 15 >= 2k, else the block before */
+            int b = t >> 4;
+            Mv = _mm256_blendv_epi8(DCXV3_V(mrow[b - 1]), DCXV3_V(mrow[b]), _mm256_cmpgt_epi32(DCXV3_V((t & 15) + 1), K2));
+        }
+        isT = _mm256_cmpgt_epi32(Mv, DCXV3_V(0));
         if (_mm256_movemask_ps(_mm256_castsi256_ps(isT))) {
             __m256i idx = _mm256_add_epi32(_mm256_add_epi32(_mm256_mullo_epi32(_mm256_srli_epi32(Xc, 4), DCXV3_V(DCXV_PSZ)), RP),
                                            _mm256_add_epi32(_mm256_and_si256(Xc, DCXV3_V(15)), DCXV3_V(1)));
-            __m256i q0 = DCXV3_GATP(pt, idx), qL = DCXV3_GATP(pt, _mm256_sub_epi32(idx, DCXV3_V(1)));
-            __m256i qT = DCXV3_GATP(pt, _mm256_sub_epi32(idx, DCXV3_V(DCXV_PS)));
-            __m256i qTL = DCXV3_GATP(pt, _mm256_sub_epi32(idx, DCXV3_V(DCXV_PS + 1))), qTR = DCXV3_GATP(pt, _mm256_sub_epi32(idx, DCXV3_V(DCXV_PS - 1)));
-            __m256i p2 = _mm256_add_epi32(q0, dcxv3x_med(_mm256_sub_epi32(L, qL), _mm256_sub_epi32(T, qT), _mm256_sub_epi32(TL, qTL)));
-            __m256i ct = _mm256_add_epi32(dcxv3x_m11(_mm256_add_epi32(dcxv3x_m11(N(dcxv3x_q11)(_mm256_sub_epi32(L, qL))), N(dcxv3x_q11)(_mm256_sub_epi32(T, qT)))),
+            __m256i q0, qL, qT, qTL, qTR, p2, ct;
+            DCXV3_PATCH5(pt, idx, q0, qL, qT, qTL, qTR);
+            p2 = _mm256_add_epi32(q0, dcxv3x_med(_mm256_sub_epi32(L, qL), _mm256_sub_epi32(T, qT), _mm256_sub_epi32(TL, qTL)));
+            ct = _mm256_add_epi32(dcxv3x_m11(_mm256_add_epi32(dcxv3x_m11(N(dcxv3x_q11)(_mm256_sub_epi32(L, qL))), N(dcxv3x_q11)(_mm256_sub_epi32(T, qT)))),
                                           N(dcxv3x_q11)(_mm256_sub_epi32(TR, qTR)));
             p2 = _mm256_min_epi32(_mm256_max_epi32(p2, DCXV3_V(0)), DCXV3_V(PMAX));
             p2 = _mm256_blendv_epi8(p2, q0, _mm256_cmpeq_epi32(Mv, DCXV3_V(1)));
@@ -205,6 +225,6 @@ DCX_INLINE int N(dcxv3x_run)(N(Dcxv3Job) *A, N(Dcxv3Job) *B, const int PERM)
     return 0;
 }
 #undef DCXV3_JSTEP
-#undef DCXV3_GATP
+#undef DCXV3_PATCH5
 static inline int N(dcxv3x_run_g)(N(Dcxv3Job) *A, N(Dcxv3Job) *B) { return N(dcxv3x_run)(A, B, 0); }
 static inline int N(dcxv3x_run_p)(N(Dcxv3Job) *A, N(Dcxv3Job) *B) { return N(dcxv3x_run)(A, B, 1); }
