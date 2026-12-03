@@ -11,13 +11,17 @@
  * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
  * General Public License (COPYING.GPLv2) for more details.
  *
- * Packet: u8 flags (bit 0 = keyframe, always set; bit 1 = stereo coded as mid/side) | 24-byte header |
- *         u32 samples per channel | per channel: u32 length + range-coder bytes, u32 length + bypass bits.
+ * Packet: u8 flags (bit 0 = keyframe, always set; bit 1 = stereo coded as mid/side) | header |
+ *         u32 samples per channel | per channel: u32 length + coder bytes, u32 length + bypass bits.
+ * The header says which bitstream version the packet uses: version 2 (24 bytes, range coder, dcxaudio_core.h) or
+ * version 3 (28 bytes, rANS coder, ridge floor, optional repeat stage, dcxaudio3_core.h). -dcxa_version selects it.
  * Every packet is self-contained (default 131072 samples, ~3 s at 44.1 kHz; +0.1% size against one endless
  * stream), so packets encode and decode on separate cores (frame threads) and every packet is a seek point.
  */
 
 #include "dcxaudio_core.h"
+#include "dcxaudio3_core.h"
+#include "dcxaudio3_repeat.h"
 #include "dcxaudio_mt.h"
 #include "libavutil/intreadwrite.h"
 #include "libavutil/mem.h"
@@ -28,10 +32,14 @@
 
 typedef struct DcxaEncContext {
     const AVClass *class;
-    int order, refresh, long_taps, short_taps, mid_side;
+    int order, refresh, long_taps, short_taps, mid_side, version, ridge, repeat;
     DxaPar par;
+    Dxa3Par par3;
     int bits, shift, nch, alloc;
     DxaChan *ch;
+    Dxa3Chan *ch3;
+    int32_t **rpar;                              /* repeat stage: 4 values per block, per channel */
+    int *rused, rn;                              /* blocks that use the stage, per channel; samples in the packet */
     int32_t **x, **e;
     DxaBuf *buf;
     DxaMT mt;
@@ -41,6 +49,28 @@ static void free_state(DcxaEncContext *s)
 {
     int c;
     if (s->ch) for (c = 0; c < s->nch; c++) dxa_chan_free(&s->ch[c]);
+    if (s->ch3) for (c = 0; c < s->nch; c++) dxa3_chan_free(&s->ch3[c]);
+}
+
+/* repeat stage: search every channel of the packet (one job per channel). Returns the number of blocks that use
+   the stage, or a negative error. */
+static int repeat_job(AVCodecContext *avctx, void *arg, int c, int threadnr)
+{
+    DcxaEncContext *s = arg;
+    s->rused[c] = dxa3_repeat_search(s->x[c], s->e[c], s->rn, s->rpar[c]);
+    return 0;
+}
+static int repeat_search_all(AVCodecContext *avctx, DcxaEncContext *s, int n)
+{
+    int c, used = 0;
+    s->rn = n;
+    avctx->execute2(avctx, repeat_job, s, NULL, s->nch);
+    for (c = 0; c < s->nch; c++) {
+        if (s->rused[c] < 0)
+            return AVERROR(ENOMEM);
+        used += s->rused[c];
+    }
+    return used;
 }
 
 static av_cold int dcxa_encode_init(AVCodecContext *avctx)
@@ -65,10 +95,35 @@ static av_cold int dcxa_encode_init(AVCodecContext *avctx)
     avctx->bits_per_raw_sample = s->bits;
     /* stereo as mid/side: channel 1 (side) then models L-R directly; needs one spare bit, so not for 32-bit input */
     s->mid_side = s->mid_side && s->nch == 2 && s->bits < 32;
-    if (avctx->frame_size <= 0)
-        avctx->frame_size = 131072;
+    if (s->repeat && s->version < 3) {
+        av_log(avctx, AV_LOG_ERROR, "-repeat needs -dcxa_version 3\n");
+        return AVERROR(EINVAL);
+    }
+    if (avctx->frame_size <= 0)                  /* the repeat stage looks back inside one packet: longer packets */
+        avctx->frame_size = s->repeat ? 1 << 20 : 131072;
+    if (avctx->frame_size > (1 << 20)) {
+        av_log(avctx, AV_LOG_ERROR, "frame_size is at most %d samples\n", 1 << 20);
+        return AVERROR(EINVAL);
+    }
     s->par.K = s->order; s->par.B = s->refresh; s->par.L2 = s->long_taps; s->par.L3 = s->short_taps;
     s->par.lam = 0.997; s->par.mu2 = 0.004; s->par.mu3 = 0.008;
+    if (s->version == 3) {                       /* the parameters as the decoder will read them from the header */
+        uint8_t h[DXA3_HDR]; int b, sh;
+        s->par3.K = s->order; s->par3.B = s->refresh; s->par3.L2 = s->long_taps; s->par3.L3 = s->short_taps;
+        s->par3.lam = s->par.lam; s->par3.mu2 = s->par.mu2; s->par3.mu3 = s->par.mu3;
+        s->par3.ridge = s->ridge; s->par3.flags = 0;
+        dxa3_write_header(h, s->bits, s->shift, &s->par3);
+        if (dxa3_read_header(h, &b, &sh, &s->par3) < 0)
+            return AVERROR(EINVAL);
+        s->ch3  = av_calloc(s->nch, sizeof(*s->ch3));
+        s->rpar = av_calloc(s->nch, sizeof(*s->rpar));
+        s->rused = av_calloc(s->nch, sizeof(*s->rused));
+        if (!s->ch3 || !s->rpar || !s->rused)
+            return AVERROR(ENOMEM);
+        for (c = 0; s->repeat && c < s->nch; c++)
+            if (!(s->rpar[c] = av_calloc(avctx->frame_size / DXA3_RB + 1, 4 * sizeof(int32_t))))
+                return AVERROR(ENOMEM);
+    }
     s->ch  = av_calloc(s->nch, sizeof(*s->ch));
     s->x   = av_calloc(s->nch, sizeof(*s->x));
     s->e   = av_calloc(s->nch, sizeof(*s->e));
@@ -88,7 +143,7 @@ static av_cold int dcxa_encode_init(AVCodecContext *avctx)
 static int dcxa_encode(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *frame, int *got_packet)
 {
     DcxaEncContext *s = avctx->priv_data;
-    const int n = frame->nb_samples, C = s->nch, key = 1;
+    const int n = frame->nb_samples, C = s->nch, key = 1, v3 = s->version == 3, hdr = v3 ? DXA3_HDR : DXA_HDR;
     size_t size;
     int c, t, ret, pos;
     uint8_t *p;
@@ -98,7 +153,7 @@ static int dcxa_encode(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *fram
     if (key) {
         free_state(s);
         for (c = 0; c < C; c++)
-            if (dxa_chan_init(&s->ch[c], &s->par, c) < 0)
+            if (v3 ? dxa3_chan_init(&s->ch3[c], &s->par3, c) < 0 : dxa_chan_init(&s->ch[c], &s->par, c) < 0)
                 return AVERROR(ENOMEM);
     }
     if (s->bits == 16) {
@@ -123,24 +178,59 @@ static int dcxa_encode(AVCodecContext *avctx, AVPacket *pkt, const AVFrame *fram
         }
     for (c = 0; c < C; c++) {
         s->buf[c].n = s->buf[C + c].n = 0; s->buf[c].err = s->buf[C + c].err = 0;
-        dxa_enc_init(&s->mt.rc[c], &s->buf[c], &s->buf[C + c]);
+        if (v3) dxa3_enc_init(&s->mt.rc3[c], &s->buf[c], &s->buf[C + c]);
+        else    dxa_enc_init(&s->mt.rc[c], &s->buf[c], &s->buf[C + c]);
     }
-    if ((ret = dxa_mt_run(avctx, &s->mt, s->ch, &s->par, s->x, s->e, C, n, 1)) < 0)
-        return ret;
-    for (c = 0; c < C; c++) {
-        dxa_enc_flush(&s->mt.rc[c]);
-        if (s->buf[c].err || s->buf[C + c].err)
-            return AVERROR(ENOMEM);
+    if (v3) {
+        int rep = 0;
+        if (s->repeat) {                         /* pass 1: residuals of the packet; then the search; pass 2: the coder */
+            if ((ret = dxa3_mt_run(avctx, &s->mt, s->ch3, &s->par3, s->x, s->e, C, n, 3)) < 0)
+                return ret;
+            if (ret == 0) {
+                if ((ret = repeat_search_all(avctx, s, n)) < 0)
+                    return ret;
+                rep = ret > 0;
+            }
+            if (rep) {
+                for (c = 0; c < C; c++)
+                    dxa3_code_residuals(&s->ch3[c], &s->mt.rc3[c], s->e[c], c ? s->e[c - 1] : NULL, n, s->rpar[c]);
+            } else {                             /* nothing to gain (or a residual wider than 32 bits): plain packet */
+                free_state(s);
+                for (c = 0; c < C; c++)
+                    if (dxa3_chan_init(&s->ch3[c], &s->par3, c) < 0)
+                        return AVERROR(ENOMEM);
+            }
+        }
+        if (!rep && (ret = dxa3_mt_run(avctx, &s->mt, s->ch3, &s->par3, s->x, s->e, C, n, 1)) < 0)
+            return ret;
+        s->par3.flags = rep ? DXA3_FLAG_REPEAT : 0;
+        for (c = 0; c < C; c++) {
+            dxa3_enc_finish(&s->mt.rc3[c]);
+            if (s->mt.rc3[c].err || s->buf[c].err || s->buf[C + c].err)
+                return AVERROR(ENOMEM);
+        }
+    } else {
+        if ((ret = dxa_mt_run(avctx, &s->mt, s->ch, &s->par, s->x, s->e, C, n, 1)) < 0)
+            return ret;
+        for (c = 0; c < C; c++) {
+            dxa_enc_flush(&s->mt.rc[c]);
+            if (s->buf[c].err || s->buf[C + c].err)
+                return AVERROR(ENOMEM);
+        }
+        for (c = 0; c < C; c++) { s->ch[c].lastx = s->x[c][n - 1]; s->ch[c].laste = s->e[c][n - 1]; }
     }
-    for (c = 0; c < C; c++) { s->ch[c].lastx = s->x[c][n - 1]; s->ch[c].laste = s->e[c][n - 1]; }
 
-    size = 1 + (key ? DXA_HDR : 0) + 4;
+    size = 1 + (key ? hdr : 0) + 4;
     for (c = 0; c < C; c++) size += 8 + s->buf[c].n + s->buf[C + c].n;
     if ((ret = ff_get_encode_buffer(avctx, pkt, size, 0)) < 0)
         return ret;
     p = pkt->data; pos = 0;
     p[pos++] = key | (s->mid_side << 1);
-    if (key) { dxa_write_header(p + pos, s->bits, s->shift, &s->par); pos += DXA_HDR; }
+    if (key) {
+        if (v3) dxa3_write_header(p + pos, s->bits, s->shift, &s->par3);
+        else    dxa_write_header(p + pos, s->bits, s->shift, &s->par);
+        pos += hdr;
+    }
     AV_WL32(p + pos, n); pos += 4;
     for (c = 0; c < C; c++) {                /* range-coder bytes, then bypass bits */
         int k;
@@ -163,7 +253,8 @@ static av_cold int dcxa_encode_close(AVCodecContext *avctx)
     if (s->x) for (c = 0; c < s->nch; c++) av_freep(&s->x[c]);
     if (s->e) for (c = 0; c < s->nch; c++) av_freep(&s->e[c]);
     if (s->buf) for (c = 0; c < 2 * s->nch; c++) free(s->buf[c].d);
-    av_freep(&s->x); av_freep(&s->e); av_freep(&s->buf); av_freep(&s->ch);
+    if (s->rpar) for (c = 0; c < s->nch; c++) av_freep(&s->rpar[c]);
+    av_freep(&s->x); av_freep(&s->e); av_freep(&s->buf); av_freep(&s->ch); av_freep(&s->ch3); av_freep(&s->rpar); av_freep(&s->rused);
     dxa_mt_uninit(&s->mt);
     return 0;
 }
@@ -176,6 +267,9 @@ static const AVOption options[] = {
     { "refresh",   "samples between predictor solves",                            OFFSET(refresh),   AV_OPT_TYPE_INT, { .i64 = 64 }, 1, 65535, AE },
     { "long_taps", "long adaptive filter taps (0 balanced, 256 max)",             OFFSET(long_taps), AV_OPT_TYPE_INT, { .i64 = 0 },  0, 4096, AE },
     { "mid_side",  "code stereo as mid/side (16/24-bit stereo only)",             OFFSET(mid_side),  AV_OPT_TYPE_BOOL, { .i64 = 1 }, 0, 1, AE },
+    { "dcxa_version", "bitstream version (2: read by every dcxa decoder; 3: same size, decodes about twice as fast)", OFFSET(version), AV_OPT_TYPE_INT, { .i64 = 2 }, 2, 3, AE },
+    { "ridge",     "version 3: absolute floor added to the diagonal of the predictor solve", OFFSET(ridge),  AV_OPT_TYPE_INT, { .i64 = 100 }, 0, 65535, AE },
+    { "repeat",    "version 3: repeat stage for stems and loops (searches each packet for repeats; slower encode; packets of 2^20 samples unless -frame_size is given)", OFFSET(repeat), AV_OPT_TYPE_BOOL, { .i64 = 0 }, 0, 1, AE },
     { NULL },
 };
 static const AVClass dcxa_class = {
