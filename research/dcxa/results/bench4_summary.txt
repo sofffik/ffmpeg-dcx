@@ -1,0 +1,192 @@
+files with a decode that did not match the source: 0
+
+== mix
+dcxa v2 ffmpeg 1 thread: 16 files, 340.48 MB, encode 117x, decode 124x
+   vs FLAC -5                              dcxa  -3.67 % in total, smaller on 16/16 | FLAC -5 encode   623x decode   801x
+   vs FLAC -8                              dcxa  -2.88 % in total, smaller on 16/16 | FLAC -8 encode   246x decode   760x
+   vs WavPack default                      dcxa  -2.95 % in total, smaller on 16/16 | WavPack default encode   396x decode   848x
+   vs WavPack -h                           dcxa  -2.00 % in total, smaller on 16/16 | WavPack -h encode   270x decode   626x
+   vs WavPack -hh                          dcxa  -1.49 % in total, smaller on 16/16 | WavPack -hh encode   204x decode   477x
+   vs WavPack -hhx4                        dcxa  -1.17 % in total, smaller on 16/16 | WavPack -hhx4 encode    17x decode   490x
+   vs Monkey's Audio normal (-c2000)       dcxa  -0.57 % in total, smaller on 16/16 | Monkey's Audio normal (-c2000) encode   217x decode   211x
+   vs Monkey's Audio high (-c3000)         dcxa  -0.07 % in total, smaller on  9/16 | Monkey's Audio high (-c3000) encode   230x decode   223x
+   vs Monkey's Audio extra high (-c4000)   dcxa  +0.78 % in total, smaller on  2/16 | Monkey's Audio extra high (-c4000) encode   165x decode   161x
+   vs Monkey's Audio insane (-c5000)       dcxa  +1.00 % in total, smaller on  1/16 | Monkey's Audio insane (-c5000) encode    80x decode    81x
+dcxa v3 ffmpeg 1 thread: 16 files, 340.45 MB, encode 134x, decode 167x
+   vs FLAC -5                              dcxa  -3.68 % in total, smaller on 16/16 | FLAC -5 encode   623x decode   801x
+   vs FLAC -8                              dcxa  -2.89 % in total, smaller on 16/16 | FLAC -8 encode   246x decode   760x
+   vs WavPack default                      dcxa  -2.96 % in total, smaller on 16/16 | WavPack default encode   396x decode   848x
+   vs WavPack -h                           dcxa  -2.01 % in total, smaller on 16/16 | WavPack -h encode   270x decode   626x
+   vs WavPack -hh                          dcxa  -1.50 % in total, smaller on 16/16 | WavPack -hh encode   204x decode   477x
+   vs WavPack -hhx4                        dcxa  -1.18 % in total, smaller on 16/16 | WavPack -hhx4 encode    17x decode   490x
+   vs Monkey's Audio normal (-c2000)       dcxa  -0.58 % in total, smaller on 16/16 | Monkey's Audio normal (-c2000) encode   217x decode   211x
+   vs Monkey's Audio high (-c3000)         dcxa  -0.08 % in total, smaller on 10/16 | Monkey's Audio high (-c3000) encode   230x decode   223x
+   vs Monkey's Audio extra high (-c4000)   dcxa  +0.77 % in total, smaller on  2/16 | Monkey's Audio extra high (-c4000) encode   165x decode   161x
+   vs Monkey's Audio insane (-c5000)       dcxa  +0.99 % in total, smaller on  1/16 | Monkey's Audio insane (-c5000) encode    80x decode    81x
+dcxa v3 repeat ffmpeg 1 thread: 16 files, 338.46 MB, encode 10x, decode 161x
+   vs FLAC -5                              dcxa  -4.24 % in total, smaller on 16/16 | FLAC -5 encode   623x decode   801x
+   vs FLAC -8                              dcxa  -3.46 % in total, smaller on 16/16 | FLAC -8 encode   246x decode   760x
+   vs WavPack default                      dcxa  -3.52 % in total, smaller on 16/16 | WavPack default encode   396x decode   848x
+   vs WavPack -h                           dcxa  -2.58 % in total, smaller on 16/16 | WavPack -h encode   270x decode   626x
+   vs WavPack -hh                          dcxa  -2.08 % in total, smaller on 16/16 | WavPack -hh encode   204x decode   477x
+   vs WavPack -hhx4                        dcxa  -1.76 % in total, smaller on 16/16 | WavPack -hhx4 encode    17x decode   490x
+   vs Monkey's Audio normal (-c2000)       dcxa  -1.16 % in total, smaller on 16/16 | Monkey's Audio normal (-c2000) encode   217x decode   211x
+   vs Monkey's Audio high (-c3000)         dcxa  -0.66 % in total, smaller on 13/16 | Monkey's Audio high (-c3000) encode   230x decode   223x
+   vs Monkey's Audio extra high (-c4000)   dcxa  +0.18 % in total, smaller on  7/16 | Monkey's Audio extra high (-c4000) encode   165x decode   161x
+   vs Monkey's Audio insane (-c5000)       dcxa  +0.40 % in total, smaller on  5/16 | Monkey's Audio insane (-c5000) encode    80x decode    81x
+dcxa v3 order 32 long 256 ffmpeg 1 thread: 16 files, 338.73 MB, encode 39x, decode 40x
+   vs FLAC -5                              dcxa  -4.17 % in total, smaller on 16/16 | FLAC -5 encode   623x decode   801x
+   vs FLAC -8                              dcxa  -3.38 % in total, smaller on 16/16 | FLAC -8 encode   246x decode   760x
+   vs WavPack default                      dcxa  -3.45 % in total, smaller on 16/16 | WavPack default encode   396x decode   848x
+   vs WavPack -h                           dcxa  -2.51 % in total, smaller on 16/16 | WavPack -h encode   270x decode   626x
+   vs WavPack -hh                          dcxa  -2.00 % in total, smaller on 16/16 | WavPack -hh encode   204x decode   477x
+   vs WavPack -hhx4                        dcxa  -1.68 % in total, smaller on 16/16 | WavPack -hhx4 encode    17x decode   490x
+   vs Monkey's Audio normal (-c2000)       dcxa  -1.08 % in total, smaller on 16/16 | Monkey's Audio normal (-c2000) encode   217x decode   211x
+   vs Monkey's Audio high (-c3000)         dcxa  -0.58 % in total, smaller on 15/16 | Monkey's Audio high (-c3000) encode   230x decode   223x
+   vs Monkey's Audio extra high (-c4000)   dcxa  +0.26 % in total, smaller on  5/16 | Monkey's Audio extra high (-c4000) encode   165x decode   161x
+   vs Monkey's Audio insane (-c5000)       dcxa  +0.48 % in total, smaller on  3/16 | Monkey's Audio insane (-c5000) encode    80x decode    81x
+
+== stem.bass
+dcxa v2 ffmpeg 1 thread: 16 files, 77.81 MB, encode 119x, decode 121x
+   vs FLAC -5                              dcxa -19.87 % in total, smaller on 16/16 | FLAC -5 encode   700x decode  1014x
+   vs FLAC -8                              dcxa -19.05 % in total, smaller on 16/16 | FLAC -8 encode   310x decode   989x
+   vs WavPack default                      dcxa -27.72 % in total, smaller on 16/16 | WavPack default encode   469x decode   987x
+   vs WavPack -h                           dcxa -27.48 % in total, smaller on 16/16 | WavPack -h encode   316x decode   691x
+   vs WavPack -hh                          dcxa -27.50 % in total, smaller on 16/16 | WavPack -hh encode   237x decode   532x
+   vs Monkey's Audio high (-c3000)         dcxa -15.35 % in total, smaller on 16/16 | Monkey's Audio high (-c3000) encode   285x decode   265x
+   vs Monkey's Audio extra high (-c4000)   dcxa -17.18 % in total, smaller on 16/16 | Monkey's Audio extra high (-c4000) encode   194x decode   182x
+   vs Monkey's Audio insane (-c5000)       dcxa -20.00 % in total, smaller on 16/16 | Monkey's Audio insane (-c5000) encode    88x decode    89x
+dcxa v3 ffmpeg 1 thread: 16 files, 77.56 MB, encode 154x, decode 173x
+   vs FLAC -5                              dcxa -20.13 % in total, smaller on 16/16 | FLAC -5 encode   700x decode  1014x
+   vs FLAC -8                              dcxa -19.31 % in total, smaller on 16/16 | FLAC -8 encode   310x decode   989x
+   vs WavPack default                      dcxa -27.95 % in total, smaller on 16/16 | WavPack default encode   469x decode   987x
+   vs WavPack -h                           dcxa -27.71 % in total, smaller on 16/16 | WavPack -h encode   316x decode   691x
+   vs WavPack -hh                          dcxa -27.73 % in total, smaller on 16/16 | WavPack -hh encode   237x decode   532x
+   vs Monkey's Audio high (-c3000)         dcxa -15.63 % in total, smaller on 16/16 | Monkey's Audio high (-c3000) encode   285x decode   265x
+   vs Monkey's Audio extra high (-c4000)   dcxa -17.45 % in total, smaller on 16/16 | Monkey's Audio extra high (-c4000) encode   194x decode   182x
+   vs Monkey's Audio insane (-c5000)       dcxa -20.26 % in total, smaller on 16/16 | Monkey's Audio insane (-c5000) encode    88x decode    89x
+dcxa v3 repeat ffmpeg 1 thread: 16 files, 76.35 MB, encode 10x, decode 146x
+   vs FLAC -5                              dcxa -21.38 % in total, smaller on 16/16 | FLAC -5 encode   700x decode  1014x
+   vs FLAC -8                              dcxa -20.58 % in total, smaller on 16/16 | FLAC -8 encode   310x decode   989x
+   vs WavPack default                      dcxa -29.08 % in total, smaller on 16/16 | WavPack default encode   469x decode   987x
+   vs WavPack -h                           dcxa -28.84 % in total, smaller on 16/16 | WavPack -h encode   316x decode   691x
+   vs WavPack -hh                          dcxa -28.86 % in total, smaller on 16/16 | WavPack -hh encode   237x decode   532x
+   vs Monkey's Audio high (-c3000)         dcxa -16.95 % in total, smaller on 16/16 | Monkey's Audio high (-c3000) encode   285x decode   265x
+   vs Monkey's Audio extra high (-c4000)   dcxa -18.74 % in total, smaller on 16/16 | Monkey's Audio extra high (-c4000) encode   194x decode   182x
+   vs Monkey's Audio insane (-c5000)       dcxa -21.50 % in total, smaller on 16/16 | Monkey's Audio insane (-c5000) encode    88x decode    89x
+
+== stem.drums
+dcxa v2 ffmpeg 1 thread: 16 files, 272.21 MB, encode 114x, decode 119x
+   vs FLAC -5                              dcxa  -4.59 % in total, smaller on 16/16 | FLAC -5 encode   646x decode   853x
+   vs FLAC -8                              dcxa  -3.54 % in total, smaller on 16/16 | FLAC -8 encode   258x decode   805x
+   vs WavPack default                      dcxa  -4.14 % in total, smaller on 16/16 | WavPack default encode   425x decode   889x
+   vs WavPack -h                           dcxa  -3.05 % in total, smaller on 16/16 | WavPack -h encode   289x decode   666x
+   vs WavPack -hh                          dcxa  -2.36 % in total, smaller on 16/16 | WavPack -hh encode   220x decode   504x
+   vs Monkey's Audio high (-c3000)         dcxa  -1.65 % in total, smaller on 16/16 | Monkey's Audio high (-c3000) encode   248x decode   238x
+   vs Monkey's Audio extra high (-c4000)   dcxa  -1.00 % in total, smaller on  9/16 | Monkey's Audio extra high (-c4000) encode   176x decode   171x
+   vs Monkey's Audio insane (-c5000)       dcxa  -1.72 % in total, smaller on 11/16 | Monkey's Audio insane (-c5000) encode    83x decode    84x
+dcxa v3 ffmpeg 1 thread: 16 files, 272.03 MB, encode 138x, decode 168x
+   vs FLAC -5                              dcxa  -4.65 % in total, smaller on 16/16 | FLAC -5 encode   646x decode   853x
+   vs FLAC -8                              dcxa  -3.60 % in total, smaller on 16/16 | FLAC -8 encode   258x decode   805x
+   vs WavPack default                      dcxa  -4.21 % in total, smaller on 16/16 | WavPack default encode   425x decode   889x
+   vs WavPack -h                           dcxa  -3.11 % in total, smaller on 16/16 | WavPack -h encode   289x decode   666x
+   vs WavPack -hh                          dcxa  -2.42 % in total, smaller on 16/16 | WavPack -hh encode   220x decode   504x
+   vs Monkey's Audio high (-c3000)         dcxa  -1.72 % in total, smaller on 16/16 | Monkey's Audio high (-c3000) encode   248x decode   238x
+   vs Monkey's Audio extra high (-c4000)   dcxa  -1.07 % in total, smaller on 10/16 | Monkey's Audio extra high (-c4000) encode   176x decode   171x
+   vs Monkey's Audio insane (-c5000)       dcxa  -1.79 % in total, smaller on 11/16 | Monkey's Audio insane (-c5000) encode    83x decode    84x
+dcxa v3 repeat ffmpeg 1 thread: 16 files, 257.27 MB, encode 10x, decode 151x
+   vs FLAC -5                              dcxa  -9.83 % in total, smaller on 16/16 | FLAC -5 encode   646x decode   853x
+   vs FLAC -8                              dcxa  -8.83 % in total, smaller on 16/16 | FLAC -8 encode   258x decode   805x
+   vs WavPack default                      dcxa  -9.41 % in total, smaller on 16/16 | WavPack default encode   425x decode   889x
+   vs WavPack -h                           dcxa  -8.37 % in total, smaller on 16/16 | WavPack -h encode   289x decode   666x
+   vs WavPack -hh                          dcxa  -7.72 % in total, smaller on 16/16 | WavPack -hh encode   220x decode   504x
+   vs Monkey's Audio high (-c3000)         dcxa  -7.05 % in total, smaller on 16/16 | Monkey's Audio high (-c3000) encode   248x decode   238x
+   vs Monkey's Audio extra high (-c4000)   dcxa  -6.43 % in total, smaller on 13/16 | Monkey's Audio extra high (-c4000) encode   176x decode   171x
+   vs Monkey's Audio insane (-c5000)       dcxa  -7.12 % in total, smaller on 12/16 | Monkey's Audio insane (-c5000) encode    83x decode    84x
+
+== stem.other
+dcxa v2 ffmpeg 1 thread: 16 files, 228.90 MB, encode 120x, decode 126x
+   vs FLAC -5                              dcxa  -4.40 % in total, smaller on 16/16 | FLAC -5 encode   636x decode   838x
+   vs FLAC -8                              dcxa  -3.68 % in total, smaller on 16/16 | FLAC -8 encode   252x decode   804x
+   vs WavPack default                      dcxa  -6.10 % in total, smaller on 16/16 | WavPack default encode   405x decode   858x
+   vs WavPack -h                           dcxa  -4.27 % in total, smaller on 16/16 | WavPack -h encode   276x decode   631x
+   vs WavPack -hh                          dcxa  -3.81 % in total, smaller on 16/16 | WavPack -hh encode   207x decode   471x
+   vs Monkey's Audio high (-c3000)         dcxa  -1.04 % in total, smaller on 13/16 | Monkey's Audio high (-c3000) encode   241x decode   231x
+   vs Monkey's Audio extra high (-c4000)   dcxa  +0.81 % in total, smaller on  9/16 | Monkey's Audio extra high (-c4000) encode   171x decode   169x
+   vs Monkey's Audio insane (-c5000)       dcxa  +1.75 % in total, smaller on  7/16 | Monkey's Audio insane (-c5000) encode    81x decode    83x
+dcxa v3 ffmpeg 1 thread: 16 files, 228.74 MB, encode 139x, decode 168x
+   vs FLAC -5                              dcxa  -4.47 % in total, smaller on 16/16 | FLAC -5 encode   636x decode   838x
+   vs FLAC -8                              dcxa  -3.75 % in total, smaller on 16/16 | FLAC -8 encode   252x decode   804x
+   vs WavPack default                      dcxa  -6.17 % in total, smaller on 16/16 | WavPack default encode   405x decode   858x
+   vs WavPack -h                           dcxa  -4.34 % in total, smaller on 16/16 | WavPack -h encode   276x decode   631x
+   vs WavPack -hh                          dcxa  -3.88 % in total, smaller on 16/16 | WavPack -hh encode   207x decode   471x
+   vs Monkey's Audio high (-c3000)         dcxa  -1.11 % in total, smaller on 13/16 | Monkey's Audio high (-c3000) encode   241x decode   231x
+   vs Monkey's Audio extra high (-c4000)   dcxa  +0.74 % in total, smaller on  9/16 | Monkey's Audio extra high (-c4000) encode   171x decode   169x
+   vs Monkey's Audio insane (-c5000)       dcxa  +1.67 % in total, smaller on  7/16 | Monkey's Audio insane (-c5000) encode    81x decode    83x
+dcxa v3 repeat ffmpeg 1 thread: 16 files, 220.94 MB, encode 10x, decode 160x
+   vs FLAC -5                              dcxa  -7.72 % in total, smaller on 16/16 | FLAC -5 encode   636x decode   838x
+   vs FLAC -8                              dcxa  -7.03 % in total, smaller on 16/16 | FLAC -8 encode   252x decode   804x
+   vs WavPack default                      dcxa  -9.36 % in total, smaller on 16/16 | WavPack default encode   405x decode   858x
+   vs WavPack -h                           dcxa  -7.59 % in total, smaller on 16/16 | WavPack -h encode   276x decode   631x
+   vs WavPack -hh                          dcxa  -7.16 % in total, smaller on 16/16 | WavPack -hh encode   207x decode   471x
+   vs Monkey's Audio high (-c3000)         dcxa  -4.48 % in total, smaller on 13/16 | Monkey's Audio high (-c3000) encode   241x decode   231x
+   vs Monkey's Audio extra high (-c4000)   dcxa  -2.70 % in total, smaller on 11/16 | Monkey's Audio extra high (-c4000) encode   171x decode   169x
+   vs Monkey's Audio insane (-c5000)       dcxa  -1.79 % in total, smaller on 10/16 | Monkey's Audio insane (-c5000) encode    81x decode    83x
+
+== stem.vocals
+dcxa v2 ffmpeg 1 thread: 16 files, 189.28 MB, encode 101x, decode 106x
+   vs FLAC -5                              dcxa  -5.09 % in total, smaller on 16/16 | FLAC -5 encode   695x decode   944x
+   vs FLAC -8                              dcxa  -4.21 % in total, smaller on 16/16 | FLAC -8 encode   295x decode   892x
+   vs WavPack default                      dcxa  -6.23 % in total, smaller on 16/16 | WavPack default encode   487x decode  1025x
+   vs WavPack -h                           dcxa  -5.14 % in total, smaller on 16/16 | WavPack -h encode   336x decode   760x
+   vs WavPack -hh                          dcxa  -4.29 % in total, smaller on 16/16 | WavPack -hh encode   255x decode   584x
+   vs Monkey's Audio high (-c3000)         dcxa  -2.10 % in total, smaller on 16/16 | Monkey's Audio high (-c3000) encode   295x decode   280x
+   vs Monkey's Audio extra high (-c4000)   dcxa  -2.26 % in total, smaller on 14/16 | Monkey's Audio extra high (-c4000) encode   205x decode   199x
+   vs Monkey's Audio insane (-c5000)       dcxa  -5.66 % in total, smaller on 16/16 | Monkey's Audio insane (-c5000) encode    89x decode    91x
+dcxa v3 ffmpeg 1 thread: 16 files, 189.21 MB, encode 142x, decode 168x
+   vs FLAC -5                              dcxa  -5.13 % in total, smaller on 16/16 | FLAC -5 encode   695x decode   944x
+   vs FLAC -8                              dcxa  -4.25 % in total, smaller on 16/16 | FLAC -8 encode   295x decode   892x
+   vs WavPack default                      dcxa  -6.27 % in total, smaller on 16/16 | WavPack default encode   487x decode  1025x
+   vs WavPack -h                           dcxa  -5.18 % in total, smaller on 16/16 | WavPack -h encode   336x decode   760x
+   vs WavPack -hh                          dcxa  -4.32 % in total, smaller on 16/16 | WavPack -hh encode   255x decode   584x
+   vs Monkey's Audio high (-c3000)         dcxa  -2.13 % in total, smaller on 16/16 | Monkey's Audio high (-c3000) encode   295x decode   280x
+   vs Monkey's Audio extra high (-c4000)   dcxa  -2.30 % in total, smaller on 14/16 | Monkey's Audio extra high (-c4000) encode   205x decode   199x
+   vs Monkey's Audio insane (-c5000)       dcxa  -5.70 % in total, smaller on 16/16 | Monkey's Audio insane (-c5000) encode    89x decode    91x
+dcxa v3 repeat ffmpeg 1 thread: 16 files, 188.42 MB, encode 10x, decode 111x
+   vs FLAC -5                              dcxa  -5.52 % in total, smaller on 16/16 | FLAC -5 encode   695x decode   944x
+   vs FLAC -8                              dcxa  -4.65 % in total, smaller on 16/16 | FLAC -8 encode   295x decode   892x
+   vs WavPack default                      dcxa  -6.66 % in total, smaller on 16/16 | WavPack default encode   487x decode  1025x
+   vs WavPack -h                           dcxa  -5.57 % in total, smaller on 16/16 | WavPack -h encode   336x decode   760x
+   vs WavPack -hh                          dcxa  -4.72 % in total, smaller on 16/16 | WavPack -hh encode   255x decode   584x
+   vs Monkey's Audio high (-c3000)         dcxa  -2.54 % in total, smaller on 16/16 | Monkey's Audio high (-c3000) encode   295x decode   280x
+   vs Monkey's Audio extra high (-c4000)   dcxa  -2.71 % in total, smaller on 16/16 | Monkey's Audio extra high (-c4000) encode   205x decode   199x
+   vs Monkey's Audio insane (-c5000)       dcxa  -6.09 % in total, smaller on 16/16 | Monkey's Audio insane (-c5000) encode    89x decode    91x
+
+== stems
+dcxa v2 ffmpeg 1 thread: 64 files, 768.20 MB, encode 113x, decode 117x
+   vs FLAC -5                              dcxa  -6.46 % in total, smaller on 64/64 | FLAC -5 encode   668x decode   907x
+   vs FLAC -8                              dcxa  -5.58 % in total, smaller on 64/64 | FLAC -8 encode   276x decode   866x
+   vs WavPack default                      dcxa  -8.25 % in total, smaller on 64/64 | WavPack default encode   444x decode   935x
+   vs WavPack -h                           dcxa  -7.08 % in total, smaller on 64/64 | WavPack -h encode   302x decode   684x
+   vs WavPack -hh                          dcxa  -6.53 % in total, smaller on 64/64 | WavPack -hh encode   228x decode   519x
+   vs Monkey's Audio high (-c3000)         dcxa  -3.17 % in total, smaller on 61/64 | Monkey's Audio high (-c3000) encode   265x decode   252x
+   vs Monkey's Audio extra high (-c4000)   dcxa  -2.72 % in total, smaller on 48/64 | Monkey's Audio extra high (-c4000) encode   186x decode   179x
+   vs Monkey's Audio insane (-c5000)       dcxa  -3.96 % in total, smaller on 50/64 | Monkey's Audio insane (-c5000) encode    85x decode    87x
+dcxa v3 ffmpeg 1 thread: 64 files, 767.54 MB, encode 143x, decode 169x
+   vs FLAC -5                              dcxa  -6.54 % in total, smaller on 64/64 | FLAC -5 encode   668x decode   907x
+   vs FLAC -8                              dcxa  -5.66 % in total, smaller on 64/64 | FLAC -8 encode   276x decode   866x
+   vs WavPack default                      dcxa  -8.33 % in total, smaller on 64/64 | WavPack default encode   444x decode   935x
+   vs WavPack -h                           dcxa  -7.16 % in total, smaller on 64/64 | WavPack -h encode   302x decode   684x
+   vs WavPack -hh                          dcxa  -6.61 % in total, smaller on 64/64 | WavPack -hh encode   228x decode   519x
+   vs Monkey's Audio high (-c3000)         dcxa  -3.25 % in total, smaller on 61/64 | Monkey's Audio high (-c3000) encode   265x decode   252x
+   vs Monkey's Audio extra high (-c4000)   dcxa  -2.80 % in total, smaller on 49/64 | Monkey's Audio extra high (-c4000) encode   186x decode   179x
+   vs Monkey's Audio insane (-c5000)       dcxa  -4.04 % in total, smaller on 50/64 | Monkey's Audio insane (-c5000) encode    85x decode    87x
+dcxa v3 repeat ffmpeg 1 thread: 64 files, 742.98 MB, encode 10x, decode 139x
+   vs FLAC -5                              dcxa  -9.53 % in total, smaller on 64/64 | FLAC -5 encode   668x decode   907x
+   vs FLAC -8                              dcxa  -8.68 % in total, smaller on 64/64 | FLAC -8 encode   276x decode   866x
+   vs WavPack default                      dcxa -11.26 % in total, smaller on 64/64 | WavPack default encode   444x decode   935x
+   vs WavPack -h                           dcxa -10.13 % in total, smaller on 64/64 | WavPack -h encode   302x decode   684x
+   vs WavPack -hh                          dcxa  -9.60 % in total, smaller on 64/64 | WavPack -hh encode   228x decode   519x
+   vs Monkey's Audio high (-c3000)         dcxa  -6.35 % in total, smaller on 61/64 | Monkey's Audio high (-c3000) encode   265x decode   252x
+   vs Monkey's Audio extra high (-c4000)   dcxa  -5.91 % in total, smaller on 56/64 | Monkey's Audio extra high (-c4000) encode   186x decode   179x
+   vs Monkey's Audio insane (-c5000)       dcxa  -7.11 % in total, smaller on 54/64 | Monkey's Audio insane (-c5000) encode    85x decode    87x
