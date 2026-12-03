@@ -20,10 +20,11 @@
 #include "dcx.h"
 #include "../dcx/dcx_core.h"
 #include "../dcx/dcxv_core.h"
+#include "../dcx/dcxv3.h"
 
 #define MAXS 16
 
-const char *dcx_version(void) { return "1.2.1"; }
+const char *dcx_version(void) { return "1.3.0"; }
 void dcx_free(void *p) { free(p); }
 
 /* ------------------------------------------------------------------ depth */
@@ -88,6 +89,15 @@ static int layout(Layout *L, int w, int h, int format, int ns)
     return 0;
 }
 
+static void layout_geom(const Layout *L, Dcxv3Geom *g)
+{
+    int i, p;
+    memset(g, 0, sizeof(*g));
+    g->bits = L->bits; g->planes = L->planes; g->ns = L->ns;
+    for (p = 0; p < L->planes; p++) { g->pw[p] = L->pw[p]; g->ph[p] = L->ph[p]; }
+    for (i = 0; i < L->ns; i++) for (p = 0; p < L->planes; p++) { g->y0[i][p] = L->y0[i][p]; g->y1[i][p] = L->y1[i][p]; }
+}
+
 typedef struct SliceState {
     DcxvModel m[3];
     uint8_t *modes[3];
@@ -123,7 +133,7 @@ static int frames_alloc(void *buf[3], const Layout *L)
 {
     int p;
     for (p = 0; p < L->planes; p++)
-        if (!(buf[p] = calloc((size_t)L->pw[p] * L->ph[p], L->bits == 10 ? 2 : 1))) return -1;
+        if (!(buf[p] = calloc((size_t)L->pw[p] * L->ph[p] + 64, L->bits == 10 ? 2 : 1))) return -1;
     return 0;
 }
 
@@ -177,7 +187,8 @@ static void search_slice_plane(SliceState *s, const Layout *L, int i, int p, con
 /* ------------------------------------------------------------------ encoder */
 struct DcxvEncoder {
     Layout L;
-    int gop, full;
+    int gop, full, version;
+    Dcxv3Enc *v3;
     long long n;
     void *cur[3], *prev[3];
     SliceState s[MAXS];
@@ -187,6 +198,7 @@ void dcxv_encoder_free(DcxvEncoder *e)
 {
     int p;
     if (!e) return;
+    if (e->v3) { dcxv3_enc_free(e->v3); free(e->v3); }
     slices_free(e->s);
     for (p = 0; p < 3; p++) { free(e->cur[p]); free(e->prev[p]); }
     free(e);
@@ -199,11 +211,77 @@ DcxvEncoder *dcxv_encoder_create(int width, int height, int format, int gop, int
     if (layout(&e->L, width, height, format, slices > 0 ? slices : 12) < 0) { free(e); return NULL; }
     e->gop = gop > 0 ? gop : 12;
     e->full = exhaustive ? 1 : 0;
+    e->version = 2;
     if (slices_alloc(e->s, &e->L) < 0 || frames_alloc(e->cur, &e->L) < 0 || frames_alloc(e->prev, &e->L) < 0) {
         dcxv_encoder_free(e);
         return NULL;
     }
     return e;
+}
+
+int dcxv_encoder_set_version(DcxvEncoder *e, int version)
+{
+    if (!e || (version != 2 && version != 3)) return DCX_E_ARG;
+    if (e->n) return DCX_E_ORDER;                 /* only before the first frame */
+    if (version == 3 && !e->v3) {
+        Dcxv3Geom g;
+        layout_geom(&e->L, &g);
+        if (!(e->v3 = malloc(sizeof(*e->v3)))) return DCX_E_MEM;
+        if (dcxv3_enc_init(e->v3, &g) < 0) { dcxv3_enc_free(e->v3); free(e->v3); e->v3 = NULL; return DCX_E_MEM; }
+    }
+    e->version = version;
+    return 0;
+}
+
+/* version 3: per slice side info + contexts, then the frame's maps and tables, then per slice the streams */
+static int encode_v3(DcxvEncoder *e, int key, uint8_t **packet, size_t *packet_size)
+{
+    const Layout *L = &e->L;
+    DcxBuf hdr, out[MAXS];
+    ptrdiff_t st[3];
+    const void *cur[3], *ref[3];
+    uint8_t *mo[3], *q;
+    int8_t *mx[3], *my[3];
+    int i, p, err = 0;
+    size_t size;
+    for (p = 0; p < 3; p++) { st[p] = L->pw[p]; cur[p] = e->cur[p]; ref[p] = e->prev[p]; }
+    for (i = 0; i < L->ns; i++) {
+        if (!key)
+            for (p = 0; p < L->planes; p++) search_slice_plane(e->s, L, i, p, e->cur[p], e->prev[p], e->full);
+        for (p = 0; p < 3; p++) { mo[p] = e->s[i].modes[p]; mx[p] = e->s[i].mvx[p]; my[p] = e->s[i].mvy[p]; }
+        dcxv3_enc_analyse(e->v3, i, key, cur, st, ref, st, mo, mx, my);
+    }
+    memset(&hdr, 0, sizeof(hdr));
+    memset(out, 0, sizeof(out));
+    if (dcxv3_enc_frame(e->v3, key, &hdr) < 0) err = 1;
+    size = 4 + hdr.n;
+    for (i = 0; i < L->ns && !err; i++) {
+        if (dcxv3_enc_slice(e->v3, i, key, &out[i]) < 0) err = 1;
+        size += 4 + out[i].n;
+    }
+    if (err || !(q = malloc(size))) {
+        free(hdr.d);
+        for (i = 0; i < L->ns; i++) free(out[i].d);
+        return DCX_E_MEM;
+    }
+    *packet = q;
+    *packet_size = size;
+    *q++ = (uint8_t)key;
+    *q++ = 3;                                  /* bitstream version 3 */
+    *q++ = (uint8_t)L->format;
+    *q++ = (uint8_t)L->ns;
+    memcpy(q, hdr.d, hdr.n);
+    q += hdr.n;
+    free(hdr.d);
+    for (i = 0; i < L->ns; i++) {
+        uint32_t n = (uint32_t)out[i].n;
+        q[0] = (uint8_t)n; q[1] = (uint8_t)(n >> 8); q[2] = (uint8_t)(n >> 16); q[3] = (uint8_t)(n >> 24);
+        q += 4;
+        memcpy(q, out[i].d, out[i].n);
+        q += out[i].n;
+        free(out[i].d);
+    }
+    return 0;
 }
 
 int dcxv_encode(DcxvEncoder *e, const void *const planes[3], const ptrdiff_t strides[3],
@@ -219,6 +297,14 @@ int dcxv_encode(DcxvEncoder *e, const void *const planes[3], const ptrdiff_t str
     for (p = 0; p < L->planes; p++) if (!planes[p]) return DCX_E_ARG;
     copy_in(e->cur, planes, strides, L);
     key = e->n % e->gop == 0;
+    if (e->version == 3) {
+        int r = encode_v3(e, key, packet, packet_size);
+        if (r < 0) return r;
+        for (p = 0; p < L->planes; p++) { void *t = e->prev[p]; e->prev[p] = e->cur[p]; e->cur[p] = t; }
+        e->n++;
+        if (keyframe) *keyframe = key;
+        return 0;
+    }
     memset(out, 0, sizeof(out));
     for (i = 0; i < L->ns; i++) {
         DcxCoder c;
@@ -398,6 +484,8 @@ static void pool_run(Pool *p, void (*fn)(void *, int), void *ctx, int njobs)
 struct DcxvDecoder {
     Layout L;
     int ready, have_ref, threads, key, pool_size;   /* pool_size: workers asked for when the pool was made */
+    int version, simd, pairs, err[MAXS];
+    Dcxv3Dec *v3;
     void *cur[3], *prev[3];
     SliceState s[MAXS];
     const uint8_t *data[MAXS];
@@ -411,6 +499,7 @@ void dcxv_decoder_free(DcxvDecoder *d)
     if (!d) return;
     pool_free(d->pool);
     slices_free(d->s);
+    if (d->v3) { dcxv3_dec_free(d->v3); free(d->v3); }
     for (p = 0; p < 3; p++) { free(d->cur[p]); free(d->prev[p]); }
     free(d);
 }
@@ -421,6 +510,7 @@ DcxvDecoder *dcxv_decoder_create(int width, int height)
     if (width <= 0 || height <= 0) return NULL;
     if (!(d = calloc(1, sizeof(*d)))) return NULL;
     d->L.w = width; d->L.h = height;
+    d->simd = -1;
     return d;
 }
 
@@ -432,6 +522,35 @@ int dcxv_decoder_set_threads(DcxvDecoder *d, int threads)
     d->pool = NULL;
     d->pool_size = 0;
     return 0;
+}
+
+int dcxv_decoder_set_simd(DcxvDecoder *d, int simd)
+{
+    if (!d || simd < -1 || simd > 2) return DCX_E_ARG;
+    d->simd = simd;
+    if (d->v3) {
+        int best = dcxv3_cpu_simd();
+        d->v3->simd = simd < 0 ? best : best ? simd : DCXV3_SIMD_C;
+    }
+    return 0;
+}
+
+int dcxv_decoder_get_simd(const DcxvDecoder *d)
+{
+    if (!d) return DCX_E_ARG;
+    if (d->v3) return d->v3->simd;
+    return d->simd < 0 ? dcxv3_cpu_simd() : d->simd && dcxv3_cpu_simd() ? d->simd : 0;
+}
+
+/* version 3: one slice, or two slices of a pair in lockstep */
+static void decode_v3_job(void *ctx, int j)
+{
+    DcxvDecoder *d = ctx;
+    const Layout *L = &d->L;
+    ptrdiff_t st[3];
+    int p, i0 = d->pairs ? 2 * j : j, cnt = d->pairs && i0 + 1 < L->ns ? 2 : 1;
+    for (p = 0; p < 3; p++) st[p] = L->pw[p];
+    d->err[j] = dcxv3_dec_slices(d->v3, i0, cnt, d->cur, st, (const void *const *)d->prev, st) < 0;
 }
 
 /* one slice of the current frame: its own range-coded stream and statistics, so the slices run in parallel */
@@ -450,33 +569,62 @@ static void decode_slice_job(void *ctx, int i)
 
 int dcxv_packet_format(const uint8_t *b, size_t n)
 {
-    if (!b || n < 4 || b[1] != 2 || b[2] < 1 || b[2] > 8 || b[3] < 1 || b[3] > MAXS) return DCX_E_DATA;
+    if (!b || n < 4 || (b[1] != 2 && b[1] != 3) || b[2] < 1 || b[2] > 8 || b[3] < 1 || b[3] > MAXS) return DCX_E_DATA;
     return b[2];
 }
 
 int dcxv_decode(DcxvDecoder *d, const uint8_t *b, size_t n, void *const planes[3], const ptrdiff_t strides[3], int *format)
 {
     size_t pos = 4;
-    int i, p, key, fmt, ns, bps, nt;
+    int i, p, key, fmt, ns, bps, nt, ver;
     Layout *L;
     if (!d || !b || !planes || !strides) return DCX_E_ARG;
     if ((fmt = dcxv_packet_format(b, n)) < 0) return fmt;
     key = b[0] & 1;
     ns = b[3];
+    ver = b[1];
     L = &d->L;
-    if (!d->ready || L->format != fmt || L->ns != ns) {      /* (re)build the layout for this stream */
+    if (!d->ready || L->format != fmt || L->ns != ns || d->version != ver) {   /* (re)build the layout for this stream */
         int w = L->w, h = L->h;
         Layout nl;
         if (layout(&nl, w, h, fmt, ns) < 0 || nl.ns != ns) return DCX_E_DATA;
         slices_free(d->s);
         for (p = 0; p < 3; p++) { free(d->cur[p]); free(d->prev[p]); d->cur[p] = d->prev[p] = NULL; }
         *L = nl;
-        if (slices_alloc(d->s, L) < 0 || frames_alloc(d->cur, L) < 0 || frames_alloc(d->prev, L) < 0) { d->ready = 0; return DCX_E_MEM; }
+        if (d->v3) { dcxv3_dec_free(d->v3); free(d->v3); d->v3 = NULL; }
+        if (frames_alloc(d->cur, L) < 0 || frames_alloc(d->prev, L) < 0) { d->ready = 0; return DCX_E_MEM; }
+        if (ver == 2 && slices_alloc(d->s, L) < 0) { d->ready = 0; return DCX_E_MEM; }
+        if (ver == 3) {
+            Dcxv3Geom g;
+            layout_geom(L, &g);
+            if (!(d->v3 = malloc(sizeof(*d->v3)))) { d->ready = 0; return DCX_E_MEM; }
+            if (dcxv3_dec_init(d->v3, &g, d->simd) < 0) { dcxv3_dec_free(d->v3); free(d->v3); d->v3 = NULL; d->ready = 0; return DCX_E_MEM; }
+        }
+        d->version = ver;
         d->ready = 1;
         d->have_ref = 0;
     }
     if (!key && !d->have_ref) return DCX_E_ORDER;
     for (p = 0; p < L->planes; p++) if (!planes[p]) return DCX_E_ARG;
+    if (ver == 3) {
+        int r = dcxv3_dec_packet(d->v3, b, n), nj;
+        if (r == -2) return DCX_E_MEM;
+        if (r == -4) return DCX_E_ORDER;
+        if (r < 0) return DCX_E_DATA;
+        nt = d->threads ? d->threads : cpu_count();
+        if (nt > ns) nt = ns;
+        d->pairs = dcxv3_use_pairs(ns, nt);
+        nj = d->pairs ? (ns + 1) / 2 : ns;
+        if (nt > nj) nt = nj;
+        if (nt > 1 && d->pool_size < nt - 1) {
+            pool_free(d->pool);
+            d->pool = pool_create(nt - 1);
+            d->pool_size = nt - 1;
+        }
+        pool_run(nt > 1 ? d->pool : NULL, decode_v3_job, d, nj);
+        for (i = 0; i < nj; i++) if (d->err[i]) { d->have_ref = 0; return DCX_E_DATA; }
+        goto out;
+    }
     for (i = 0; i < ns; i++) {
         uint32_t len;
         if (n - pos < 4) return DCX_E_DATA;
@@ -496,6 +644,7 @@ int dcxv_decode(DcxvDecoder *d, const uint8_t *b, size_t n, void *const planes[3
         d->pool_size = nt - 1;
     }
     pool_run(nt > 1 ? d->pool : NULL, decode_slice_job, d, ns);
+out:
     bps = L->bits == 10 ? 2 : 1;
     for (p = 0; p < L->planes; p++) {
         int y;

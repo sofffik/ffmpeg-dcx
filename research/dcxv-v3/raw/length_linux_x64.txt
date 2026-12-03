@@ -1,0 +1,84 @@
+== machine
+Linux runnervm0j63q 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+nproc 4
+Architecture:                            x86_64
+CPU(s):                                  4
+Model name:                              AMD EPYC 9V45 96-Core Processor
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+dcx commit 4ce3742
+== tools
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+warning: refs/tags/n7.1 507a51fbe9732f0f6f12f43ce12431e8faa834b7 is not a commit!
+Note: switching to 'b08d7969c550a804a59511c7b83f2dd8cc0499b8'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ffmpeg version n7.1 Copyright (c) 2000-2024 the FFmpeg developers
+ffmpeg version n7.1 Copyright (c) 2000-2024 the FFmpeg developers
+libx264:     Supported pixel formats: yuv420p yuvj420p yuv422p yuvj422p yuv444p yuvj444p nv12 nv16 nv21 yuv420p10le yuv422p10le yuv444p10le nv20le gray gray10le
+libx265:     Supported pixel formats: yuv420p yuvj420p yuv422p yuvj422p yuv444p yuvj444p gbrp yuv420p10le yuv422p10le yuv444p10le gbrp10le yuv420p12le yuv422p12le yuv444p12le gbrp12le gray gray10le gray12le
+C harness: /home/runner/work/video-bench-runner/video-bench-runner/w/work/decbench
+== FFmpeg tests (test/ci_test.sh) on /home/runner/work/video-bench-runner/video-bench-runner/w/work/ffsrc
+== version 3 size against version 2 by clip length
+crowd_run_1080p50.y4m YUV4MPEG2 W1920 H1080 F50:1 Ip A1:1 frames 250
+crowd_run_1080p50,30,47373249,47300797,-0.15,yes,yes
+crowd_run_1080p50,60,93678957,93965448,+0.31,yes,yes
+crowd_run_1080p50,120,185734767,186846888,+0.60,yes,yes
+crowd_run_1080p50,250,385566945,388577440,+0.78,yes,yes
+pedestrian_area_1080p25.y4m YUV4MPEG2 W1920 H1080 F25:1 Ip A1:1 frames 250
+pedestrian_area_1080p25,30,26839805,27060617,+0.82,yes,yes
+pedestrian_area_1080p25,60,53656578,54324956,+1.25,yes,yes
+pedestrian_area_1080p25,120,110976836,112724509,+1.57,yes,yes
+pedestrian_area_1080p25,250,232769672,237236353,+1.92,yes,yes
+riverbed_1080p25.y4m YUV4MPEG2 W1920 H1080 F25:1 Ip A1:1 frames 250
+riverbed_1080p25,30,33860630,33948925,+0.26,yes,yes
+riverbed_1080p25,60,67363926,67869954,+0.75,yes,yes
+riverbed_1080p25,120,133779762,135192632,+1.06,yes,yes
+riverbed_1080p25,250,276488859,279813759,+1.20,yes,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420.y4m YUV4MPEG2 W1920 H1080 F30000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 130
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,30,61321662,60820307,-0.82,yes,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,60,121641088,121240030,-0.33,yes,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,120,241507803,241447199,-0.03,yes,yes
+Boat_1920x1080_5994_10bit_420.y4m YUV4MPEG2 W1920 H1080 F60000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 130
+Boat_1920x1080_5994_10bit_420,30,51631638,51921262,+0.56,yes,yes
+Boat_1920x1080_5994_10bit_420,60,103392893,104329324,+0.91,yes,yes
+Boat_1920x1080_5994_10bit_420,120,207155521,209408285,+1.09,yes,yes
+SolLevanteDragons_1920x1080p24_hdr10.y4m YUV4MPEG2 W1920 H1080 F24:1 Ip A0:0 C420p10 XYSCSS=420P10 frames 130
+SolLevanteDragons_1920x1080p24_hdr10,30,41315064,41844682,+1.28,yes,yes
+SolLevanteDragons_1920x1080p24_hdr10,60,80733097,82102327,+1.70,yes,yes
+SolLevanteDragons_1920x1080p24_hdr10,120,172245921,175852783,+2.09,yes,yes
+== done 12:41:23

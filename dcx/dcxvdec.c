@@ -13,6 +13,7 @@
  */
 
 #include "dcxv_core.h"
+#include "dcxv3.h"
 #include "libavutil/intreadwrite.h"
 #include "libavutil/mem.h"
 #include "libavutil/pixdesc.h"
@@ -38,6 +39,8 @@ typedef struct DcxvDecContext {
     int key, planes, pw[3], ph[3], nslices, ready, w, h, version, bits;
     enum AVPixelFormat fmt;
     DcxvDecSlice sl[MAXS];
+    Dcxv3Dec *v3;                     /* version 3 */
+    int v3ver, v3pairs, v3err[MAXS];
 } DcxvDecContext;
 
 static void free_slices(DcxvDecContext *s)
@@ -50,6 +53,10 @@ static void free_slices(DcxvDecContext *s)
             av_freep(&s->sl[i].mvx[p]);
             av_freep(&s->sl[i].mvy[p]);
         }
+    if (s->v3) {
+        dcxv3_dec_free(s->v3);
+        av_freep(&s->v3);
+    }
     s->ready = 0;
 }
 
@@ -75,7 +82,8 @@ static int setup(AVCodecContext *avctx, DcxvDecContext *s, enum AVPixelFormat fm
 {
     const AVPixFmtDescriptor *d = av_pix_fmt_desc_get(fmt);
     int i, p, lch = d->log2_chroma_h;
-    if (s->ready && s->fmt == fmt && s->nslices == nslices && s->w == avctx->width && s->h == avctx->height)
+    if (s->ready && s->fmt == fmt && s->nslices == nslices && s->w == avctx->width && s->h == avctx->height &&
+        (s->version == 3) == (s->v3ver == 3))
         return 0;
     free_slices(s);
     s->fmt = fmt; s->nslices = nslices; s->w = avctx->width; s->h = avctx->height;
@@ -89,6 +97,8 @@ static int setup(AVCodecContext *avctx, DcxvDecContext *s, enum AVPixelFormat fm
             int sh = (p == 1 || p == 2) ? lch : 0;
             s->sl[i].y0[p] = y0 >> sh;
             s->sl[i].y1[p] = i == nslices - 1 ? s->ph[p] : (y1 >> sh);
+            if (s->version == 3)
+                continue;
             if (dcxv_model_alloc(&s->sl[i].m[p]) < 0)
                 return AVERROR(ENOMEM);
             {
@@ -101,7 +111,39 @@ static int setup(AVCodecContext *avctx, DcxvDecContext *s, enum AVPixelFormat fm
             }
         }
     }
+    if (s->version == 3) {                    /* version 3: its own decoder state (dcxv3.h) */
+        Dcxv3Geom g;
+        memset(&g, 0, sizeof(g));
+        g.bits = s->bits; g.planes = s->planes; g.ns = nslices;
+        for (p = 0; p < s->planes; p++) { g.pw[p] = s->pw[p]; g.ph[p] = s->ph[p]; }
+        for (i = 0; i < nslices; i++)
+            for (p = 0; p < s->planes; p++) { g.y0[i][p] = s->sl[i].y0[p]; g.y1[i][p] = s->sl[i].y1[p]; }
+        if (!(s->v3 = av_malloc(sizeof(*s->v3))))
+            return AVERROR(ENOMEM);
+        if (dcxv3_dec_init(s->v3, &g, -1) < 0)
+            return AVERROR(ENOMEM);
+    }
+    s->v3ver = s->version;
     s->ready = 1;
+    return 0;
+}
+
+/* version 3: one slice, or two slices decoded in lockstep */
+static int decode_v3_job(AVCodecContext *avctx, void *arg)
+{
+    DcxvDecContext *s = avctx->priv_data;
+    int j = *(const int *)arg, i0 = s->v3pairs ? 2 * j : j, cnt = s->v3pairs && i0 + 1 < s->nslices ? 2 : 1, p;
+    void *cur[3];
+    const void *ref[3];
+    ptrdiff_t cs[3], rs[3];
+    for (p = 0; p < 3; p++) {
+        int sh = s->bits == 10;
+        cur[p] = p < s->planes ? s->cur->data[p] : NULL;
+        cs[p] = p < s->planes ? s->cur->linesize[p] >> sh : 0;
+        ref[p] = !s->key && p < s->planes ? s->last->data[p] : NULL;
+        rs[p] = !s->key && p < s->planes ? s->last->linesize[p] >> sh : 0;
+    }
+    s->v3err[j] = dcxv3_dec_slices(s->v3, i0, cnt, cur, cs, ref, rs) < 0;
     return 0;
 }
 
@@ -152,7 +194,7 @@ static int dcxv_decode(AVCodecContext *avctx, AVFrame *frame, int *got_frame, AV
     const uint8_t *b = avpkt->data;
     int n = avpkt->size, code, nslices, i, pos = 4, ret;
 
-    if (n < 4 || (b[1] != 1 && b[1] != 2))
+    if (n < 4 || b[1] < 1 || b[1] > 3)
         return AVERROR_INVALIDDATA;
     s->version = b[1];
     code = b[2];
@@ -169,6 +211,24 @@ static int dcxv_decode(AVCodecContext *avctx, AVFrame *frame, int *got_frame, AV
     avctx->bits_per_raw_sample = s->bits;
     if ((ret = setup(avctx, s, avctx->pix_fmt, nslices)) < 0)
         return ret;
+    if (s->version == 3) {
+        int nj, args[MAXS], r = dcxv3_dec_packet(s->v3, b, n);
+        if (r == -2)
+            return AVERROR(ENOMEM);
+        if (r < 0)
+            return AVERROR_INVALIDDATA;
+        if ((ret = ff_get_buffer(avctx, frame, AV_GET_BUFFER_FLAG_REF)) < 0)
+            return ret;
+        s->cur = frame;
+        s->v3pairs = dcxv3_use_pairs(nslices, FFMIN(avctx->thread_count > 0 ? avctx->thread_count : 1, nslices));
+        nj = s->v3pairs ? (nslices + 1) / 2 : nslices;
+        for (i = 0; i < nj; i++) args[i] = i;
+        avctx->execute(avctx, decode_v3_job, args, NULL, nj, sizeof(int));
+        for (i = 0; i < nj; i++)
+            if (s->v3err[i])
+                return AVERROR_INVALIDDATA;
+        goto done;
+    }
     for (i = 0; i < nslices; i++) {
         uint32_t len;
         if (n - pos < 4)
@@ -185,6 +245,7 @@ static int dcxv_decode(AVCodecContext *avctx, AVFrame *frame, int *got_frame, AV
         return ret;
     s->cur = frame;
     avctx->execute(avctx, decode_slice, s->sl, NULL, nslices, sizeof(DcxvDecSlice));
+done:
     av_frame_unref(s->last);
     if ((ret = av_frame_ref(s->last, frame)) < 0)
         return ret;

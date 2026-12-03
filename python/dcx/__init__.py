@@ -59,6 +59,7 @@ _L.dcxv_encoder_create.argtypes = [ctypes.c_int] * 6
 _L.dcxv_encode.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(_u8p),
                            ctypes.POINTER(ctypes.c_size_t), ctypes.POINTER(ctypes.c_int)]
 _L.dcxv_encoder_free.argtypes = [ctypes.c_void_p]
+_L.dcxv_encoder_set_version.argtypes = [ctypes.c_void_p, ctypes.c_int]
 _L.dcxv_decoder_create.restype = ctypes.c_void_p
 _L.dcxv_decoder_create.argtypes = [ctypes.c_int, ctypes.c_int]
 _L.dcxv_decoder_set_threads.argtypes = [ctypes.c_void_p, ctypes.c_int]
@@ -164,9 +165,11 @@ def _plane_shapes(w, h, fmt):
 
 
 class VideoEncoder:
-    """dcxv encoder. format: one of FORMATS. Planes: uint8 for 8-bit formats, uint16 (0..1023) for 10-bit ones."""
+    """dcxv encoder. format: one of FORMATS. Planes: uint8 for 8-bit formats, uint16 (0..1023) for 10-bit ones.
+    version: bitstream version, 2 (default) or 3 (decodes 5-13x faster on x86-64 with AVX2, about the same size;
+    needs libdcx 1.3 or later to decode)."""
 
-    def __init__(self, width, height, format='yuv420p', gop=12, slices=12, exhaustive=False):
+    def __init__(self, width, height, format='yuv420p', gop=12, slices=12, exhaustive=False, version=2):
         self.fmt = FORMATS[format] if isinstance(format, str) else int(format)
         self.width, self.height = width, height
         self.dtype = np.uint16 if self.fmt >= 5 else np.uint8
@@ -174,6 +177,7 @@ class VideoEncoder:
         self._h = _L.dcxv_encoder_create(width, height, self.fmt, gop, slices, 1 if exhaustive else 0)
         if not self._h:
             raise DcxError('cannot create the encoder (size or format)')
+        _check(_L.dcxv_encoder_set_version(self._h, int(version)))
 
     def encode(self, *planes):
         """encode the next frame; returns (packet bytes, is_keyframe)"""

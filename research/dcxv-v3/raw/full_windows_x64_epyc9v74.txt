@@ -1,0 +1,1382 @@
+== machine
+MINGW64_NT-10.0-26100 runnervmop6rv 3.6.10-5a1665c8.x86_64 2026-09-28 10:40 UTC x86_64 Msys
+nproc 4
+
+
+Name                      : AMD EPYC 9V74 80-Core Processor                
+NumberOfCores             : 2
+NumberOfLogicalProcessors : 4
+MaxClockSpeed             : 2596
+
+
+
+dcx commit 4ce3742
+== tools
+gcc.exe (x86_64-posix-seh-rev1, Built by MinGW-Builds project) 15.2.0
+ffmpeg version n7.1 Copyright (c) 2000-2024 the FFmpeg developers
+ffmpeg version n8.1.4-20261202 Copyright (c) 2000-2026 the FFmpeg developers
+libx264:     Supported pixel formats: yuv420p yuvj420p yuv422p yuvj422p yuv444p yuvj444p nv12 nv16 nv21 yuv420p10le yuv422p10le yuv444p10le nv20le gray gray10le
+libx265:     Supported pixel formats: yuv420p yuvj420p yuv422p yuvj422p yuv444p yuvj444p gbrp yuv420p10le yuv422p10le yuv444p10le gbrp10le yuv420p12le yuv422p12le yuv444p12le gbrp12le gray gray10le gray12le yuva420p yuva420p10le
+C harness: /d/a/video-bench-runner/video-bench-runner/w/work/decbench.exe
+== FFmpeg tests (test/ci_test.sh) on /d/a/video-bench-runner/video-bench-runner/w/bin
+ci_test exit code 0
+PASS T1 decode bit-exact
+PASS T2 encoder packets identical to C++ dcx (20 packets)
+PASS T3 encode-decode round trip
+PASS T4 8-thread decode
+PASS T5 ffprobe codec name
+PASS T6 write .mp4, read back bit-exact
+PASS T7 stdin/stdout pipes ('-') encode and decode bit-exact
+PASS T8 colour yuv420p y4m -> dcx mp4 -> decode bit-exact (12 frames)
+PASS T9 decoded colour pixel format
+PASS T10 dcxv colour video -> decode bit-exact (12 frames)
+PASS T11 dcxv 8-thread decode bit-exact
+PASS T12 dcxv keyframes every 5 frames (12 frames -> 3 keyframes)
+PASS T13 old dcxv version-1 file still decodes bit-exact
+PASS T14 dcxv exhaustive motion search (-me 1) bit-exact
+PASS T15 dcxv packets byte-identical to the reference encoder (speed-ups must not change the bitstream)
+PASS T16 dcxv 10-bit 4:2:0 -> decode bit-exact (6 frames)
+PASS T17 dcxv 10-bit 8-thread decode bit-exact, pixel format yuv420p10le
+PASS T18 dcxv 10-bit exhaustive motion search (-me 1) bit-exact
+PASS T19 dcxv 10-bit 4:2:2, 4:4:4 and grey -> decode bit-exact
+PASS T20 dcxv 10-bit packets byte-identical to the reference encoder
+PASS T21 dcxv version 3 -> decode bit-exact (12 frames)
+PASS T22 dcxv version 3, 8-thread decode bit-exact
+PASS T23 dcxv version 3 with keyframe intervals 1, 2 and 250 bit-exact
+PASS T24 dcxv version 3: 4:2:2, 4:4:4, grey, odd size 317x181, narrow 9x64 and 33x35 bit-exact
+PASS T25 dcxv version 3, 10-bit 4:2:0 bit-exact, 1 and 8 threads
+PASS T26 dcxv version 3, 10-bit 4:2:2, 4:4:4 and grey bit-exact
+PASS T27 dcxv version 3 packets byte-identical to the reference encoder (8-bit and 10-bit)
+ci_test: 27 pass, 0 fail
+decode 20 depth frames, 4 threads: real	0m0.343s
+ALL TESTS PASS
+== clips (first 60 frames)
+crowd_run_1080p50.y4m YUV4MPEG2 W1920 H1080 F50:1 Ip A1:1 frames 60
+crowd_run_1080p50,8,dcxv_v2,93678957,4.016,4.580,17.45,60,yes
+crowd_run_1080p50,8,dcxv_v3,93965448,4.028,3.491,12.17,60,yes
+crowd_run_1080p50,8,x264_veryslow,94553764,4.053,20.610,74.38,60,yes
+crowd_run_1080p50,8,x264_medium,95725004,4.103,6.095,23.30,60,yes
+crowd_run_1080p50,8,x264_ultrafast,115722409,4.961,0.529,1.99,60,yes
+crowd_run_1080p50,8,x265,96285629,4.127,23.688,87.98,60,yes
+crowd_run_1080p50,8,ffv1,110306391,4.728,1.992,7.11,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000027862e48100] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 624517 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000023e66242fc0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 626427 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000214f72e8ec0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 624517 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002a1c3ec7d40] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 626427 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000020a9104b380] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 624517 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001d395241880] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 626427 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip crowd_run_1080p50 done 10:47:22
+park_joy_1080p50.y4m YUV4MPEG2 W1920 H1080 F50:1 Ip A1:1 frames 60
+park_joy_1080p50,8,dcxv_v2,89785009,3.849,5.080,18.27,60,yes
+park_joy_1080p50,8,dcxv_v3,90325027,3.872,3.533,12.47,60,yes
+park_joy_1080p50,8,x264_veryslow,91481870,3.922,21.209,80.88,60,yes
+park_joy_1080p50,8,x264_medium,92163369,3.951,6.262,24.03,60,yes
+park_joy_1080p50,8,x264_ultrafast,110224288,4.725,0.630,1.89,60,yes
+park_joy_1080p50,8,x265,92643992,3.971,24.021,88.62,60,yes
+park_joy_1080p50,8,ffv1,104711594,4.489,2.002,7.22,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000015a71866cc0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 598558 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000025f20c21ec0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 602158 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000202ff608900] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 598558 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000253e0202580] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 602158 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000179676823c0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 598558 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000021f93746240] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 602158 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip park_joy_1080p50 done 10:52:29
+pedestrian_area_1080p25.y4m YUV4MPEG2 W1920 H1080 F25:1 Ip A1:1 frames 60
+pedestrian_area_1080p25,8,dcxv_v2,53656578,2.300,3.703,13.97,60,yes
+pedestrian_area_1080p25,8,dcxv_v3,54324956,2.329,3.132,11.23,60,yes
+pedestrian_area_1080p25,8,x264_veryslow,58829450,2.522,21.225,81.31,60,yes
+pedestrian_area_1080p25,8,x264_medium,59097998,2.533,5.676,21.64,60,yes
+pedestrian_area_1080p25,8,x264_ultrafast,69220063,2.967,0.464,1.67,60,yes
+pedestrian_area_1080p25,8,x265,63449764,2.720,21.436,79.61,60,yes
+pedestrian_area_1080p25,8,ffv1,57892856,2.482,1.294,4.56,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002362c9ac0c0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 178850 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002874c6a7640] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 181078 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000027b35ee8540] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 178850 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000024d72df2640] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 181078 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001d6aef93900] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 178850 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000015aef1b8480] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 181078 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip pedestrian_area_1080p25 done 10:56:12
+riverbed_1080p25.y4m YUV4MPEG2 W1920 H1080 F25:1 Ip A1:1 frames 60
+riverbed_1080p25,8,dcxv_v2,67363926,2.888,4.323,16.41,60,yes
+riverbed_1080p25,8,dcxv_v3,67869954,2.909,3.413,12.62,60,yes
+riverbed_1080p25,8,x264_veryslow,76753189,3.290,25.134,96.03,60,yes
+riverbed_1080p25,8,x264_medium,76815641,3.293,5.700,21.86,60,yes
+riverbed_1080p25,8,x264_ultrafast,86607066,3.713,0.515,1.88,60,yes
+riverbed_1080p25,8,x265,94475668,4.050,21.915,80.78,60,yes
+riverbed_1080p25,8,ffv1,72120746,3.092,1.449,4.84,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000025dd7e98000] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 224542 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000229600bf180] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 226228 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001e3f5151880] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 224542 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001d60bd8f2c0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 226228 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000015ccedf9b00] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 224542 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000017cbd4d0840] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 226228 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip riverbed_1080p25 done 11:00:29
+OldTownCross_1920x1080p50.y4m YUV4MPEG2 W1920 H1080 F50:1 Ip A1:1 C420jpeg XYSCSS=420JPEG frames 60
+OldTownCross_1920x1080p50,8,dcxv_v2,92479860,3.964,4.130,15.88,60,yes
+OldTownCross_1920x1080p50,8,dcxv_v3,92655111,3.972,3.428,12.56,60,yes
+OldTownCross_1920x1080p50,8,x264_veryslow,94301526,4.042,22.982,88.05,60,yes
+OldTownCross_1920x1080p50,8,x264_medium,94576620,4.054,6.822,26.17,60,yes
+OldTownCross_1920x1080p50,8,x264_ultrafast,110992232,4.758,0.514,1.92,60,yes
+OldTownCross_1920x1080p50,8,x265,94859554,4.066,25.721,96.97,60,yes
+OldTownCross_1920x1080p50,8,ffv1,105287290,4.513,1.911,7.09,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001e1b49d2380] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 616523 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002239319bbc0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 617692 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001b889adca80] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 616523 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001b630270900] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 617692 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001df984fc780] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 616523 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002d3a4397380] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 617692 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip OldTownCross_1920x1080p50 done 11:05:23
+Aerial3200_1920x1080_5994_10bit_420.y4m YUV4MPEG2 W1920 H1080 F60000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+Aerial3200_1920x1080_5994_10bit_420,10,dcxv_v2,114655445,4.915,5.305,20.20,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,dcxv_v3,114567392,4.911,3.602,12.86,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x264_veryslow,117464856,5.035,25.367,96.14,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x264_medium,118034604,5.060,6.039,23.16,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x264_ultrafast,146403458,6.276,0.684,2.62,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x265,117632782,5.043,25.764,96.78,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,ffv1,133036924,5.703,2.315,8.31,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000024fe7f39040] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 916317 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000028a32957400] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 915613 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001d1b847bf40] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 916317 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000215b1853fc0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 915613 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001b88859c700] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 916317 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001f8711b7e80] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 915613 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip Aerial3200_1920x1080_5994_10bit_420 done 11:11:07
+Boat_1920x1080_5994_10bit_420.y4m YUV4MPEG2 W1920 H1080 F60000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+Boat_1920x1080_5994_10bit_420,10,dcxv_v2,103392893,4.432,5.065,19.42,60,yes
+Boat_1920x1080_5994_10bit_420,10,dcxv_v3,104329324,4.472,3.552,12.53,60,yes
+Boat_1920x1080_5994_10bit_420,10,x264_veryslow,106462507,4.564,21.450,82.33,60,yes
+Boat_1920x1080_5994_10bit_420,10,x264_medium,107764787,4.620,5.514,21.08,60,yes
+Boat_1920x1080_5994_10bit_420,10,x264_ultrafast,133147799,5.708,0.676,2.58,60,yes
+Boat_1920x1080_5994_10bit_420,10,x265,103512639,4.437,23.586,87.84,60,yes
+Boat_1920x1080_5994_10bit_420,10,ffv1,135571381,5.812,2.505,8.69,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000264d3a67240] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 826306 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002b3e4b01980] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 833790 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001b0d0e932c0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 826306 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000241b7f0dd80] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 833790 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002212a8c9f40] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 826306 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001168f80b6c0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 833790 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip Boat_1920x1080_5994_10bit_420 done 11:16:31
+DinnerSceneCropped_1920x1080_2997fps_10bit_420.y4m YUV4MPEG2 W1920 H1080 F30000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,dcxv_v2,121641088,5.214,6.243,23.62,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,dcxv_v3,121240030,5.197,3.834,14.17,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x264_veryslow,134657545,5.772,49.353,189.27,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x264_medium,135304606,5.800,9.066,34.50,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x264_ultrafast,154366073,6.617,0.724,2.77,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x265,137876839,5.910,27.558,103.53,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,ffv1,125075199,5.362,2.187,8.03,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000021e68d8f900] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 486073 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001f48ba80080] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 484470 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001319aa019c0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 486073 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000018b95f9bf00] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 484470 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001d87b7399c0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 486073 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000023f53fd2c40] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 484470 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip DinnerSceneCropped_1920x1080_2997fps_10bit_420 done 11:23:19
+FoodMarket_1920x1080_5994_10bit_420.y4m YUV4MPEG2 W1920 H1080 F60000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+FoodMarket_1920x1080_5994_10bit_420,10,dcxv_v2,119482164,5.122,6.223,23.75,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,dcxv_v3,119356971,5.116,3.919,13.86,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x264_veryslow,129280356,5.542,42.223,162.12,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x264_medium,129861764,5.567,8.486,32.78,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x264_ultrafast,151696762,6.503,0.711,2.72,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x265,132025308,5.660,26.565,99.30,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,ffv1,124763885,5.348,2.164,7.91,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001f1d4619140] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 954892 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002a6eb818440] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 953891 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000023b3c2f8500] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 954892 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002ae823827c0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 953891 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000295e3500180] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 954892 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001a873bfbe80] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 953891 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip FoodMarket_1920x1080_5994_10bit_420 done 11:29:53
+RitualDance_1920x1080_5994_10bit_420.y4m YUV4MPEG2 W1920 H1080 F60000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+RitualDance_1920x1080_5994_10bit_420,10,dcxv_v2,68696678,2.945,4.478,17.02,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,dcxv_v3,69510245,2.980,3.419,12.44,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x264_veryslow,74540012,3.195,32.712,125.70,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x264_medium,75101306,3.219,5.942,22.88,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x264_ultrafast,87121805,3.735,0.639,2.25,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x265,78504191,3.365,19.889,73.89,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,ffv1,73925687,3.169,1.510,5.28,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001f6b1c064c0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 549014 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000019f41371640] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 555516 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002a8b4515840] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 549014 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002d82f158cc0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 555516 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001c4b33de280] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 549014 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000026050bb4480] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 555516 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip RitualDance_1920x1080_5994_10bit_420 done 11:34:14
+ToddlerFountain_1920x1080_2997fps_10bit_420.y4m YUV4MPEG2 W1920 H1080 F30000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,dcxv_v2,128161838,5.494,6.752,25.80,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,dcxv_v3,128206844,5.496,4.035,14.78,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x264_veryslow,143462551,6.150,49.769,191.36,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x264_medium,144385976,6.189,8.213,31.69,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x264_ultrafast,165525638,7.096,0.751,2.88,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x265,151374454,6.489,26.664,100.41,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,ffv1,135639348,5.814,2.340,8.56,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001dee0ab9040] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 512130 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002276d694d00] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 512309 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001c7bd39fd80] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 512130 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001abff019bc0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 512309 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001172729a900] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 512130 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001517abb2f40] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 512309 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip ToddlerFountain_1920x1080_2997fps_10bit_420 done 11:41:31
+TunnelFlag_1920x1080_5994_10bit_420.y4m YUV4MPEG2 W1920 H1080 F60000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+TunnelFlag_1920x1080_5994_10bit_420,10,dcxv_v2,111173729,4.766,5.937,22.52,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,dcxv_v3,112249074,4.812,3.908,14.08,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x264_veryslow,114840716,4.923,29.383,112.31,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x264_medium,116247179,4.983,6.569,25.17,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x264_ultrafast,141301776,6.057,0.717,2.70,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x265,116646237,5.000,24.997,92.33,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,ffv1,120721941,5.175,2.171,7.83,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000296c3fa3c00] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 888491 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002b96697f600] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 897085 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001ba5d8c73c0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 888491 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001e6509ebb80] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 897085 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001dc95f1fe80] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 888491 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000022f4a69bb80] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 897085 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip TunnelFlag_1920x1080_5994_10bit_420 done 11:47:49
+MeridianShore_1920x1080_5994_hdr10.y4m YUV4MPEG2 W1920 H1080 F60000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+MeridianShore_1920x1080_5994_hdr10,10,dcxv_v2,95580185,4.097,4.942,18.88,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,dcxv_v3,96250824,4.126,3.526,12.72,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x264_veryslow,102669407,4.401,29.425,112.84,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x264_medium,103418933,4.433,7.306,28.17,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x264_ultrafast,118029096,5.060,0.661,2.45,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x265,103968071,4.457,25.365,94.75,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,ffv1,102449971,4.392,1.888,6.69,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001c9d3ed9dc0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 763867 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0000024751e41380] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 769227 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001d75db58580] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 763867 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 00000212c0a56e80] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 769227 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000002692b5f9a00] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 763867 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001459201fa40] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 769227 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip MeridianShore_1920x1080_5994_hdr10 done 11:53:28
+SolLevanteDragons_1920x1080p24_hdr10.y4m YUV4MPEG2 W1920 H1080 F24:1 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+SolLevanteDragons_1920x1080p24_hdr10,10,dcxv_v2,80733097,3.461,5.298,20.41,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,dcxv_v3,82102327,3.519,4.175,15.09,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x264_veryslow,86249858,3.697,31.644,117.61,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x264_medium,86369966,3.702,6.789,25.64,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x264_ultrafast,98993683,4.244,0.777,2.56,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x265,91868822,3.938,24.134,89.72,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,ffv1,82251933,3.526,1.581,5.66,60,yes
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001f76a4e8ec0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 258341 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001ca4351bf40] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 262723 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001b1303a8ec0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 258341 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001be61edce40] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 262723 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001bf36ff94c0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 258341 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[mov,mp4,m4a,3gp,3g2,mj2 @ 000001a238a6afc0] Could not find codec parameters for stream 0 (Video: none (dcxv / 0x76786364), none(progressive), 1920x1080, 262723 kb/s): unknown codec
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+clip SolLevanteDragons_1920x1080p24_hdr10 done 11:58:12
+
+## Summary
+files: 98, framemd5 equal to the source on every file: True 
+C harness: 98 decoder outputs hashed (every sample), all equal to the source hash and frame count: True 
+decode timing source: av, lib
+
+### File size: dcxv v2 in MB, the others against dcxv v2, 8-bit
+| clip | dcxv_v2 | dcxv_v3 | x264_veryslow | x264_medium | x264_ultrafast | x265 | ffv1 |
+|---|---|---|---|---|---|---|---|
+| crowd | 93.68 MB | +0.31 % | +0.93 % | +2.18 % | +23.53 % | +2.78 % | +17.75 % |
+| park | 89.79 MB | +0.60 % | +1.89 % | +2.65 % | +22.76 % | +3.18 % | +16.62 % |
+| pedestrian | 53.66 MB | +1.25 % | +9.64 % | +10.14 % | +29.01 % | +18.25 % | +7.90 % |
+| riverbed | 67.36 MB | +0.75 % | +13.94 % | +14.03 % | +28.57 % | +40.25 % | +7.06 % |
+| OldTownCross | 92.48 MB | +0.19 % | +1.97 % | +2.27 % | +20.02 % | +2.57 % | +13.85 % |
+| **all** | **397.0 MB** | **+0.55 %** | **+4.78 %** | **+5.39 %** | **+24.13 %** | **+11.27 %** | **+13.44 %** |
+
+### File size: dcxv v2 in MB, the others against dcxv v2, 10-bit
+| clip | dcxv_v2 | dcxv_v3 | x264_veryslow | x264_medium | x264_ultrafast | x265 | ffv1 |
+|---|---|---|---|---|---|---|---|
+| Aerial3200 | 114.66 MB | -0.08 % | +2.45 % | +2.95 % | +27.69 % | +2.60 % | +16.03 % |
+| Boat | 103.39 MB | +0.91 % | +2.97 % | +4.23 % | +28.78 % | +0.12 % | +31.12 % |
+| DinnerSceneCropped | 121.64 MB | -0.33 % | +10.70 % | +11.23 % | +26.90 % | +13.35 % | +2.82 % |
+| FoodMarket | 119.48 MB | -0.10 % | +8.20 % | +8.69 % | +26.96 % | +10.50 % | +4.42 % |
+| RitualDance | 68.70 MB | +1.18 % | +8.51 % | +9.32 % | +26.82 % | +14.28 % | +7.61 % |
+| ToddlerFountain | 128.16 MB | +0.04 % | +11.94 % | +12.66 % | +29.15 % | +18.11 % | +5.83 % |
+| TunnelFlag | 111.17 MB | +0.97 % | +3.30 % | +4.56 % | +27.10 % | +4.92 % | +8.59 % |
+| MeridianShore | 95.58 MB | +0.70 % | +7.42 % | +8.20 % | +23.49 % | +8.78 % | +7.19 % |
+| SolLevanteDragons | 80.73 MB | +1.70 % | +6.83 % | +6.98 % | +22.62 % | +13.79 % | +1.88 % |
+| **all** | **943.5 MB** | **+0.46 %** | **+7.01 %** | **+7.73 %** | **+26.82 %** | **+9.53 %** | **+9.53 %** |
+
+### Encode: frames/s (wall, all threads) / CPU seconds per frame, 8-bit
+| clip | dcxv_v2 | dcxv_v3 | x264_veryslow | x264_medium | x264_ultrafast | x265 | ffv1 |
+|---|---|---|---|---|---|---|---|
+| crowd | 13.1 / 0.29 | 17.2 / 0.20 | 2.9 / 1.24 | 9.8 / 0.39 | 113.4 / 0.03 | 2.5 / 1.47 | 30.1 / 0.12 |
+| park | 11.8 / 0.30 | 17.0 / 0.21 | 2.8 / 1.35 | 9.6 / 0.40 | 95.2 / 0.03 | 2.5 / 1.48 | 30.0 / 0.12 |
+| pedestrian | 16.2 / 0.23 | 19.2 / 0.19 | 2.8 / 1.36 | 10.6 / 0.36 | 129.3 / 0.03 | 2.8 / 1.33 | 46.4 / 0.08 |
+| riverbed | 13.9 / 0.27 | 17.6 / 0.21 | 2.4 / 1.60 | 10.5 / 0.36 | 116.5 / 0.03 | 2.7 / 1.35 | 41.4 / 0.08 |
+| OldTownCross | 14.5 / 0.26 | 17.5 / 0.21 | 2.6 / 1.47 | 8.8 / 0.44 | 116.7 / 0.03 | 2.3 / 1.62 | 31.4 / 0.12 |
+| **all** | **13.8 / 0.27 (CPU 1.00x v2)** | **17.7 / 0.20 (CPU 0.74x v2)** | **2.7 / 1.40 (CPU 5.13x v2)** | **9.8 / 0.39 (CPU 1.43x v2)** | **113.1 / 0.03 (CPU 0.11x v2)** | **2.6 / 1.45 (CPU 5.29x v2)** | **34.7 / 0.10 (CPU 0.38x v2)** |
+
+### Encode: frames/s (wall, all threads) / CPU seconds per frame, 10-bit
+| clip | dcxv_v2 | dcxv_v3 | x264_veryslow | x264_medium | x264_ultrafast | x265 | ffv1 |
+|---|---|---|---|---|---|---|---|
+| Aerial3200 | 11.3 / 0.34 | 16.7 / 0.21 | 2.4 / 1.60 | 9.9 / 0.39 | 87.7 / 0.04 | 2.3 / 1.61 | 25.9 / 0.14 |
+| Boat | 11.8 / 0.32 | 16.9 / 0.21 | 2.8 / 1.37 | 10.9 / 0.35 | 88.8 / 0.04 | 2.5 / 1.46 | 24.0 / 0.14 |
+| DinnerSceneCropped | 9.6 / 0.39 | 15.6 / 0.24 | 1.2 / 3.15 | 6.6 / 0.57 | 82.9 / 0.05 | 2.2 / 1.73 | 27.4 / 0.13 |
+| FoodMarket | 9.6 / 0.40 | 15.3 / 0.23 | 1.4 / 2.70 | 7.1 / 0.55 | 84.4 / 0.05 | 2.3 / 1.66 | 27.7 / 0.13 |
+| RitualDance | 13.4 / 0.28 | 17.5 / 0.21 | 1.8 / 2.10 | 10.1 / 0.38 | 93.9 / 0.04 | 3.0 / 1.23 | 39.7 / 0.09 |
+| ToddlerFountain | 8.9 / 0.43 | 14.9 / 0.25 | 1.2 / 3.19 | 7.3 / 0.53 | 79.9 / 0.05 | 2.3 / 1.67 | 25.6 / 0.14 |
+| TunnelFlag | 10.1 / 0.38 | 15.4 / 0.23 | 2.0 / 1.87 | 9.1 / 0.42 | 83.7 / 0.05 | 2.4 / 1.54 | 27.6 / 0.13 |
+| MeridianShore | 12.1 / 0.31 | 17.0 / 0.21 | 2.0 / 1.88 | 8.2 / 0.47 | 90.8 / 0.04 | 2.4 / 1.58 | 31.8 / 0.11 |
+| SolLevanteDragons | 11.3 / 0.34 | 14.4 / 0.25 | 1.9 / 1.96 | 8.8 / 0.43 | 77.2 / 0.04 | 2.5 / 1.50 | 38.0 / 0.09 |
+| **all** | **10.7 / 0.35 (CPU 1.00x v2)** | **15.9 / 0.23 (CPU 0.64x v2)** | **1.7 / 2.20 (CPU 6.21x v2)** | **8.4 / 0.45 (CPU 1.28x v2)** | **85.2 / 0.04 (CPU 0.12x v2)** | **2.4 / 1.55 (CPU 4.38x v2)** | **28.9 / 0.12 (CPU 0.35x v2)** |
+
+### Decode frames/s: 1 thread / all threads (median of rounds; dcxv through libdcx), 8-bit
+| clip | dcxv_v2 | dcxv_v3 | x264_veryslow | x264_medium | x264_ultrafast | x265 | ffv1 |
+|---|---|---|---|---|---|---|---|
+| crowd | 5.4 / 14.7 | 32.6 / 94.8 | 8.5 / 28.9 | 8.6 / 29.8 | 35.4 / 106.5 | 10.3 / 30.7 | 8.0 / 25.9 |
+| park | 5.2 / 14.1 | 36.8 / 104.1 | 8.9 / 29.9 | 8.9 / 30.4 | 35.6 / 104.6 | 10.6 / 30.8 | 8.3 / 26.6 |
+| pedestrian | 7.3 / 20.3 | 47.5 / 123.3 | 14.9 / 50.3 | 15.2 / 51.5 | 46.5 / 138.8 | 12.8 / 37.9 | 12.6 / 40.1 |
+| riverbed | 6.3 / 17.3 | 55.5 / 139.0 | 11.4 / 39.0 | 11.5 / 39.8 | 41.2 / 125.5 | 10.1 / 29.9 | 11.1 / 35.4 |
+| OldTownCross | 6.0 / 16.2 | 32.1 / 93.2 | 8.7 / 30.3 | 8.9 / 31.2 | 36.4 / 112.2 | 11.3 / 33.6 | 8.4 / 27.1 |
+| **all** | **5.9 / 16.2** | **39.1 / 108.2** | **10.0 / 34.1** | **10.1 / 34.9** | **38.6 / 116.2** | **10.9 / 32.3** | **9.4 / 30.1** |
+
+### Decode frames/s: 1 thread / all threads (median of rounds; dcxv through libdcx), 10-bit
+| clip | dcxv_v2 | dcxv_v3 | x264_veryslow | x264_medium | x264_ultrafast | x265 | ffv1 |
+|---|---|---|---|---|---|---|---|
+| Aerial3200 | 5.1 / 13.6 | 31.7 / 87.2 | 6.2 / 21.6 | 6.3 / 22.1 | 33.6 / 99.6 | 10.3 / 30.2 | 7.1 / 23.4 |
+| Boat | 5.4 / 14.6 | 33.3 / 92.1 | 6.9 / 23.9 | 7.0 / 23.9 | 34.7 / 103.6 | 10.2 / 30.0 | 7.0 / 22.7 |
+| DinnerSceneCropped | 4.4 / 11.9 | 44.7 / 111.7 | 5.1 / 17.9 | 5.2 / 18.5 | 34.0 / 102.3 | 8.9 / 25.8 | 7.5 / 24.5 |
+| FoodMarket | 4.5 / 12.1 | 40.2 / 106.2 | 5.3 / 18.5 | 5.3 / 18.8 | 33.7 / 100.7 | 8.9 / 26.3 | 7.5 / 24.3 |
+| RitualDance | 6.7 / 17.8 | 44.8 / 117.0 | 10.7 / 36.1 | 10.8 / 36.7 | 46.1 / 139.9 | 12.4 / 35.9 | 11.5 / 36.8 |
+| ToddlerFountain | 4.0 / 11.0 | 43.6 / 95.9 | 4.9 / 17.3 | 5.0 / 17.0 | 32.2 / 96.2 | 8.0 / 23.0 | 7.0 / 22.7 |
+| TunnelFlag | 4.7 / 12.7 | 36.7 / 98.3 | 6.3 / 21.8 | 6.3 / 22.1 | 33.5 / 99.4 | 9.2 / 27.0 | 7.6 / 24.6 |
+| MeridianShore | 5.7 / 15.2 | 35.9 / 93.1 | 7.4 / 25.5 | 7.5 / 26.0 | 35.7 / 107.1 | 10.0 / 29.5 | 8.9 / 29.0 |
+| SolLevanteDragons | 6.5 / 17.6 | 57.0 / 131.8 | 9.7 / 33.2 | 9.9 / 33.8 | 38.0 / 112.7 | 10.2 / 29.6 | 10.6 / 34.7 |
+| **all** | **5.1 / 13.7** | **39.7 / 102.1** | **6.5 / 22.6** | **6.6 / 22.9** | **35.4 / 105.6** | **9.7 / 28.2** | **8.1 / 26.2** |
+
+### dcxv v3 decode speed against the others, one thread (v3 fps / other fps)
+| clip | dcxv_v2 | x264_veryslow | x264_medium | x264_ultrafast | x265 | ffv1 |
+|---|---|---|---|---|---|---|
+| crowd | 6.08x | 3.83x | 3.81x | 0.92x | 3.17x | 4.07x |
+| park | 7.12x | 4.14x | 4.13x | 1.04x | 3.48x | 4.45x |
+| pedestrian | 6.52x | 3.20x | 3.13x | 1.02x | 3.72x | 3.76x |
+| riverbed | 8.79x | 4.87x | 4.84x | 1.35x | 5.51x | 5.00x |
+| OldTownCross | 5.34x | 3.71x | 3.63x | 0.88x | 2.84x | 3.85x |
+| Aerial3200 | 6.23x | 5.10x | 5.07x | 0.94x | 3.08x | 4.43x |
+| Boat | 6.18x | 4.79x | 4.78x | 0.96x | 3.26x | 4.74x |
+| DinnerSceneCropped | 10.16x | 8.82x | 8.62x | 1.31x | 5.02x | 5.95x |
+| FoodMarket | 8.97x | 7.66x | 7.54x | 1.19x | 4.50x | 5.34x |
+| RitualDance | 6.68x | 4.18x | 4.16x | 0.97x | 3.62x | 3.88x |
+| ToddlerFountain | 10.89x | 8.92x | 8.79x | 1.35x | 5.44x | 6.25x |
+| TunnelFlag | 7.87x | 5.80x | 5.80x | 1.09x | 3.98x | 4.83x |
+| MeridianShore | 6.33x | 4.88x | 4.78x | 1.01x | 3.59x | 4.05x |
+| SolLevanteDragons | 8.74x | 5.85x | 5.78x | 1.50x | 5.59x | 5.36x |
+== raw
+clip,bits,codec,bytes,bits_per_sample,enc_wall_s,enc_cpu_s,frames,bitexact
+crowd_run_1080p50,8,dcxv_v2,93678957,4.016,4.580,17.45,60,yes
+crowd_run_1080p50,8,dcxv_v3,93965448,4.028,3.491,12.17,60,yes
+crowd_run_1080p50,8,x264_veryslow,94553764,4.053,20.610,74.38,60,yes
+crowd_run_1080p50,8,x264_medium,95725004,4.103,6.095,23.30,60,yes
+crowd_run_1080p50,8,x264_ultrafast,115722409,4.961,0.529,1.99,60,yes
+crowd_run_1080p50,8,x265,96285629,4.127,23.688,87.98,60,yes
+crowd_run_1080p50,8,ffv1,110306391,4.728,1.992,7.11,60,yes
+park_joy_1080p50,8,dcxv_v2,89785009,3.849,5.080,18.27,60,yes
+park_joy_1080p50,8,dcxv_v3,90325027,3.872,3.533,12.47,60,yes
+park_joy_1080p50,8,x264_veryslow,91481870,3.922,21.209,80.88,60,yes
+park_joy_1080p50,8,x264_medium,92163369,3.951,6.262,24.03,60,yes
+park_joy_1080p50,8,x264_ultrafast,110224288,4.725,0.630,1.89,60,yes
+park_joy_1080p50,8,x265,92643992,3.971,24.021,88.62,60,yes
+park_joy_1080p50,8,ffv1,104711594,4.489,2.002,7.22,60,yes
+pedestrian_area_1080p25,8,dcxv_v2,53656578,2.300,3.703,13.97,60,yes
+pedestrian_area_1080p25,8,dcxv_v3,54324956,2.329,3.132,11.23,60,yes
+pedestrian_area_1080p25,8,x264_veryslow,58829450,2.522,21.225,81.31,60,yes
+pedestrian_area_1080p25,8,x264_medium,59097998,2.533,5.676,21.64,60,yes
+pedestrian_area_1080p25,8,x264_ultrafast,69220063,2.967,0.464,1.67,60,yes
+pedestrian_area_1080p25,8,x265,63449764,2.720,21.436,79.61,60,yes
+pedestrian_area_1080p25,8,ffv1,57892856,2.482,1.294,4.56,60,yes
+riverbed_1080p25,8,dcxv_v2,67363926,2.888,4.323,16.41,60,yes
+riverbed_1080p25,8,dcxv_v3,67869954,2.909,3.413,12.62,60,yes
+riverbed_1080p25,8,x264_veryslow,76753189,3.290,25.134,96.03,60,yes
+riverbed_1080p25,8,x264_medium,76815641,3.293,5.700,21.86,60,yes
+riverbed_1080p25,8,x264_ultrafast,86607066,3.713,0.515,1.88,60,yes
+riverbed_1080p25,8,x265,94475668,4.050,21.915,80.78,60,yes
+riverbed_1080p25,8,ffv1,72120746,3.092,1.449,4.84,60,yes
+OldTownCross_1920x1080p50,8,dcxv_v2,92479860,3.964,4.130,15.88,60,yes
+OldTownCross_1920x1080p50,8,dcxv_v3,92655111,3.972,3.428,12.56,60,yes
+OldTownCross_1920x1080p50,8,x264_veryslow,94301526,4.042,22.982,88.05,60,yes
+OldTownCross_1920x1080p50,8,x264_medium,94576620,4.054,6.822,26.17,60,yes
+OldTownCross_1920x1080p50,8,x264_ultrafast,110992232,4.758,0.514,1.92,60,yes
+OldTownCross_1920x1080p50,8,x265,94859554,4.066,25.721,96.97,60,yes
+OldTownCross_1920x1080p50,8,ffv1,105287290,4.513,1.911,7.09,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,dcxv_v2,114655445,4.915,5.305,20.20,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,dcxv_v3,114567392,4.911,3.602,12.86,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x264_veryslow,117464856,5.035,25.367,96.14,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x264_medium,118034604,5.060,6.039,23.16,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x264_ultrafast,146403458,6.276,0.684,2.62,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x265,117632782,5.043,25.764,96.78,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,ffv1,133036924,5.703,2.315,8.31,60,yes
+Boat_1920x1080_5994_10bit_420,10,dcxv_v2,103392893,4.432,5.065,19.42,60,yes
+Boat_1920x1080_5994_10bit_420,10,dcxv_v3,104329324,4.472,3.552,12.53,60,yes
+Boat_1920x1080_5994_10bit_420,10,x264_veryslow,106462507,4.564,21.450,82.33,60,yes
+Boat_1920x1080_5994_10bit_420,10,x264_medium,107764787,4.620,5.514,21.08,60,yes
+Boat_1920x1080_5994_10bit_420,10,x264_ultrafast,133147799,5.708,0.676,2.58,60,yes
+Boat_1920x1080_5994_10bit_420,10,x265,103512639,4.437,23.586,87.84,60,yes
+Boat_1920x1080_5994_10bit_420,10,ffv1,135571381,5.812,2.505,8.69,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,dcxv_v2,121641088,5.214,6.243,23.62,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,dcxv_v3,121240030,5.197,3.834,14.17,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x264_veryslow,134657545,5.772,49.353,189.27,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x264_medium,135304606,5.800,9.066,34.50,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x264_ultrafast,154366073,6.617,0.724,2.77,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x265,137876839,5.910,27.558,103.53,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,ffv1,125075199,5.362,2.187,8.03,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,dcxv_v2,119482164,5.122,6.223,23.75,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,dcxv_v3,119356971,5.116,3.919,13.86,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x264_veryslow,129280356,5.542,42.223,162.12,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x264_medium,129861764,5.567,8.486,32.78,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x264_ultrafast,151696762,6.503,0.711,2.72,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x265,132025308,5.660,26.565,99.30,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,ffv1,124763885,5.348,2.164,7.91,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,dcxv_v2,68696678,2.945,4.478,17.02,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,dcxv_v3,69510245,2.980,3.419,12.44,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x264_veryslow,74540012,3.195,32.712,125.70,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x264_medium,75101306,3.219,5.942,22.88,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x264_ultrafast,87121805,3.735,0.639,2.25,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x265,78504191,3.365,19.889,73.89,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,ffv1,73925687,3.169,1.510,5.28,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,dcxv_v2,128161838,5.494,6.752,25.80,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,dcxv_v3,128206844,5.496,4.035,14.78,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x264_veryslow,143462551,6.150,49.769,191.36,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x264_medium,144385976,6.189,8.213,31.69,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x264_ultrafast,165525638,7.096,0.751,2.88,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x265,151374454,6.489,26.664,100.41,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,ffv1,135639348,5.814,2.340,8.56,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,dcxv_v2,111173729,4.766,5.937,22.52,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,dcxv_v3,112249074,4.812,3.908,14.08,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x264_veryslow,114840716,4.923,29.383,112.31,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x264_medium,116247179,4.983,6.569,25.17,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x264_ultrafast,141301776,6.057,0.717,2.70,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x265,116646237,5.000,24.997,92.33,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,ffv1,120721941,5.175,2.171,7.83,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,dcxv_v2,95580185,4.097,4.942,18.88,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,dcxv_v3,96250824,4.126,3.526,12.72,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x264_veryslow,102669407,4.401,29.425,112.84,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x264_medium,103418933,4.433,7.306,28.17,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x264_ultrafast,118029096,5.060,0.661,2.45,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x265,103968071,4.457,25.365,94.75,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,ffv1,102449971,4.392,1.888,6.69,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,dcxv_v2,80733097,3.461,5.298,20.41,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,dcxv_v3,82102327,3.519,4.175,15.09,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x264_veryslow,86249858,3.697,31.644,117.61,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x264_medium,86369966,3.702,6.789,25.64,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x264_ultrafast,98993683,4.244,0.777,2.56,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x265,91868822,3.938,24.134,89.72,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,ffv1,82251933,3.526,1.581,5.66,60,yes
+SRCHASH crowd_run_1080p50.y4m av 8c42a46edff41ac7 60
+LIBHASH crowd_run_1080p50__dcxv_v2.mp4 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__dcxv_v2.mp4 lib 1 1 60 11.1762 11.1250
+TIME crowd_run_1080p50__dcxv_v2.mp4 lib 0 1 60 4.0829 15.2500
+HASH crowd_run_1080p50__ffv1.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__ffv1.mkv av 1 1 60 7.4784 7.4219
+TIME crowd_run_1080p50__ffv1.mkv av 0 1 60 2.2951 8.9062
+HASH crowd_run_1080p50__x264_medium.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_medium.mkv av 1 1 60 7.0099 6.9844
+TIME crowd_run_1080p50__x264_medium.mkv av 0 1 60 2.0086 7.7188
+HASH crowd_run_1080p50__x264_ultrafast.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_ultrafast.mkv av 1 1 60 1.6965 1.7031
+TIME crowd_run_1080p50__x264_ultrafast.mkv av 0 1 60 0.5633 2.1094
+HASH crowd_run_1080p50__x264_veryslow.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_veryslow.mkv av 1 1 60 7.0433 7.0312
+TIME crowd_run_1080p50__x264_veryslow.mkv av 0 1 60 2.0795 7.9219
+HASH crowd_run_1080p50__x265.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x265.mkv av 1 1 60 5.8239 5.7969
+TIME crowd_run_1080p50__x265.mkv av 0 1 60 1.9568 7.2656
+LIBHASH crowd_run_1080p50__dcxv_v2.mp4 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__dcxv_v2.mp4 lib 1 2 60 11.1514 11.0938
+TIME crowd_run_1080p50__dcxv_v2.mp4 lib 0 2 60 4.0829 15.2500
+LIBHASH crowd_run_1080p50__dcxv_v3.mp4 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__dcxv_v3.mp4 lib 1 2 60 1.8347 1.8281
+TIME crowd_run_1080p50__dcxv_v3.mp4 lib 0 2 60 0.6325 2.4688
+HASH crowd_run_1080p50__ffv1.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__ffv1.mkv av 1 2 60 7.4755 7.4062
+TIME crowd_run_1080p50__ffv1.mkv av 0 2 60 2.3385 8.8750
+HASH crowd_run_1080p50__x264_medium.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_medium.mkv av 1 2 60 7.0006 6.9844
+TIME crowd_run_1080p50__x264_medium.mkv av 0 2 60 2.0135 7.7500
+HASH crowd_run_1080p50__x264_ultrafast.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_ultrafast.mkv av 1 2 60 1.6950 1.6719
+TIME crowd_run_1080p50__x264_ultrafast.mkv av 0 2 60 0.5521 2.1094
+HASH crowd_run_1080p50__x264_veryslow.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_veryslow.mkv av 1 2 60 7.0304 7.0156
+TIME crowd_run_1080p50__x264_veryslow.mkv av 0 2 60 2.0339 7.8281
+HASH crowd_run_1080p50__x265.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x265.mkv av 1 2 60 5.7860 5.7656
+TIME crowd_run_1080p50__x265.mkv av 0 2 60 1.9555 7.2656
+LIBHASH crowd_run_1080p50__dcxv_v2.mp4 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__dcxv_v2.mp4 lib 1 3 60 11.2280 11.2344
+TIME crowd_run_1080p50__dcxv_v2.mp4 lib 0 3 60 4.0937 15.1094
+LIBHASH crowd_run_1080p50__dcxv_v3.mp4 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__dcxv_v3.mp4 lib 1 3 60 1.8440 1.8281
+TIME crowd_run_1080p50__dcxv_v3.mp4 lib 0 3 60 0.6336 2.4219
+HASH crowd_run_1080p50__ffv1.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__ffv1.mkv av 1 3 60 7.4810 7.4375
+TIME crowd_run_1080p50__ffv1.mkv av 0 3 60 2.3156 8.8750
+HASH crowd_run_1080p50__x264_medium.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_medium.mkv av 1 3 60 7.0232 6.9688
+TIME crowd_run_1080p50__x264_medium.mkv av 0 3 60 2.0378 7.6875
+HASH crowd_run_1080p50__x264_ultrafast.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_ultrafast.mkv av 1 3 60 1.7058 1.6875
+TIME crowd_run_1080p50__x264_ultrafast.mkv av 0 3 60 0.6532 2.0938
+HASH crowd_run_1080p50__x264_veryslow.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_veryslow.mkv av 1 3 60 7.0633 7.0000
+TIME crowd_run_1080p50__x264_veryslow.mkv av 0 3 60 2.0943 7.8750
+HASH crowd_run_1080p50__x265.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x265.mkv av 1 3 60 5.8716 5.7969
+TIME crowd_run_1080p50__x265.mkv av 0 3 60 2.1737 7.6406
+SRCHASH park_joy_1080p50.y4m av bdff5fcbe33fc226 60
+LIBHASH park_joy_1080p50__dcxv_v2.mp4 bdff5fcbe33fc226 60
+TIME park_joy_1080p50__dcxv_v2.mp4 lib 1 1 60 11.5947 11.5781
+TIME park_joy_1080p50__dcxv_v2.mp4 lib 0 1 60 4.2341 15.6250
+LIBHASH park_joy_1080p50__dcxv_v3.mp4 bdff5fcbe33fc226 60
+TIME park_joy_1080p50__dcxv_v3.mp4 lib 1 1 60 1.6289 1.6250
+TIME park_joy_1080p50__dcxv_v3.mp4 lib 0 1 60 0.5765 2.2812
+HASH park_joy_1080p50__ffv1.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__ffv1.mkv av 1 1 60 7.2525 7.2344
+TIME park_joy_1080p50__ffv1.mkv av 0 1 60 2.2564 8.6094
+HASH park_joy_1080p50__x264_medium.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_medium.mkv av 1 1 60 6.7768 6.7500
+TIME park_joy_1080p50__x264_medium.mkv av 0 1 60 2.2693 7.4375
+HASH park_joy_1080p50__x264_ultrafast.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_ultrafast.mkv av 1 1 60 1.6869 1.6875
+TIME park_joy_1080p50__x264_ultrafast.mkv av 0 1 60 0.6754 2.1562
+HASH park_joy_1080p50__x264_veryslow.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_veryslow.mkv av 1 1 60 6.8977 6.8906
+TIME park_joy_1080p50__x264_veryslow.mkv av 0 1 60 2.9611 7.9531
+HASH park_joy_1080p50__x265.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x265.mkv av 1 1 60 5.8660 5.8125
+TIME park_joy_1080p50__x265.mkv av 0 1 60 2.6929 7.1562
+LIBHASH park_joy_1080p50__dcxv_v2.mp4 bdff5fcbe33fc226 60
+TIME park_joy_1080p50__dcxv_v2.mp4 lib 1 2 60 11.7490 11.6875
+TIME park_joy_1080p50__dcxv_v2.mp4 lib 0 2 60 4.2647 16.0625
+LIBHASH park_joy_1080p50__dcxv_v3.mp4 bdff5fcbe33fc226 60
+TIME park_joy_1080p50__dcxv_v3.mp4 lib 1 2 60 1.6198 1.5625
+TIME park_joy_1080p50__dcxv_v3.mp4 lib 0 2 60 0.5737 2.2188
+HASH park_joy_1080p50__ffv1.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__ffv1.mkv av 1 2 60 7.2277 7.1875
+TIME park_joy_1080p50__ffv1.mkv av 0 2 60 2.2352 8.6406
+HASH park_joy_1080p50__x264_medium.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_medium.mkv av 1 2 60 6.7295 6.7031
+TIME park_joy_1080p50__x264_medium.mkv av 0 2 60 1.9726 7.4844
+HASH park_joy_1080p50__x264_ultrafast.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_ultrafast.mkv av 1 2 60 1.7030 1.6562
+TIME park_joy_1080p50__x264_ultrafast.mkv av 0 2 60 0.5736 2.1406
+HASH park_joy_1080p50__x264_veryslow.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_veryslow.mkv av 1 2 60 6.7483 6.7188
+TIME park_joy_1080p50__x264_veryslow.mkv av 0 2 60 1.9958 7.5000
+HASH park_joy_1080p50__x265.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x265.mkv av 1 2 60 5.6673 5.6406
+TIME park_joy_1080p50__x265.mkv av 0 2 60 1.8971 6.9844
+LIBHASH park_joy_1080p50__dcxv_v2.mp4 bdff5fcbe33fc226 60
+TIME park_joy_1080p50__dcxv_v2.mp4 lib 1 3 60 11.5205 11.4844
+TIME park_joy_1080p50__dcxv_v2.mp4 lib 0 3 60 4.2699 15.7969
+LIBHASH park_joy_1080p50__dcxv_v3.mp4 bdff5fcbe33fc226 60
+TIME park_joy_1080p50__dcxv_v3.mp4 lib 1 3 60 1.6365 1.6250
+TIME park_joy_1080p50__dcxv_v3.mp4 lib 0 3 60 0.5794 2.1094
+HASH park_joy_1080p50__ffv1.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__ffv1.mkv av 1 3 60 7.3094 7.3125
+TIME park_joy_1080p50__ffv1.mkv av 0 3 60 2.3117 8.7188
+HASH park_joy_1080p50__x264_medium.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_medium.mkv av 1 3 60 6.7315 6.7031
+TIME park_joy_1080p50__x264_medium.mkv av 0 3 60 1.9569 7.4062
+HASH park_joy_1080p50__x264_ultrafast.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_ultrafast.mkv av 1 3 60 1.6713 1.6719
+TIME park_joy_1080p50__x264_ultrafast.mkv av 0 3 60 0.5594 2.0781
+HASH park_joy_1080p50__x264_veryslow.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_veryslow.mkv av 1 3 60 6.7517 6.7031
+TIME park_joy_1080p50__x264_veryslow.mkv av 0 3 60 2.0054 7.4688
+HASH park_joy_1080p50__x265.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x265.mkv av 1 3 60 5.6600 5.6094
+TIME park_joy_1080p50__x265.mkv av 0 3 60 1.9502 7.0156
+SRCHASH pedestrian_area_1080p25.y4m av b84b34d1be55b4ca 60
+LIBHASH pedestrian_area_1080p25__dcxv_v2.mp4 b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 lib 1 1 60 8.2195 8.2031
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 lib 0 1 60 2.9597 11.5625
+HASH pedestrian_area_1080p25__ffv1.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__ffv1.mkv av 1 1 60 4.7366 4.7500
+TIME pedestrian_area_1080p25__ffv1.mkv av 0 1 60 1.4854 5.7344
+HASH pedestrian_area_1080p25__x264_medium.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_medium.mkv av 1 1 60 4.0449 4.0000
+TIME pedestrian_area_1080p25__x264_medium.mkv av 0 1 60 1.6690 4.5156
+HASH pedestrian_area_1080p25__x264_ultrafast.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_ultrafast.mkv av 1 1 60 1.3413 1.3438
+TIME pedestrian_area_1080p25__x264_ultrafast.mkv av 0 1 60 0.4118 1.5625
+HASH pedestrian_area_1080p25__x264_veryslow.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_veryslow.mkv av 1 1 60 3.9875 3.9531
+TIME pedestrian_area_1080p25__x264_veryslow.mkv av 0 1 60 1.2786 4.6875
+HASH pedestrian_area_1080p25__x265.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x265.mkv av 1 1 60 4.6822 4.6719
+TIME pedestrian_area_1080p25__x265.mkv av 0 1 60 1.5667 5.7969
+LIBHASH pedestrian_area_1080p25__dcxv_v2.mp4 b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 lib 1 2 60 8.2338 8.2188
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 lib 0 2 60 2.9582 11.3750
+HASH pedestrian_area_1080p25__ffv1.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__ffv1.mkv av 1 2 60 4.7445 4.6875
+TIME pedestrian_area_1080p25__ffv1.mkv av 0 2 60 1.4977 5.6562
+HASH pedestrian_area_1080p25__x264_medium.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_medium.mkv av 1 2 60 3.9515 3.9531
+TIME pedestrian_area_1080p25__x264_medium.mkv av 0 2 60 1.1652 4.4375
+HASH pedestrian_area_1080p25__x264_ultrafast.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_ultrafast.mkv av 1 2 60 1.2903 1.2812
+TIME pedestrian_area_1080p25__x264_ultrafast.mkv av 0 2 60 0.4324 1.6562
+HASH pedestrian_area_1080p25__x264_veryslow.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_veryslow.mkv av 1 2 60 4.0572 4.0469
+TIME pedestrian_area_1080p25__x264_veryslow.mkv av 0 2 60 1.1934 4.5781
+HASH pedestrian_area_1080p25__x265.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x265.mkv av 1 2 60 4.6993 4.6719
+TIME pedestrian_area_1080p25__x265.mkv av 0 2 60 2.0796 5.9062
+LIBHASH pedestrian_area_1080p25__dcxv_v2.mp4 b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 lib 1 3 60 8.2355 8.1562
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 lib 0 3 60 2.9729 11.3594
+LIBHASH pedestrian_area_1080p25__dcxv_v3.mp4 b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 lib 1 3 60 1.2626 1.2656
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 lib 0 3 60 0.4865 1.8125
+HASH pedestrian_area_1080p25__ffv1.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__ffv1.mkv av 1 3 60 4.7814 4.7812
+TIME pedestrian_area_1080p25__ffv1.mkv av 0 3 60 1.5215 5.6875
+HASH pedestrian_area_1080p25__x264_medium.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_medium.mkv av 1 3 60 3.9366 3.9219
+TIME pedestrian_area_1080p25__x264_medium.mkv av 0 3 60 1.1636 4.4688
+HASH pedestrian_area_1080p25__x264_ultrafast.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_ultrafast.mkv av 1 3 60 1.2888 1.2656
+TIME pedestrian_area_1080p25__x264_ultrafast.mkv av 0 3 60 0.4365 1.6250
+HASH pedestrian_area_1080p25__x264_veryslow.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_veryslow.mkv av 1 3 60 4.0382 4.0312
+TIME pedestrian_area_1080p25__x264_veryslow.mkv av 0 3 60 1.1898 4.5000
+HASH pedestrian_area_1080p25__x265.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x265.mkv av 1 3 60 4.7271 4.7188
+TIME pedestrian_area_1080p25__x265.mkv av 0 3 60 1.5843 5.9531
+SRCHASH riverbed_1080p25.y4m av 10bca4fadf32eeb7 60
+LIBHASH riverbed_1080p25__dcxv_v2.mp4 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__dcxv_v2.mp4 lib 1 1 60 9.5124 9.4688
+TIME riverbed_1080p25__dcxv_v2.mp4 lib 0 1 60 3.4784 13.1719
+HASH riverbed_1080p25__ffv1.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__ffv1.mkv av 1 1 60 5.4115 5.4062
+TIME riverbed_1080p25__ffv1.mkv av 0 1 60 1.6970 6.4844
+HASH riverbed_1080p25__x264_medium.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_medium.mkv av 1 1 60 5.2399 5.1875
+TIME riverbed_1080p25__x264_medium.mkv av 0 1 60 1.5088 5.7969
+HASH riverbed_1080p25__x264_ultrafast.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_ultrafast.mkv av 1 1 60 1.4567 1.4531
+TIME riverbed_1080p25__x264_ultrafast.mkv av 0 1 60 0.4772 1.7812
+HASH riverbed_1080p25__x264_veryslow.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_veryslow.mkv av 1 1 60 5.2655 5.2500
+TIME riverbed_1080p25__x264_veryslow.mkv av 0 1 60 1.5411 5.8750
+HASH riverbed_1080p25__x265.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x265.mkv av 1 1 60 5.9503 5.9219
+TIME riverbed_1080p25__x265.mkv av 0 1 60 1.9989 7.5156
+LIBHASH riverbed_1080p25__dcxv_v2.mp4 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__dcxv_v2.mp4 lib 1 2 60 9.5060 9.4688
+TIME riverbed_1080p25__dcxv_v2.mp4 lib 0 2 60 3.4588 13.2344
+HASH riverbed_1080p25__ffv1.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__ffv1.mkv av 1 2 60 5.4433 5.3750
+TIME riverbed_1080p25__ffv1.mkv av 0 2 60 1.6992 6.4688
+HASH riverbed_1080p25__x264_medium.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_medium.mkv av 1 2 60 5.2305 5.2188
+TIME riverbed_1080p25__x264_medium.mkv av 0 2 60 1.5311 5.8594
+HASH riverbed_1080p25__x264_ultrafast.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_ultrafast.mkv av 1 2 60 1.4583 1.4531
+TIME riverbed_1080p25__x264_ultrafast.mkv av 0 2 60 0.4793 1.8281
+HASH riverbed_1080p25__x264_veryslow.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_veryslow.mkv av 1 2 60 5.2611 5.2500
+TIME riverbed_1080p25__x264_veryslow.mkv av 0 2 60 1.5367 5.8594
+HASH riverbed_1080p25__x265.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x265.mkv av 1 2 60 5.9927 5.9844
+TIME riverbed_1080p25__x265.mkv av 0 2 60 2.0090 7.5625
+LIBHASH riverbed_1080p25__dcxv_v2.mp4 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__dcxv_v2.mp4 lib 1 3 60 9.5043 9.4531
+TIME riverbed_1080p25__dcxv_v2.mp4 lib 0 3 60 3.4724 13.2188
+LIBHASH riverbed_1080p25__dcxv_v3.mp4 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__dcxv_v3.mp4 lib 1 3 60 1.0818 1.0781
+TIME riverbed_1080p25__dcxv_v3.mp4 lib 0 3 60 0.4315 1.7344
+HASH riverbed_1080p25__ffv1.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__ffv1.mkv av 1 3 60 5.4137 5.3906
+TIME riverbed_1080p25__ffv1.mkv av 0 3 60 1.6857 6.5469
+HASH riverbed_1080p25__x264_medium.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_medium.mkv av 1 3 60 5.2438 5.2344
+TIME riverbed_1080p25__x264_medium.mkv av 0 3 60 1.5050 5.8125
+HASH riverbed_1080p25__x264_ultrafast.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_ultrafast.mkv av 1 3 60 1.4546 1.4688
+TIME riverbed_1080p25__x264_ultrafast.mkv av 0 3 60 0.4782 1.7969
+HASH riverbed_1080p25__x264_veryslow.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_veryslow.mkv av 1 3 60 5.2641 5.2500
+TIME riverbed_1080p25__x264_veryslow.mkv av 0 3 60 1.5370 5.8594
+HASH riverbed_1080p25__x265.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x265.mkv av 1 3 60 5.9646 5.9531
+TIME riverbed_1080p25__x265.mkv av 0 3 60 2.0121 7.4375
+SRCHASH OldTownCross_1920x1080p50.y4m av 728e8aca31e1e95d 60
+LIBHASH OldTownCross_1920x1080p50__dcxv_v2.mp4 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 lib 1 1 60 9.9560 9.9375
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 lib 0 1 60 3.6891 14.0781
+LIBHASH OldTownCross_1920x1080p50__dcxv_v3.mp4 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 lib 1 1 60 1.8666 1.8281
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 lib 0 1 60 0.6423 2.5000
+HASH OldTownCross_1920x1080p50__ffv1.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__ffv1.mkv av 1 1 60 7.1821 7.1562
+TIME OldTownCross_1920x1080p50__ffv1.mkv av 0 1 60 2.2154 8.6406
+HASH OldTownCross_1920x1080p50__x264_medium.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_medium.mkv av 1 1 60 6.7763 6.7500
+TIME OldTownCross_1920x1080p50__x264_medium.mkv av 0 1 60 1.9804 7.4062
+HASH OldTownCross_1920x1080p50__x264_ultrafast.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_ultrafast.mkv av 1 1 60 1.6411 1.6250
+TIME OldTownCross_1920x1080p50__x264_ultrafast.mkv av 0 1 60 0.5367 1.9844
+HASH OldTownCross_1920x1080p50__x264_veryslow.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_veryslow.mkv av 1 1 60 6.9027 6.8594
+TIME OldTownCross_1920x1080p50__x264_veryslow.mkv av 0 1 60 1.9801 7.5469
+HASH OldTownCross_1920x1080p50__x265.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x265.mkv av 1 1 60 5.2999 5.2656
+TIME OldTownCross_1920x1080p50__x265.mkv av 0 1 60 1.7789 6.6094
+LIBHASH OldTownCross_1920x1080p50__dcxv_v2.mp4 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 lib 1 2 60 9.9744 9.9688
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 lib 0 2 60 3.7011 14.2812
+LIBHASH OldTownCross_1920x1080p50__dcxv_v3.mp4 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 lib 1 2 60 1.8550 1.8281
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 lib 0 2 60 0.6440 2.5156
+HASH OldTownCross_1920x1080p50__ffv1.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__ffv1.mkv av 1 2 60 7.1824 7.1719
+TIME OldTownCross_1920x1080p50__ffv1.mkv av 0 2 60 2.2164 8.6250
+HASH OldTownCross_1920x1080p50__x264_medium.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_medium.mkv av 1 2 60 6.7813 6.7500
+TIME OldTownCross_1920x1080p50__x264_medium.mkv av 0 2 60 1.9252 7.4062
+HASH OldTownCross_1920x1080p50__x264_ultrafast.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_ultrafast.mkv av 1 2 60 1.6486 1.6406
+TIME OldTownCross_1920x1080p50__x264_ultrafast.mkv av 0 2 60 0.5343 2.0469
+HASH OldTownCross_1920x1080p50__x264_veryslow.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_veryslow.mkv av 1 2 60 6.9543 6.9062
+TIME OldTownCross_1920x1080p50__x264_veryslow.mkv av 0 2 60 1.9761 7.6250
+HASH OldTownCross_1920x1080p50__x265.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x265.mkv av 1 2 60 5.2936 5.2344
+TIME OldTownCross_1920x1080p50__x265.mkv av 0 2 60 1.7883 6.5312
+LIBHASH OldTownCross_1920x1080p50__dcxv_v2.mp4 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 lib 1 3 60 10.0022 9.9531
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 lib 0 3 60 3.6978 14.1719
+LIBHASH OldTownCross_1920x1080p50__dcxv_v3.mp4 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 lib 1 3 60 1.8706 1.8594
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 lib 0 3 60 0.6475 2.3906
+HASH OldTownCross_1920x1080p50__ffv1.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__ffv1.mkv av 1 3 60 7.1839 7.1719
+TIME OldTownCross_1920x1080p50__ffv1.mkv av 0 3 60 2.2213 8.6562
+HASH OldTownCross_1920x1080p50__x264_medium.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_medium.mkv av 1 3 60 6.7733 6.7656
+TIME OldTownCross_1920x1080p50__x264_medium.mkv av 0 3 60 1.9151 7.3906
+HASH OldTownCross_1920x1080p50__x264_ultrafast.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_ultrafast.mkv av 1 3 60 1.6501 1.6562
+TIME OldTownCross_1920x1080p50__x264_ultrafast.mkv av 0 3 60 0.5347 2.0156
+HASH OldTownCross_1920x1080p50__x264_veryslow.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_veryslow.mkv av 1 3 60 6.9300 6.9062
+TIME OldTownCross_1920x1080p50__x264_veryslow.mkv av 0 3 60 1.9913 7.6094
+HASH OldTownCross_1920x1080p50__x265.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x265.mkv av 1 3 60 5.3102 5.2969
+TIME OldTownCross_1920x1080p50__x265.mkv av 0 3 60 1.8370 6.6562
+SRCHASH Aerial3200_1920x1080_5994_10bit_420.y4m av de4ee52712125e70 60
+LIBHASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 1 60 11.7983 11.7500
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 1 60 4.3921 16.8281
+LIBHASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 1 60 1.8941 1.8750
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 1 60 0.6878 2.5469
+HASH Aerial3200_1920x1080_5994_10bit_420__ffv1.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1.mkv av 1 1 60 8.3947 8.3594
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1.mkv av 0 1 60 2.5593 9.9062
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_medium.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_medium.mkv av 1 1 60 9.5990 9.5781
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_medium.mkv av 0 1 60 2.7222 10.4375
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 1 60 1.7845 1.7500
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 1 60 0.6071 2.2969
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 1 60 9.6541 9.6406
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 1 60 2.7593 10.5156
+HASH Aerial3200_1920x1080_5994_10bit_420__x265.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x265.mkv av 1 1 60 5.8006 5.7812
+TIME Aerial3200_1920x1080_5994_10bit_420__x265.mkv av 0 1 60 1.9793 7.2656
+LIBHASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 2 60 11.7869 11.7656
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 2 60 4.4373 17.0625
+HASH Aerial3200_1920x1080_5994_10bit_420__ffv1.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1.mkv av 1 2 60 8.4186 8.3594
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1.mkv av 0 2 60 2.5998 9.8125
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_medium.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_medium.mkv av 1 2 60 9.6146 9.5781
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_medium.mkv av 0 2 60 2.7192 10.4062
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 2 60 1.8087 1.8125
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 2 60 0.5953 2.2500
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 2 60 9.6504 9.6406
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 2 60 2.7837 10.6094
+HASH Aerial3200_1920x1080_5994_10bit_420__x265.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x265.mkv av 1 2 60 5.8411 5.8281
+TIME Aerial3200_1920x1080_5994_10bit_420__x265.mkv av 0 2 60 2.0342 7.2031
+LIBHASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 3 60 11.8000 11.7031
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 3 60 4.3962 16.8281
+HASH Aerial3200_1920x1080_5994_10bit_420__ffv1.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1.mkv av 1 3 60 8.3874 8.3906
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1.mkv av 0 3 60 2.5406 9.8750
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_medium.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_medium.mkv av 1 3 60 9.5917 9.5156
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_medium.mkv av 0 3 60 2.7158 10.5156
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 3 60 1.7836 1.7812
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 3 60 0.6023 2.2656
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 3 60 9.6511 9.5938
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 3 60 2.7784 10.4375
+HASH Aerial3200_1920x1080_5994_10bit_420__x265.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x265.mkv av 1 3 60 5.8339 5.8125
+TIME Aerial3200_1920x1080_5994_10bit_420__x265.mkv av 0 3 60 1.9844 7.3438
+SRCHASH Boat_1920x1080_5994_10bit_420.y4m av bfc62d8a48da5001 60
+LIBHASH Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 1 60 11.1469 11.1094
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 1 60 4.1214 15.7812
+LIBHASH Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 1 60 1.8039 1.7656
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 1 60 0.6518 2.5156
+HASH Boat_1920x1080_5994_10bit_420__ffv1.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__ffv1.mkv av 1 1 60 8.5556 8.4688
+TIME Boat_1920x1080_5994_10bit_420__ffv1.mkv av 0 1 60 2.6463 10.2188
+HASH Boat_1920x1080_5994_10bit_420__x264_medium.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_medium.mkv av 1 1 60 8.6145 8.5625
+TIME Boat_1920x1080_5994_10bit_420__x264_medium.mkv av 0 1 60 2.4866 9.4688
+HASH Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 1 60 1.7279 1.7344
+TIME Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 1 60 0.5899 2.1875
+HASH Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 1 60 8.6437 8.6094
+TIME Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 1 60 2.5155 9.5625
+HASH Boat_1920x1080_5994_10bit_420__x265.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x265.mkv av 1 1 60 5.9404 5.9219
+TIME Boat_1920x1080_5994_10bit_420__x265.mkv av 0 1 60 2.0234 7.3906
+LIBHASH Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 2 60 11.1044 11.0625
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 2 60 4.0910 15.6562
+HASH Boat_1920x1080_5994_10bit_420__ffv1.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__ffv1.mkv av 1 2 60 8.5601 8.5156
+TIME Boat_1920x1080_5994_10bit_420__ffv1.mkv av 0 2 60 2.6421 10.1406
+HASH Boat_1920x1080_5994_10bit_420__x264_medium.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_medium.mkv av 1 2 60 8.6211 8.6094
+TIME Boat_1920x1080_5994_10bit_420__x264_medium.mkv av 0 2 60 2.5208 9.5156
+HASH Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 2 60 1.7222 1.7031
+TIME Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 2 60 0.5780 2.2031
+HASH Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 2 60 8.6388 8.5781
+TIME Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 2 60 2.5024 9.5000
+HASH Boat_1920x1080_5994_10bit_420__x265.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x265.mkv av 1 2 60 5.8795 5.8594
+TIME Boat_1920x1080_5994_10bit_420__x265.mkv av 0 2 60 1.9831 7.3750
+LIBHASH Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 3 60 11.2179 11.2188
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 3 60 4.1204 15.6406
+HASH Boat_1920x1080_5994_10bit_420__ffv1.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__ffv1.mkv av 1 3 60 8.5467 8.5156
+TIME Boat_1920x1080_5994_10bit_420__ffv1.mkv av 0 3 60 2.6611 10.1562
+HASH Boat_1920x1080_5994_10bit_420__x264_medium.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_medium.mkv av 1 3 60 8.6266 8.6094
+TIME Boat_1920x1080_5994_10bit_420__x264_medium.mkv av 0 3 60 2.5078 9.3750
+HASH Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 3 60 1.7473 1.7188
+TIME Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 3 60 0.5789 2.1562
+HASH Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 3 60 8.6321 8.6094
+TIME Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 3 60 2.5248 9.5000
+HASH Boat_1920x1080_5994_10bit_420__x265.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x265.mkv av 1 3 60 5.8710 5.8594
+TIME Boat_1920x1080_5994_10bit_420__x265.mkv av 0 3 60 1.9972 7.4688
+SRCHASH DinnerSceneCropped_1920x1080_2997fps_10bit_420.y4m av 65d7f5b1c6e3b4bd 60
+LIBHASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 1 1 60 13.6665 13.5781
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 0 1 60 5.0063 19.2188
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1.mkv av 1 1 60 7.9931 7.9688
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1.mkv av 0 1 60 2.4472 9.5156
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_medium.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_medium.mkv av 1 1 60 11.5705 11.5625
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_medium.mkv av 0 1 60 3.2380 12.5625
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 1 1 60 1.7646 1.7500
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 0 1 60 0.5920 2.2344
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 1 1 60 11.8533 11.7812
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 0 1 60 3.3540 12.7812
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265.mkv av 1 1 60 6.7407 6.7344
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265.mkv av 0 1 60 2.3200 8.5625
+LIBHASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 1 2 60 13.6487 13.5469
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 0 2 60 5.0250 19.2188
+LIBHASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 1 2 60 1.3369 1.3281
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 0 2 60 0.5411 1.9844
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1.mkv av 1 2 60 7.9955 7.9688
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1.mkv av 0 2 60 2.4530 9.4844
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_medium.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_medium.mkv av 1 2 60 11.5756 11.5469
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_medium.mkv av 0 2 60 3.2516 12.6094
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 1 2 60 1.8525 1.8594
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 0 2 60 0.5864 2.2344
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 1 2 60 11.8376 11.7656
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 0 2 60 3.3756 12.8750
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265.mkv av 1 2 60 6.7526 6.7500
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265.mkv av 0 2 60 2.3283 8.5000
+LIBHASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 1 3 60 13.6191 13.5469
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 0 3 60 5.1318 19.7344
+LIBHASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 1 3 60 1.3490 1.3438
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 0 3 60 0.5333 1.8906
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1.mkv av 1 3 60 8.0021 7.9688
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1.mkv av 0 3 60 2.4594 9.4219
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_medium.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_medium.mkv av 1 3 60 11.6007 11.5312
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_medium.mkv av 0 3 60 3.2559 12.4844
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 1 3 60 1.7610 1.7656
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 0 3 60 0.5815 2.2031
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 1 3 60 11.8470 11.8438
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 0 3 60 3.3528 12.8750
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265.mkv av 1 3 60 6.7174 6.6875
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265.mkv av 0 3 60 2.3314 8.5469
+SRCHASH FoodMarket_1920x1080_5994_10bit_420.y4m av a03bc2d6ad4e0af2 60
+LIBHASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 1 60 13.3818 13.3594
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 1 60 4.9503 18.8594
+LIBHASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 1 60 1.4722 1.4531
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 1 60 0.5663 2.1250
+HASH FoodMarket_1920x1080_5994_10bit_420__ffv1.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1.mkv av 1 1 60 7.9711 7.9531
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1.mkv av 0 1 60 2.5173 9.4688
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_medium.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_medium.mkv av 1 1 60 11.2476 11.2188
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_medium.mkv av 0 1 60 3.1827 12.3125
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 1 60 1.7737 1.7656
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 1 60 0.6037 2.2969
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 1 60 11.4254 11.3906
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 1 60 3.3156 12.5000
+HASH FoodMarket_1920x1080_5994_10bit_420__x265.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x265.mkv av 1 1 60 6.7214 6.6875
+TIME FoodMarket_1920x1080_5994_10bit_420__x265.mkv av 0 1 60 2.2751 8.6094
+LIBHASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 2 60 13.4526 13.3906
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 2 60 4.9567 18.8281
+LIBHASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 2 60 1.5133 1.5156
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 2 60 0.5634 2.1562
+HASH FoodMarket_1920x1080_5994_10bit_420__ffv1.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1.mkv av 1 2 60 7.9646 7.9688
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1.mkv av 0 2 60 2.4547 9.3906
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_medium.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_medium.mkv av 1 2 60 11.2524 11.2500
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_medium.mkv av 0 2 60 3.1876 12.1562
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 2 60 1.7809 1.7812
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 2 60 0.5940 2.2344
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 2 60 11.4318 11.3594
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 2 60 3.2348 12.4375
+HASH FoodMarket_1920x1080_5994_10bit_420__x265.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x265.mkv av 1 2 60 6.7202 6.6719
+TIME FoodMarket_1920x1080_5994_10bit_420__x265.mkv av 0 2 60 2.2952 8.4688
+LIBHASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 3 60 13.3941 13.2969
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 3 60 4.9572 18.8750
+HASH FoodMarket_1920x1080_5994_10bit_420__ffv1.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1.mkv av 1 3 60 7.9591 7.9219
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1.mkv av 0 3 60 2.4654 9.3906
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_medium.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_medium.mkv av 1 3 60 11.2529 11.1719
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_medium.mkv av 0 3 60 3.2258 12.2969
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 3 60 1.7802 1.7656
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 3 60 0.5956 2.2031
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 3 60 11.4244 11.4219
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 3 60 3.2302 12.5000
+HASH FoodMarket_1920x1080_5994_10bit_420__x265.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x265.mkv av 1 3 60 6.7499 6.7188
+TIME FoodMarket_1920x1080_5994_10bit_420__x265.mkv av 0 3 60 2.2850 8.5312
+SRCHASH RitualDance_1920x1080_5994_10bit_420.y4m av fc03038aabdbe46a 60
+LIBHASH RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 1 60 8.9457 8.9062
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 1 60 3.3752 12.4219
+HASH RitualDance_1920x1080_5994_10bit_420__ffv1.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1.mkv av 1 1 60 5.1954 5.1719
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1.mkv av 0 1 60 1.6289 6.1406
+HASH RitualDance_1920x1080_5994_10bit_420__x264_medium.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_medium.mkv av 1 1 60 5.5534 5.5469
+TIME RitualDance_1920x1080_5994_10bit_420__x264_medium.mkv av 0 1 60 1.6665 6.2812
+HASH RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 1 60 1.3005 1.2969
+TIME RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 1 60 0.4249 1.6719
+HASH RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 1 60 5.5918 5.5781
+TIME RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 1 60 1.6911 6.4062
+HASH RitualDance_1920x1080_5994_10bit_420__x265.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x265.mkv av 1 1 60 4.8468 4.8438
+TIME RitualDance_1920x1080_5994_10bit_420__x265.mkv av 0 1 60 1.6712 6.0312
+LIBHASH RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 2 60 8.9242 8.8906
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 2 60 3.3645 12.3438
+LIBHASH RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 2 60 1.3393 1.3281
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 2 60 0.5129 1.9219
+HASH RitualDance_1920x1080_5994_10bit_420__ffv1.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1.mkv av 1 2 60 5.1853 5.1406
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1.mkv av 0 2 60 1.6316 6.1875
+HASH RitualDance_1920x1080_5994_10bit_420__x264_medium.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_medium.mkv av 1 2 60 5.5690 5.5625
+TIME RitualDance_1920x1080_5994_10bit_420__x264_medium.mkv av 0 2 60 1.6258 6.1719
+HASH RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 2 60 1.3026 1.2812
+TIME RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 2 60 0.4289 1.6406
+HASH RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 2 60 5.5896 5.5625
+TIME RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 2 60 1.6360 6.2812
+HASH RitualDance_1920x1080_5994_10bit_420__x265.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x265.mkv av 1 2 60 4.8441 4.8281
+TIME RitualDance_1920x1080_5994_10bit_420__x265.mkv av 0 2 60 1.6854 6.0312
+LIBHASH RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 3 60 8.9996 8.9844
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 3 60 3.4152 12.6250
+HASH RitualDance_1920x1080_5994_10bit_420__ffv1.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1.mkv av 1 3 60 5.2386 5.2188
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1.mkv av 0 3 60 1.6004 6.1562
+HASH RitualDance_1920x1080_5994_10bit_420__x264_medium.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_medium.mkv av 1 3 60 5.5686 5.5469
+TIME RitualDance_1920x1080_5994_10bit_420__x264_medium.mkv av 0 3 60 1.6328 6.2188
+HASH RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 3 60 1.3152 1.3125
+TIME RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 3 60 0.4422 1.6875
+HASH RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 3 60 5.6205 5.5625
+TIME RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 3 60 1.6613 6.2188
+HASH RitualDance_1920x1080_5994_10bit_420__x265.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x265.mkv av 1 3 60 4.8303 4.8125
+TIME RitualDance_1920x1080_5994_10bit_420__x265.mkv av 0 3 60 1.6457 6.1250
+SRCHASH ToddlerFountain_1920x1080_2997fps_10bit_420.y4m av f06f47f0d35dd276 60
+LIBHASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 1 1 60 14.9986 14.8906
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 0 1 60 5.4691 20.8438
+LIBHASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 1 1 60 1.3414 1.3438
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 0 1 60 0.5459 1.9062
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1.mkv av 1 1 60 8.5798 8.5469
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1.mkv av 0 1 60 2.6477 10.2969
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_medium.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_medium.mkv av 1 1 60 12.1112 12.0625
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_medium.mkv av 0 1 60 3.5289 13.2031
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 1 1 60 1.8559 1.8438
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 0 1 60 0.6153 2.3125
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 1 1 60 12.2309 12.1719
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 0 1 60 3.4685 13.3906
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x265.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265.mkv av 1 1 60 7.4970 7.4844
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265.mkv av 0 1 60 2.6078 9.4688
+LIBHASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 1 2 60 14.9682 14.9375
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 0 2 60 5.4440 20.8281
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1.mkv av 1 2 60 8.6077 8.5781
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1.mkv av 0 2 60 2.6198 10.1406
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_medium.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_medium.mkv av 1 2 60 12.3701 12.3281
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_medium.mkv av 0 2 60 4.0083 13.2656
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 1 2 60 2.0424 1.8750
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 0 2 60 0.6386 2.2812
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 1 2 60 12.2780 12.2188
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 0 2 60 3.5258 13.3750
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x265.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265.mkv av 1 2 60 7.6726 7.5938
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265.mkv av 0 2 60 3.4901 9.6562
+LIBHASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 1 3 60 15.8548 15.7969
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 0 3 60 7.6149 20.4531
+LIBHASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 1 3 60 1.4150 1.4062
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 0 3 60 0.7329 1.8125
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1.mkv av 1 3 60 8.7254 8.5938
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1.mkv av 0 3 60 3.3084 10.0625
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_medium.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_medium.mkv av 1 3 60 12.1041 12.0625
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_medium.mkv av 0 3 60 3.4456 13.2188
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 1 3 60 1.8612 1.8750
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 0 3 60 0.6238 2.3281
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 1 3 60 12.2949 12.2500
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 0 3 60 3.4597 13.4219
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x265.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265.mkv av 1 3 60 7.4553 7.4062
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265.mkv av 0 3 60 2.5567 9.4844
+SRCHASH TunnelFlag_1920x1080_5994_10bit_420.y4m av f44db88594630eea 60
+LIBHASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 1 60 12.9215 12.8438
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 1 60 4.7193 18.0156
+LIBHASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 1 60 1.6393 1.6406
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 1 60 0.6026 2.2188
+HASH TunnelFlag_1920x1080_5994_10bit_420__ffv1.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1.mkv av 1 1 60 7.9042 7.8750
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1.mkv av 0 1 60 2.4441 9.3594
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_medium.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_medium.mkv av 1 1 60 9.5001 9.4375
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_medium.mkv av 0 1 60 2.7401 10.4219
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 1 60 1.7910 1.7812
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 1 60 0.6115 2.2656
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 1 60 9.4899 9.4688
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 1 60 2.7208 10.4688
+HASH TunnelFlag_1920x1080_5994_10bit_420__x265.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265.mkv av 1 1 60 6.5108 6.5000
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265.mkv av 0 1 60 2.2228 8.1562
+LIBHASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 2 60 12.8601 12.8281
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 2 60 4.7552 18.1875
+HASH TunnelFlag_1920x1080_5994_10bit_420__ffv1.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1.mkv av 1 2 60 7.9052 7.9062
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1.mkv av 0 2 60 2.4274 9.3438
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_medium.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_medium.mkv av 1 2 60 9.4907 9.4062
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_medium.mkv av 0 2 60 2.7203 10.2812
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 2 60 1.7871 1.7812
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 2 60 0.5991 2.2969
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 2 60 9.4885 9.4375
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 2 60 2.7463 10.4062
+HASH TunnelFlag_1920x1080_5994_10bit_420__x265.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265.mkv av 1 2 60 6.5194 6.4844
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265.mkv av 0 2 60 2.2219 8.2812
+LIBHASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 3 60 12.8832 12.8594
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 3 60 4.6705 17.7812
+LIBHASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 3 60 1.6348 1.6406
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 3 60 0.6186 2.2344
+HASH TunnelFlag_1920x1080_5994_10bit_420__ffv1.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1.mkv av 1 3 60 7.9290 7.9062
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1.mkv av 0 3 60 2.4344 9.3594
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_medium.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_medium.mkv av 1 3 60 9.5012 9.4531
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_medium.mkv av 0 3 60 2.6777 10.2969
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 3 60 1.7934 1.7969
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 3 60 0.6037 2.2812
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 3 60 9.5106 9.4688
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 3 60 2.7655 10.2969
+HASH TunnelFlag_1920x1080_5994_10bit_420__x265.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265.mkv av 1 3 60 6.5020 6.5000
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265.mkv av 0 3 60 2.2186 8.2656
+SRCHASH MeridianShore_1920x1080_5994_hdr10.y4m av 10708da4e58436ca 60
+LIBHASH MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 lib 1 1 60 10.5609 10.5156
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 lib 0 1 60 3.9585 14.8438
+LIBHASH MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 lib 1 1 60 1.6693 1.6719
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 lib 0 1 60 0.6445 2.0625
+HASH MeridianShore_1920x1080_5994_hdr10__ffv1.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1.mkv av 1 1 60 6.7617 6.7344
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1.mkv av 0 1 60 2.0544 7.9531
+HASH MeridianShore_1920x1080_5994_hdr10__x264_medium.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_medium.mkv av 1 1 60 7.9863 7.9375
+TIME MeridianShore_1920x1080_5994_hdr10__x264_medium.mkv av 0 1 60 2.3159 8.7344
+HASH MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 1 1 60 1.6800 1.6719
+TIME MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 0 1 60 0.5829 2.1875
+HASH MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 1 1 60 8.1340 8.0938
+TIME MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 0 1 60 2.3570 9.0469
+HASH MeridianShore_1920x1080_5994_hdr10__x265.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x265.mkv av 1 1 60 5.9989 5.9844
+TIME MeridianShore_1920x1080_5994_hdr10__x265.mkv av 0 1 60 2.0392 7.5156
+LIBHASH MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 lib 1 2 60 10.5596 10.5625
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 lib 0 2 60 3.9447 14.7500
+HASH MeridianShore_1920x1080_5994_hdr10__ffv1.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1.mkv av 1 2 60 6.7818 6.7656
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1.mkv av 0 2 60 2.0779 8.0000
+HASH MeridianShore_1920x1080_5994_hdr10__x264_medium.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_medium.mkv av 1 2 60 8.0342 8.0156
+TIME MeridianShore_1920x1080_5994_hdr10__x264_medium.mkv av 0 2 60 2.3049 8.8125
+HASH MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 1 2 60 1.6807 1.6719
+TIME MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 0 2 60 0.5564 2.1250
+HASH MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 1 2 60 8.1538 8.1406
+TIME MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 0 2 60 2.3632 9.0156
+HASH MeridianShore_1920x1080_5994_hdr10__x265.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x265.mkv av 1 2 60 6.0034 5.9375
+TIME MeridianShore_1920x1080_5994_hdr10__x265.mkv av 0 2 60 2.0345 7.4844
+LIBHASH MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 lib 1 3 60 10.5766 10.5312
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 lib 0 3 60 3.9852 14.8750
+HASH MeridianShore_1920x1080_5994_hdr10__ffv1.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1.mkv av 1 3 60 6.7586 6.6875
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1.mkv av 0 3 60 2.0699 8.0000
+HASH MeridianShore_1920x1080_5994_hdr10__x264_medium.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_medium.mkv av 1 3 60 7.9865 7.9844
+TIME MeridianShore_1920x1080_5994_hdr10__x264_medium.mkv av 0 3 60 2.3054 8.7500
+HASH MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 1 3 60 1.6885 1.6875
+TIME MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 0 3 60 0.5604 2.1250
+HASH MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 1 3 60 8.1664 8.1250
+TIME MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 0 3 60 2.3465 9.0312
+HASH MeridianShore_1920x1080_5994_hdr10__x265.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x265.mkv av 1 3 60 5.9664 5.9375
+TIME MeridianShore_1920x1080_5994_hdr10__x265.mkv av 0 3 60 2.0129 7.3906
+SRCHASH SolLevanteDragons_1920x1080p24_hdr10.y4m av 16d6c69be09ee005 60
+LIBHASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 lib 1 1 60 9.1990 9.1719
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 lib 0 1 60 3.4029 13.0312
+LIBHASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 lib 1 1 60 1.0529 1.0625
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 lib 0 1 60 0.4554 1.5938
+HASH SolLevanteDragons_1920x1080p24_hdr10__ffv1.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1.mkv av 1 1 60 5.6426 5.6406
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1.mkv av 0 1 60 1.7203 6.6406
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_medium.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_medium.mkv av 1 1 60 6.0857 6.0156
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_medium.mkv av 0 1 60 1.8192 6.7500
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 1 1 60 1.5701 1.5625
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 0 1 60 0.5088 1.9531
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 1 1 60 6.1660 6.1406
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 0 1 60 1.8059 6.7500
+HASH SolLevanteDragons_1920x1080p24_hdr10__x265.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265.mkv av 1 1 60 5.8871 5.8281
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265.mkv av 0 1 60 2.0461 7.4688
+LIBHASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 lib 1 2 60 9.1945 9.1719
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 lib 0 2 60 3.3975 13.0625
+HASH SolLevanteDragons_1920x1080p24_hdr10__ffv1.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1.mkv av 1 2 60 5.6324 5.6406
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1.mkv av 0 2 60 1.7315 6.5938
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_medium.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_medium.mkv av 1 2 60 6.0880 6.0625
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_medium.mkv av 0 2 60 1.7772 6.7969
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 1 2 60 1.5799 1.5625
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 0 2 60 0.5335 1.8906
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 1 2 60 6.1572 6.1250
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 0 2 60 1.7943 6.8594
+HASH SolLevanteDragons_1920x1080p24_hdr10__x265.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265.mkv av 1 2 60 6.0375 6.0156
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265.mkv av 0 2 60 1.9892 7.5000
+LIBHASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 lib 1 3 60 9.3112 9.3125
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 lib 0 3 60 3.4263 13.0156
+HASH SolLevanteDragons_1920x1080p24_hdr10__ffv1.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1.mkv av 1 3 60 5.6716 5.6406
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1.mkv av 0 3 60 1.7323 6.6719
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_medium.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_medium.mkv av 1 3 60 6.1365 6.0312
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_medium.mkv av 0 3 60 1.7688 6.8125
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 1 3 60 1.5791 1.5781
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 0 3 60 0.5323 1.9375
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 1 3 60 6.1427 6.0781
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 0 3 60 1.8061 6.8750
+HASH SolLevanteDragons_1920x1080p24_hdr10__x265.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265.mkv av 1 3 60 5.8729 5.8125
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265.mkv av 0 3 60 2.0240 7.3281
+== done 11:58:12
