@@ -25,3 +25,10 @@ lab decoders fast8 / fast8p (branch dcxv-fast-decode-lab) on the SAME machine. 9
 - Sizes equal the lab's whole-file numbers within 0.03 points. Small or very easy clips grow (laptop clips: 360p +9.2 %,
   easy 10-bit 1080p +3.8 %): fixed table costs per frame, as measured in the lab.
 - Laptop (i5-12450HX), 7 local clips incl. 4K and 360p: all bit-exact. FFmpeg Linux and Windows builds: ci_test.sh T1-T27 pass.
+
+## Later run (2026-12-03)
+
+The full comparison with encode speed, x265 and FFV1 in the same job, 60 frames, nine native 10-bit clips, per-clip ARM
+numbers and the size against clip length is in `BENCH_2026-12-03.md`. Two figures above changed with it: on an AMD
+EPYC 9V74 (Zen 4) version 3 is faster than x264 ultrafast on 5 of the 9 clips, not 7; and the size against version 2
+is -0.33..+1.25 % at 60 frames and +0.78..+1.92 % at 250 frames, not -0.82..+0.82 %.
