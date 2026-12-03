@@ -1,0 +1,29 @@
+== machine (wincross)
+Linux ip-10-0-138-220 7.0.0-1018-aws #19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+Architecture:                            x86_64
+Model name:                              Intel(R) Xeon(R) 6975P-C
+dcx commit 68fc36fb60acd69f6cfed21bfacfcdae358f4375
+warning: refs/tags/n7.1 507a51fbe9732f0f6f12f43ce12431e8faa834b7 is not a commit!
+Note: switching to 'b08d7969c550a804a59511c7b83f2dd8cc0499b8'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+libavcodec/dcxaudio_core.h:398:13: warning: ‘dxa_write_header’ defined but not used [-Wunused-function]
+libavcodec/dcxaudio_core.h:406:12: warning: ‘dxa_read_header’ defined but not used [-Wunused-function]
+total 5416
+-rwxr-xr-x 1 runner runner 2844160 Dec  3 14:13 ffmpeg.exe
+-rwxr-xr-x 1 runner runner 2696192 Dec  3 14:13 ffprobe.exe
+== done 14:13:37

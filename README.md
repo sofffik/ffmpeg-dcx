@@ -14,9 +14,10 @@ All numbers are bit-exact lossless round trips measured on public test material 
 | **dcxv** decoding, version 2 (`-dcxv_version 2`) | x264, x265 and FFV1 decoders, one thread, three servers | dcxv decodes **slower**: x264 veryslow / medium files 1.1-1.7x faster, x265 1.6-1.9x, FFV1 1.4-1.6x, x264 ultrafast files 5.4-6.9x; 1080p at 14-24 frames/s on 4 server threads (not real-time 60) |
 | **dcxv** decoding, version 3 (the default since 2026-12-03) | same | Intel: 4.1-9.4x faster than x265 and FFV1, faster than x264 ultrafast on 14 of 14 clips. AMD Zen 4: 2.8-6.3x faster than x265 and FFV1, about level with x264 ultrafast (faster on 9 of 14). ARM: **half the speed** of x264 ultrafast (no vector decoder yet). Files +0.5 % against version 2 at 60 frames, +0.8..+1.9 % at 250 |
 | **dcxv** | the noise floor of noisy camera footage | within 1-2.5 % of what any lossless coder can reach |
-| **dcxa** (16/24-bit audio) | FLAC 1.5.0 `-8`, WavPack 5.9.0 `-hhx6` (official tools), 16 full songs | FLAC +2.97 %, WavPack +1.15 % bigger than dcxa; dcxa smaller on 16 of 16 songs |
-| **dcxa** | Monkey's Audio 13.50 extra high, same songs | Monkey's Audio is **0.77 % smaller** than dcxa, and faster |
-| **dcxa** decoding | FLAC and WavPack decoders | dcxa decodes **slower**: 127-156x real time against 610-1220x |
+| **dcxa** (16/24-bit audio) | FLAC 1.5.0, WavPack 5.9.0 (official tools), 16 full songs, whole processes on one Intel server | FLAC `-8` +2.97 %, WavPack `-hh` +1.52 %, `-hhx4` +1.20 % bigger than dcxa; dcxa smaller on 16 of 16 songs |
+| **dcxa** | Monkey's Audio extra high / insane, same songs | Monkey's Audio is **0.77 % / 0.98 % smaller** than dcxa (on 14 / 15 of 16 songs); extra high decodes about as fast (161x real time against 167x) |
+| **dcxa** separated stems | the same tools on the 64 stems of the 16 songs | with `-repeat 1` dcxa is 8.7 % smaller than FLAC `-8`, 9.6 % smaller than WavPack `-hh` (on 64 of 64 stems) and 5.9 % smaller than Monkey's Audio extra high (which is smaller on 8 of 64) |
+| **dcxa** decoding | FLAC and WavPack decoders, one thread | dcxa decodes **4.5-5x slower**: 167x real time against 760-850x (334x on 4 threads) |
 
 dcxv size figures are bitstream version 2 (`-dcxv_version 2`). Version 3, the default since 2026-12-03, trades about
 0.5 % size at 60 frames (0.8-1.9 % at 250) for 5-14x faster decoding on x86-64.
@@ -37,16 +38,23 @@ All three decode back to the exact original bits. ffplay plays dcx and dcxv as n
 
 ## dcxa (audio)
 
-In FFmpeg since 2026-11-21 (`-c:a dcxa`, in MP4 or MOV with sample-exact seeking). Measured on a server against the
-official command-line tools, 16 full songs of MUSDB18-HQ (3,471 s of 16-bit stereo), every decode checked bit-exact:
-FLAC 1.5.0 `-8` files are 2.97 % bigger than dcxa and WavPack 5.9.0 `-hhx6` files 1.15 % bigger; dcxa is smaller than
-FLAC and every WavPack setting on 16 of 16 songs. On separated stems (64 files: bass, drums, vocals, other) the gap is
-wider: Monkey's Audio extra high +2.8 %, FLAC `-8` +5.9 %, WavPack `-hh` +7.0 % bigger than dcxa.
+In FFmpeg since 2026-11-21 (`-c:a dcxa`, in MP4 or MOV with sample-exact seeking). Bitstream version 3 is the default
+since 2026-12-03: the same size as version 2, decoding 1.35-1.44x faster; `-dcxa_version 2` still writes the old
+format, and old files still decode. Measured on a server (Intel Xeon Platinum 8573C, GitHub runner) against the
+official command-line tools, all as whole processes with file reading and writing, every decode checked bit-exact,
+on 16 full songs of MUSDB18-HQ (3,471 s of 16-bit stereo) and their 64 separated stems:
 
-Where dcxa loses: Monkey's Audio 13.50 extra high is 0.77 % **smaller** than dcxa on the 16 songs and faster in both
-directions. dcxa decodes at 127-156x real time, against 610-1220x for FLAC and WavPack, because its decoder repeats
-all the learning the encoder did. OptimFROG and TAK were not measured. Only 16-bit 44.1 kHz stereo music was
-benchmarked for size; 24-bit was checked for exactness only. Details: `docs/DCXA.md`.
+| | dcxa | FLAC `-8` | WavPack `-hh` | Monkey's Audio extra high |
+|---|---|---|---|---|
+| 16 mixes, size | 340.45 MB | +2.97 % | +1.52 % | **-0.77 %** |
+| 64 stems, size (dcxa `-repeat 1`) | 742.98 MB | +9.50 % | +10.61 % | +6.28 % |
+| encode / decode on the mixes, x real time, one thread | 134 / 167 (`-repeat 1` on stems: 10 / 139) | 246 / 760 | 204 / 477 | 165 / 161 |
+
+Where dcxa loses: on finished mixes Monkey's Audio extra high is 0.77 % **smaller** (insane 0.98 %) and decodes about
+as fast; no dcxa setting measured closes that. dcxa decodes 4.5-5x slower than FLAC and WavPack, because its decoder
+repeats all the learning the encoder did, and `-repeat 1` encodes at only 10x real time. OptimFROG and TAK were not
+measured (their sites failed from the server). Only 16-bit 44.1 kHz stereo music was benchmarked for size; 24-bit was
+checked for exactness only. Details: `docs/DCXA.md`.
 
 ## Measured on a laptop (2026-11-07)
 
@@ -215,6 +223,7 @@ ffplay -vf "format=gray,lutyuv=y=val*16" depth.mp4     # brightened for viewing 
 
 # audio, lossless (16-bit or 24-bit)
 ffmpeg -i song.wav -c:a dcxa song.mp4
+ffmpeg -i stem.wav -c:a dcxa -repeat 1 stem.mp4           # separated stems and loops: smaller, slower to encode
 ffmpeg -i song.mp4 song_out.wav
 ```
 
@@ -240,7 +249,7 @@ The file is the same for any `-workers` value.
 | `dcx/dcxv3.h`, `dcx/dcxv3_template.h`, `dcx/dcxv3_avx2.h`, `dcx/dcxv3_drv.h` | dcxv bitstream version 3: format, encoder, scalar and AVX2 decoders |
 | `test/v3_check.c` | libdcx version-3 check: every decoder kind bit-exact against the source, size and speed against version 2 |
 | `dcx/dcxdec.c`, `dcxenc.c`, `dcxvdec.c`, `dcxvenc.c`, `dcx_formats.h` | FFmpeg decoders/encoders |
-| `dcx/dcxaudio_core.h`, `dcx/dcxaudio_tables.h`, `dcx/dcxaudio_mt.h`, `dcx/dcxadec.c`, `dcx/dcxaenc.c` | dcxa audio coder and its FFmpeg decoder/encoder |
+| `dcx/dcxaudio_core.h` (version 2), `dcx/dcxaudio3_core.h`, `dcx/dcxaudio3_pred.h`, `dcx/dcxaudio3_repeat.h` (version 3), `dcx/dcxaudio_tables.h`, `dcx/dcxaudio_mt.h`, `dcx/dcxadec.c`, `dcx/dcxaenc.c` | dcxa audio coder and its FFmpeg decoder/encoder; tests `test/ci_test_audio.sh` |
 | `apply.py` | adds dcx, dcxv and dcxa to an FFmpeg 7.1 tree |
 | `cli/dcx.c` | stand-alone C tool for depth (`.dcx` files) |
 | `test/` | depth test file, Big Buck Bunny 12-frame clip and a 6-frame 10-bit clip made from it, `ci_test.sh` |

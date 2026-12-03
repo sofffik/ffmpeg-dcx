@@ -1,0 +1,59 @@
+== machine (wintest)
+MINGW64_NT-10.0-26100 runnervmadfh8 3.6.10-5a1665c8.x86_64 2026-09-28 10:40 UTC x86_64 Msys
+AMD EPYC 7763 64-Core Processor                
+dcx commit f95bf431c2fe1bb6797c65feb3b0345a8b26e99a
+total 5776
+-rwxr-xr-x 1 runneradmin 197121 3030016 Dec  3 14:33 ffmpeg.exe
+-rwxr-xr-x 1 runneradmin 197121 2881536 Dec  3 14:33 ffprobe.exe
+== video tests
+PASS T1 decode bit-exact
+PASS T2 encoder packets identical to the reference file test/synth20.mp4 (20 packets)
+PASS T3 encode-decode round trip
+PASS T4 8-thread decode
+PASS T5 ffprobe codec name
+PASS T6 write .mp4, read back bit-exact
+PASS T7 stdin/stdout pipes ('-') encode and decode bit-exact
+PASS T8 colour yuv420p y4m -> dcx mp4 -> decode bit-exact (12 frames)
+PASS T9 decoded colour pixel format
+PASS T10 dcxv colour video -> decode bit-exact (12 frames)
+PASS T11 dcxv 8-thread decode bit-exact
+PASS T12 dcxv keyframes every 5 frames (12 frames -> 3 keyframes)
+PASS T13 old dcxv version-1 file still decodes bit-exact
+PASS T14 dcxv exhaustive motion search (-me 1) bit-exact
+PASS T15 dcxv packets byte-identical to the reference encoder (speed-ups must not change the bitstream)
+PASS T16 dcxv 10-bit 4:2:0 -> decode bit-exact (6 frames)
+PASS T17 dcxv 10-bit 8-thread decode bit-exact, pixel format yuv420p10le
+PASS T18 dcxv 10-bit exhaustive motion search (-me 1) bit-exact
+PASS T19 dcxv 10-bit 4:2:2, 4:4:4 and grey -> decode bit-exact
+PASS T20 dcxv 10-bit packets byte-identical to the reference encoder
+PASS T21 dcxv version 3 -> decode bit-exact (12 frames)
+PASS T22 dcxv version 3, 8-thread decode bit-exact
+PASS T23 dcxv version 3 with keyframe intervals 1, 2 and 250 bit-exact
+FAIL T24 dcxv version 3: 4:2:2, 4:4:4, grey, odd size 317x181, narrow 9x64 and 33x35 bit-exact (e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 cf5dc3fd52b8e90eae344d93e44ca9e9c660ee0cdd8876c208ae33ae3d652de6 683a7cc5ddb49ae972c9fbfd573beb632a465a58e58456504be3af80a67bd9b8 683a7cc5ddb49ae972c9fbfd573beb632a465a58e58456504be3af80a67bd9b8  != e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 cf5dc3fd52b8e90eae344d93e44ca9e9c660ee0cdd8876c208ae33ae3d652de6 683a7cc5ddb49ae972c9fbfd573beb632a465a58e58456504be3af80a67bd9b8 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 )
+PASS T25 dcxv version 3, 10-bit 4:2:0 bit-exact, 1 and 8 threads
+PASS T26 dcxv version 3, 10-bit 4:2:2, 4:4:4 and grey bit-exact
+PASS T27 dcxv version 3 packets byte-identical to the reference encoder (8-bit and 10-bit)
+SOME TESTS FAILED
+== audio tests
+PASS A1 version 2: encode, decode bit-exact
+PASS A2 version 2: 8-thread decode bit-exact
+PASS A3 version 2 packets byte-identical to the reference encoder (this work must not change version 2)
+PASS A4 stored version-2 file (written before version 3 existed) decodes bit-exact
+PASS A5 version 3: encode, decode bit-exact
+PASS A6 version 3: 8-thread decode bit-exact
+PASS A7 version 3 packets byte-identical to the reference encoder (same bytes on every machine)
+PASS A8 version 3: 24-bit round trip bit-exact
+PASS A9 version 3: 1 channel and 6 channels (other settings), 4 threads, bit-exact
+PASS A17 version 3 with AVX2 switched off (-cpuflags -avx2, x86 only): same packets, decode bit-exact
+PASS A18 the default (no -dcxa_version) writes version 3: same packets as -dcxa_version 3
+PASS A10 10 s of digital silence inside the signal: versions 2 and 3 bit-exact
+PASS A11 the same at the heaviest setting: version 3 bit-exact and not bigger than version 2 (654661 <= 654632 bytes + 100)
+PASS A12 repeat stage: decode bit-exact, 1 and 8 threads
+PASS A13 repeat stage makes a signal that repeats smaller (1004822 < 1321594 bytes)
+PASS A14 repeat-stage packets byte-identical to the reference encoder (same search result on every machine)
+PASS A15 damaged version-3 files are refused or decoded without a crash (8 places)
+PASS A16 version 3: 32-bit samples with jumps over the whole range, without and with -repeat 1, bit-exact
+   sizes on 8 s of 16-bit stereo (raw 1411200 bytes): version 2 1301207, version 3 1301227 bytes; repeat test 1321594 -> 1004822 bytes
+ALL AUDIO TESTS PASS
+SUMMARY video exit 1, audio exit 0
+== done 14:34:28

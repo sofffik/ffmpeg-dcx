@@ -1,0 +1,69 @@
+machine: Windows-2025Server-10.0.26100-SP0 AMD64 Family 25 Model 1 Stepping 1, AuthenticAMD logical cpus 4
+cpu: AMD EPYC 7763 64-Core Processor
+archive: https://zenodo.org/records/3338373/files/musdb18hq.zip entries: 902
+FILE mix.moos: frames 8769600 rate 44100 same-as-laptop True
+FILE mix.amc: frames 9265664 rate 44100 same-as-laptop True
+FILE mix.pts: frames 12788212 rate 44100 same-as-laptop True
+FILE mix.metal_timboz: frames 11159449 rate 44100 same-as-laptop True
+FILE mix.pop_zeno: frames 10336331 rate 44100 same-as-laptop True
+FILE mix.indie_aljames: frames 8843231 rate 44100 same-as-laptop True
+RES5	0	moos	SSE2 build	19795005	1.632	1.341	lossless
+RES5	0	moos	SSE2 build + AVX2 copy chosen at run time	19795005	1.447	1.253	lossless
+RES5	0	moos	whole build -mavx2	19795005	1.465	1.214	lossless
+RES5	0	amc	SSE2 build	23212558	1.716	1.420	lossless
+RES5	0	amc	SSE2 build + AVX2 copy chosen at run time	23212558	1.524	1.355	lossless
+RES5	0	amc	whole build -mavx2	23212558	1.511	1.266	lossless
+RES5	0	pts	SSE2 build	23989832	2.369	2.029	lossless
+RES5	0	pts	SSE2 build + AVX2 copy chosen at run time	23989832	2.098	1.790	lossless
+RES5	0	pts	whole build -mavx2	23989832	2.063	1.740	lossless
+RES5	0	metal_timboz	SSE2 build	27606613	2.073	1.702	lossless
+RES5	0	metal_timboz	SSE2 build + AVX2 copy chosen at run time	27606613	1.824	1.627	lossless
+RES5	0	metal_timboz	whole build -mavx2	27606613	1.863	1.513	lossless
+RES5	0	pop_zeno	SSE2 build	24205668	1.933	1.607	lossless
+RES5	0	pop_zeno	SSE2 build + AVX2 copy chosen at run time	24205668	1.706	1.463	lossless
+RES5	0	pop_zeno	whole build -mavx2	24205668	1.707	1.416	lossless
+RES5	0	indie_aljames	SSE2 build	22817540	1.668	1.357	lossless
+RES5	0	indie_aljames	SSE2 build + AVX2 copy chosen at run time	22817540	1.476	1.245	lossless
+RES5	0	indie_aljames	whole build -mavx2	22817540	1.453	1.218	lossless
+RES5	1	moos	SSE2 build	19795005	1.630	1.352	lossless
+RES5	1	moos	SSE2 build + AVX2 copy chosen at run time	19795005	1.439	1.238	lossless
+RES5	1	moos	whole build -mavx2	19795005	1.434	1.221	lossless
+RES5	1	amc	SSE2 build	23212558	1.727	1.419	lossless
+RES5	1	amc	SSE2 build + AVX2 copy chosen at run time	23212558	1.511	1.303	lossless
+RES5	1	amc	whole build -mavx2	23212558	1.522	1.272	lossless
+RES5	1	pts	SSE2 build	23989832	2.369	1.989	lossless
+RES5	1	pts	SSE2 build + AVX2 copy chosen at run time	23989832	2.088	1.810	lossless
+RES5	1	pts	whole build -mavx2	23989832	2.060	1.721	lossless
+RES5	1	metal_timboz	SSE2 build	27606613	2.083	1.710	lossless
+RES5	1	metal_timboz	SSE2 build + AVX2 copy chosen at run time	27606613	1.840	1.566	lossless
+RES5	1	metal_timboz	whole build -mavx2	27606613	1.832	1.509	lossless
+RES5	1	pop_zeno	SSE2 build	24205668	1.925	1.598	lossless
+RES5	1	pop_zeno	SSE2 build + AVX2 copy chosen at run time	24205668	1.704	1.466	lossless
+RES5	1	pop_zeno	whole build -mavx2	24205668	1.691	1.414	lossless
+RES5	1	indie_aljames	SSE2 build	22817540	1.657	1.366	lossless
+RES5	1	indie_aljames	SSE2 build + AVX2 copy chosen at run time	22817540	1.492	1.257	lossless
+RES5	1	indie_aljames	whole build -mavx2	22817540	1.440	1.206	lossless
+RES5	2	moos	SSE2 build	19795005	1.629	1.354	lossless
+RES5	2	moos	SSE2 build + AVX2 copy chosen at run time	19795005	1.472	1.368	lossless
+RES5	2	moos	whole build -mavx2	19795005	1.456	1.188	lossless
+RES5	2	amc	SSE2 build	23212558	1.721	1.436	lossless
+RES5	2	amc	SSE2 build + AVX2 copy chosen at run time	23212558	1.530	1.342	lossless
+RES5	2	amc	whole build -mavx2	23212558	1.548	1.290	lossless
+RES5	2	pts	SSE2 build	23989832	2.373	1.959	lossless
+RES5	2	pts	SSE2 build + AVX2 copy chosen at run time	23989832	2.083	1.812	lossless
+RES5	2	pts	whole build -mavx2	23989832	2.078	1.740	lossless
+RES5	2	metal_timboz	SSE2 build	27606613	2.089	1.708	lossless
+RES5	2	metal_timboz	SSE2 build + AVX2 copy chosen at run time	27606613	1.851	1.575	lossless
+RES5	2	metal_timboz	whole build -mavx2	27606613	1.835	1.538	lossless
+RES5	2	pop_zeno	SSE2 build	24205668	1.931	1.683	lossless
+RES5	2	pop_zeno	SSE2 build + AVX2 copy chosen at run time	24205668	1.751	1.488	lossless
+RES5	2	pop_zeno	whole build -mavx2	24205668	1.767	1.511	lossless
+RES5	2	indie_aljames	SSE2 build	22817540	1.812	1.557	lossless
+RES5	2	indie_aljames	SSE2 build + AVX2 copy chosen at run time	22817540	1.609	1.405	lossless
+RES5	2	indie_aljames	whole build -mavx2	22817540	1.669	1.342	lossless
+
+==== AVX2 decision: best of rounds per file, summed (x real time, one thread, version 3)
+SSE2 build                                    encode  122.0x  decode  147.9x  decode speed vs SSE2 build 1.000
+SSE2 build + AVX2 copy chosen at run time     encode  138.2x  decode  161.2x  decode speed vs SSE2 build 1.090
+whole build -mavx2                            encode  139.1x  decode  167.0x  decode speed vs SSE2 build 1.129
+done in 460 s

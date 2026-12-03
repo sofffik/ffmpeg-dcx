@@ -1,0 +1,81 @@
+== machine (linux)
+Linux runnervm0j63q 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+Architecture:                            x86_64
+Model name:                              AMD EPYC 9V45 96-Core Processor
+dcx commit 242ed9bdcb03bd534548eeb0c3cead519876bf24
+warning: refs/tags/n7.1 507a51fbe9732f0f6f12f43ce12431e8faa834b7 is not a commit!
+Note: switching to 'b08d7969c550a804a59511c7b83f2dd8cc0499b8'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+libavcodec/dcxaudio_core.h:398:13: warning: ‘dxa_write_header’ defined but not used [-Wunused-function]
+libavcodec/dcxaudio_core.h:406:12: warning: ‘dxa_read_header’ defined but not used [-Wunused-function]
+== video tests
+PASS T1 decode bit-exact
+PASS T2 encoder packets identical to the reference file test/synth20.mp4 (20 packets)
+PASS T3 encode-decode round trip
+PASS T4 8-thread decode
+PASS T5 ffprobe codec name
+PASS T6 write .mp4, read back bit-exact
+PASS T7 stdin/stdout pipes ('-') encode and decode bit-exact
+PASS T8 colour yuv420p y4m -> dcx mp4 -> decode bit-exact (12 frames)
+PASS T9 decoded colour pixel format
+PASS T10 dcxv colour video -> decode bit-exact (12 frames)
+PASS T11 dcxv 8-thread decode bit-exact
+PASS T12 dcxv keyframes every 5 frames (12 frames -> 3 keyframes)
+PASS T13 old dcxv version-1 file still decodes bit-exact
+PASS T14 dcxv exhaustive motion search (-me 1) bit-exact
+PASS T15 dcxv packets byte-identical to the reference encoder (speed-ups must not change the bitstream)
+PASS T16 dcxv 10-bit 4:2:0 -> decode bit-exact (6 frames)
+PASS T17 dcxv 10-bit 8-thread decode bit-exact, pixel format yuv420p10le
+PASS T18 dcxv 10-bit exhaustive motion search (-me 1) bit-exact
+PASS T19 dcxv 10-bit 4:2:2, 4:4:4 and grey -> decode bit-exact
+PASS T20 dcxv 10-bit packets byte-identical to the reference encoder
+PASS T21 dcxv version 3 -> decode bit-exact (12 frames)
+PASS T22 dcxv version 3, 8-thread decode bit-exact
+PASS T23 dcxv version 3 with keyframe intervals 1, 2 and 250 bit-exact
+PASS T24 dcxv version 3: 4:2:2, 4:4:4, grey, odd size 317x181, narrow 9x64 and 33x35 bit-exact
+PASS T25 dcxv version 3, 10-bit 4:2:0 bit-exact, 1 and 8 threads
+PASS T26 dcxv version 3, 10-bit 4:2:2, 4:4:4 and grey bit-exact
+PASS T27 dcxv version 3 packets byte-identical to the reference encoder (8-bit and 10-bit)
+ALL TESTS PASS
+== audio tests
+PASS A1 version 2: encode, decode bit-exact
+PASS A2 version 2: 8-thread decode bit-exact
+PASS A3 version 2 packets byte-identical to the reference encoder (this work must not change version 2)
+PASS A4 stored version-2 file (written before version 3 existed) decodes bit-exact
+PASS A5 version 3: encode, decode bit-exact
+PASS A6 version 3: 8-thread decode bit-exact
+PASS A7 version 3 packets byte-identical to the reference encoder (same bytes on every machine)
+PASS A8 version 3: 24-bit round trip bit-exact
+PASS A9 version 3: 1 channel and 6 channels (other settings), 4 threads, bit-exact
+PASS A17 version 3 with AVX2 switched off (-cpuflags -avx2, x86 only): same packets, decode bit-exact
+PASS A18 the default (no -dcxa_version) writes version 3: same packets as -dcxa_version 3
+PASS A10 10 s of digital silence inside the signal: versions 2 and 3 bit-exact
+PASS A11 the same at the heaviest setting: version 3 bit-exact and not bigger than version 2 (654661 <= 654632 bytes + 100)
+PASS A12 repeat stage: decode bit-exact, 1 and 8 threads
+PASS A13 repeat stage makes a signal that repeats smaller (1004822 < 1321594 bytes)
+PASS A14 repeat-stage packets byte-identical to the reference encoder (same search result on every machine)
+PASS A15 damaged version-3 files are refused or decoded without a crash (8 places)
+PASS A16 version 3: 32-bit samples with jumps over the whole range, without and with -repeat 1, bit-exact
+   sizes on 8 s of 16-bit stereo (raw 1411200 bytes): version 2 1301207, version 3 1301227 bytes; repeat test 1321594 -> 1004822 bytes
+ALL AUDIO TESTS PASS
+SUMMARY video exit 0, audio exit 0
+== core check without FFmpeg (vector and scalar builds must give one hash)
+K=12 B=64 L3=32 L2=0 ridge=100 packet=131072 repeat=0 avx2-copy=0 | v2 1319449 bytes, v3 1319465 bytes (+0.001%), 14.9599 bits/sample | repeat blocks 0/0 | enc 0.041 s dec 0.036 s | hash cec8106c00589e53 | BIT-EXACT
+K=12 B=64 L3=32 L2=0 ridge=100 packet=131072 repeat=0 avx2-copy=0 | v2 1319449 bytes, v3 1319465 bytes (+0.001%), 14.9599 bits/sample | repeat blocks 0/0 | enc 0.057 s dec 0.057 s | hash cec8106c00589e53 | BIT-EXACT
+CORE CHECK PASS
+== done 14:38:38

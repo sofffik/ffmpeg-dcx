@@ -1,0 +1,1806 @@
+machine: Windows-2025Server-10.0.26100-SP0 Intel64 Family 6 Model 207 Stepping 2, GenuineIntel logical cpus 4
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+ffmpeg dcxa options: dcxa_version ridge repeat
+archive: https://zenodo.org/records/3338373/files/musdb18hq.zip entries: 902
+FILE mix.amc: frames 9265664 rate 44100 same-as-laptop True
+FILE mix.atw: frames 9309038 rate 44100 same-as-laptop True
+FILE mix.blues_vane: frames 11207306 rate 44100 same-as-laptop True
+FILE mix.elechiphop_pr: frames 7175168 rate 44100 same-as-laptop True
+FILE mix.elecpop_mckenzie: frames 7755103 rate 44100 same-as-laptop True
+FILE mix.funk_raftmonk: frames 9360028 rate 44100 same-as-laptop True
+FILE mix.hiphop_lcf: frames 12419072 rate 44100 same-as-laptop True
+FILE mix.indian_kaathaadi: frames 14018484 rate 44100 same-as-laptop True
+FILE mix.indie_aljames: frames 8843231 rate 44100 same-as-laptop True
+FILE mix.metal_timboz: frames 11159449 rate 44100 same-as-laptop True
+FILE mix.moos: frames 8769600 rate 44100 same-as-laptop True
+FILE mix.pop_zeno: frames 10336331 rate 44100 same-as-laptop True
+FILE mix.pts: frames 12788212 rate 44100 same-as-laptop True
+FILE mix.reggae_delta: frames 770104 rate 44100 same-as-laptop True
+FILE mix.rock_forkupines: frames 12065091 rate 44100 same-as-laptop True
+FILE mix.songwriter_signe: frames 7823222 rate 44100 same-as-laptop True
+mixes ready: 16/16, t=467s
+TOOL download https://github.com/xiph/flac/releases/download/1.5.0/flac-1.5.0-win.zip -> https://release-assets.githubusercontent.com/github-production-release-asset/23097875/62a83cc4-3918-4617-bd1e-80a307c08323?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-03T12%3A02%3A05Z&rscd=attachment%3B+filename%3Dflac-1.5.0-win.zip&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-03T11%3A01%3A43Z&ske=2026-12-03T12%3A02%3A05Z&sks=b&skv=2018-11-09&sig=5uc8AHG5EjD%2FPiqWRktdjSn5fRyZTcsT6U2Ol5HwtAU%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5NjI5NzU0OSwibmJmIjoxNzk2Mjk3MjQ5LCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.KdMaEhcrl6EcajA1Xt-cObWFWrECDhmjp8AUj8-w-Fg&response-content-disposition=attachment%3B%20filename%3Dflac-1.5.0-win.zip&response-content-type=application%2Foctet-stream : 1318000 bytes, sha256 53f1500f0d6e7c61379d7fee50d4a9f7f504c650009506d9ba015530d76c0dde
+TOOL ready: flac {'enc': 'D:\\a\\audio-bench-runner\\audio-bench-runner\\w\\work\\t_flac\\flac-1.5.0-win\\Win64\\flac.exe', 'ver': '1.5.0'}
+TOOL download https://github.com/dbry/WavPack/releases/download/5.9.0/wavpack-5.9.0-x64.zip -> https://release-assets.githubusercontent.com/github-production-release-asset/13080908/3e949d48-eed8-4aeb-846e-80f8d9b874f7?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-03T12%3A03%3A01Z&rscd=attachment%3B+filename%3Dwavpack-5.9.0-x64.zip&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-03T11%3A02%3A08Z&ske=2026-12-03T12%3A03%3A01Z&sks=b&skv=2018-11-09&sig=gpmDR0I93VJN6Hoq3Dla7TcGIqzKzrc%2Fvzqnt6IyP4E%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5NjI5NzU1MCwibmJmIjoxNzk2Mjk3MjUwLCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.zRQN2EpskfUeVyQTEMgOcCJDNbr5-RdYVGw-CwNHnUI&response-content-disposition=attachment%3B%20filename%3Dwavpack-5.9.0-x64.zip&response-content-type=application%2Foctet-stream : 426226 bytes, sha256 ad5e94bcde6f4edfc859210d98f144f225805a391c633c68f6dbb15a9e52570e
+TOOL ready: wavpack {'enc': 'D:\\a\\audio-bench-runner\\audio-bench-runner\\w\\work\\t_wavpack\\wavpack.exe', 'dec': 'D:\\a\\audio-bench-runner\\audio-bench-runner\\w\\work\\t_wavpack\\wvunpack.exe', 'ver': '5.9.0'}
+TOOL download https://monkeysaudio.com/x64 -> https://monkeysaudio.com/files/MAC_1351_x64.exe : 2949832 bytes, sha256 3854d5d93b1cf26924065005b6383c29e5744fddfafafcd05661711265b7568d
+TOOL ready: mac {'enc': 'D:\\a\\audio-bench-runner\\audio-bench-runner\\w\\work\\t_mac\\MAC.exe', 'ver': 'installer from monkeysaudio.com/x64'}
+TOOL FAILED: ofr RuntimeError('GET https://www.losslessaudio.org/Downloads.php: <urlopen error [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond>')
+tak page failed https://www.thbeck.de/Tak/Tak.html RuntimeError('GET https://www.thbeck.de/Tak/Tak.html: <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert inter
+TOOL FAILED: tak RuntimeError('no TAK zip link found')
+RES	mix	reggae_delta	dcxa shipped K12 short32 long0	1320997	0.130	0.128	lossless	17.5
+RES	mix	reggae_delta	dcxa v3 stepF K12 short32 long0	1320997	0.087	0.068	lossless	17.5
+RES	mix	reggae_delta	dcxa lab dxa4 (in memory, 1 thread)	1320714	0.068	0.053	lossless	17.5
+RES	mix	reggae_delta	dcxa v2 ffmpeg 1 thread	1321756	0.161	0.151	lossless	17.5
+RES	mix	reggae_delta	dcxa v3 ffmpeg 1 thread	1321245	0.145	0.119	lossless	17.5
+RES	mix	reggae_delta	dcxa v3 refresh 256 ffmpeg 1 thread	1325388	0.135	0.109	lossless	17.5
+RES	mix	reggae_delta	dcxa v2 ffmpeg all threads	1321756	0.094	0.080	lossless	17.5
+RES	mix	reggae_delta	dcxa v3 ffmpeg all threads	1321245	0.091	0.078	lossless	17.5
+RES	mix	reggae_delta	dcxa v3 repeat ffmpeg 1 thread	1318421	1.365	0.126	lossless	17.5
+RES	mix	reggae_delta	dcxa v3 repeat ffmpeg all threads	1318421	1.389	0.129	lossless	17.5
+RES	mix	reggae_delta	dcxa v3 2^20 packets ffmpeg 1 thread	1318251	0.159	0.124	lossless	17.5
+RES	mix	reggae_delta	dcxa v3 ffmpeg AVX2 build 1 thread	1321245	0.144	0.107	lossless	17.5
+RES	mix	reggae_delta	dcxa v2 ffmpeg AVX2 build 1 thread	1321756	0.162	0.142	lossless	17.5
+RES	mix	reggae_delta	dcxa v3 order 32 long 256 ffmpeg 1 thread	1309213	0.472	0.445	lossless	17.5
+RES	mix	elechiphop_pr	dcxa shipped K12 short32 long0	15812455	1.250	1.216	lossless	162.7
+RES	mix	elechiphop_pr	dcxa v3 stepF K12 short32 long0	15812455	0.799	0.621	lossless	162.7
+RES	mix	elechiphop_pr	dcxa lab dxa4 (in memory, 1 thread)	15837471	0.627	0.499	lossless	162.7
+RES	mix	elechiphop_pr	dcxa v2 ffmpeg 1 thread	15813584	1.381	1.299	lossless	162.7
+RES	mix	elechiphop_pr	dcxa v3 ffmpeg 1 thread	15813351	1.212	0.975	lossless	162.7
+RES	mix	elechiphop_pr	dcxa v3 refresh 256 ffmpeg 1 thread	15907180	1.109	0.886	lossless	162.7
+RES	mix	elechiphop_pr	dcxa v2 ffmpeg all threads	15813584	0.641	0.624	lossless	162.7
+RES	mix	elechiphop_pr	dcxa v3 ffmpeg all threads	15813351	0.606	0.482	lossless	162.7
+RES	mix	elechiphop_pr	dcxa v3 repeat ffmpeg 1 thread	15481231	16.118	1.022	lossless	162.7
+RES	mix	elechiphop_pr	dcxa v3 repeat ffmpeg all threads	15481231	6.723	0.519	lossless	162.7
+RES	mix	elechiphop_pr	dcxa v3 2^20 packets ffmpeg 1 thread	15798874	1.239	0.969	lossless	162.7
+RES	mix	elechiphop_pr	dcxa v3 ffmpeg AVX2 build 1 thread	15813351	1.107	0.874	lossless	162.7
+RES	mix	elechiphop_pr	dcxa v2 ffmpeg AVX2 build 1 thread	15813584	1.317	1.217	lossless	162.7
+RES	mix	elechiphop_pr	dcxa v3 order 32 long 256 ffmpeg 1 thread	15768325	4.230	4.033	lossless	162.7
+RES	mix	elecpop_mckenzie	dcxa shipped K12 short32 long0	15702920	1.347	1.330	lossless	175.9
+RES	mix	elecpop_mckenzie	dcxa v3 stepF K12 short32 long0	15703114	0.847	0.668	lossless	175.9
+RES	mix	elecpop_mckenzie	dcxa lab dxa4 (in memory, 1 thread)	15786584	0.671	0.536	lossless	175.9
+RES	mix	elecpop_mckenzie	dcxa v2 ffmpeg 1 thread	15703983	1.481	1.422	lossless	175.9
+RES	mix	elecpop_mckenzie	dcxa v3 ffmpeg 1 thread	15701773	1.376	1.040	lossless	175.9
+RES	mix	elecpop_mckenzie	dcxa v3 refresh 256 ffmpeg 1 thread	15760002	1.187	0.951	lossless	175.9
+RES	mix	elecpop_mckenzie	dcxa v2 ffmpeg all threads	15703983	0.710	0.672	lossless	175.9
+RES	mix	elecpop_mckenzie	dcxa v3 ffmpeg all threads	15701773	0.596	0.516	lossless	175.9
+RES	mix	elecpop_mckenzie	dcxa v3 repeat ffmpeg 1 thread	15688104	16.521	1.092	lossless	175.9
+RES	mix	elecpop_mckenzie	dcxa v3 repeat ffmpeg all threads	15688104	6.801	0.540	lossless	175.9
+RES	mix	elecpop_mckenzie	dcxa v3 2^20 packets ffmpeg 1 thread	15686218	1.358	1.050	lossless	175.9
+RES	mix	elecpop_mckenzie	dcxa v3 ffmpeg AVX2 build 1 thread	15701773	1.225	0.939	lossless	175.9
+RES	mix	elecpop_mckenzie	dcxa v2 ffmpeg AVX2 build 1 thread	15703983	1.421	1.314	lossless	175.9
+RES	mix	elecpop_mckenzie	dcxa v3 order 32 long 256 ffmpeg 1 thread	15578723	4.543	4.363	lossless	175.9
+RES	mix	songwriter_signe	dcxa shipped K12 short32 long0	17175492	1.367	1.316	lossless	177.4
+RES	mix	songwriter_signe	dcxa v3 stepF K12 short32 long0	17175492	0.882	0.687	lossless	177.4
+RES	mix	songwriter_signe	dcxa lab dxa4 (in memory, 1 thread)	17272554	0.712	0.545	lossless	177.4
+RES	mix	songwriter_signe	dcxa v2 ffmpeg 1 thread	17176519	1.499	1.403	lossless	177.4
+RES	mix	songwriter_signe	dcxa v3 ffmpeg 1 thread	17176170	1.335	1.079	lossless	177.4
+RES	mix	songwriter_signe	dcxa v3 refresh 256 ffmpeg 1 thread	17205253	1.215	0.965	lossless	177.4
+RES	mix	songwriter_signe	dcxa v2 ffmpeg all threads	17176519	0.708	0.680	lossless	177.4
+RES	mix	songwriter_signe	dcxa v3 ffmpeg all threads	17176170	0.653	0.542	lossless	177.4
+RES	mix	songwriter_signe	dcxa v3 repeat ffmpeg 1 thread	17138233	17.285	1.094	lossless	177.4
+RES	mix	songwriter_signe	dcxa v3 repeat ffmpeg all threads	17138233	6.977	0.558	lossless	177.4
+RES	mix	songwriter_signe	dcxa v3 2^20 packets ffmpeg 1 thread	17156837	1.351	1.072	lossless	177.4
+RES	mix	songwriter_signe	dcxa v3 ffmpeg AVX2 build 1 thread	17176170	1.216	0.967	lossless	177.4
+RES	mix	songwriter_signe	dcxa v2 ffmpeg AVX2 build 1 thread	17176519	1.437	1.348	lossless	177.4
+RES	mix	songwriter_signe	dcxa v3 order 32 long 256 ffmpeg 1 thread	17113786	4.644	4.391	lossless	177.4
+RES	mix	moos	dcxa shipped K12 short32 long0	19800222	1.577	1.535	lossless	198.9
+RES	mix	moos	dcxa v3 stepF K12 short32 long0	19800222	1.013	0.777	lossless	198.9
+RES	mix	moos	dcxa lab dxa4 (in memory, 1 thread)	19834353	0.777	0.618	lossless	198.9
+RES	mix	moos	dcxa v2 ffmpeg 1 thread	19801276	1.735	1.629	lossless	198.9
+RES	mix	moos	dcxa v3 ffmpeg 1 thread	19795005	1.475	1.201	lossless	198.9
+RES	mix	moos	dcxa v3 refresh 256 ffmpeg 1 thread	19885553	1.367	1.063	lossless	198.9
+RES	mix	moos	dcxa v2 ffmpeg all threads	19801276	0.808	0.747	lossless	198.9
+RES	mix	moos	dcxa v3 ffmpeg all threads	19795005	0.671	0.596	lossless	198.9
+RES	mix	moos	dcxa v3 repeat ffmpeg 1 thread	19525748	19.182	1.218	lossless	198.9
+RES	mix	moos	dcxa v3 repeat ffmpeg all threads	19525748	7.746	0.602	lossless	198.9
+RES	mix	moos	dcxa v3 2^20 packets ffmpeg 1 thread	19766389	1.489	1.200	lossless	198.9
+RES	mix	moos	dcxa v3 ffmpeg AVX2 build 1 thread	19795005	1.353	1.074	lossless	198.9
+RES	mix	moos	dcxa v2 ffmpeg AVX2 build 1 thread	19801276	1.648	1.532	lossless	198.9
+RES	mix	moos	dcxa v3 order 32 long 256 ffmpeg 1 thread	19584893	5.123	4.930	lossless	198.9
+RES	mix	indie_aljames	dcxa shipped K12 short32 long0	22817304	1.583	1.546	lossless	200.5
+RES	mix	indie_aljames	dcxa v3 stepF K12 short32 long0	22817525	1.009	0.780	lossless	200.5
+RES	mix	indie_aljames	dcxa lab dxa4 (in memory, 1 thread)	22992472	0.791	0.622	lossless	200.5
+RES	mix	indie_aljames	dcxa v2 ffmpeg 1 thread	22818548	1.702	1.640	lossless	200.5
+RES	mix	indie_aljames	dcxa v3 ffmpeg 1 thread	22817540	1.516	1.213	lossless	200.5
+RES	mix	indie_aljames	dcxa v3 refresh 256 ffmpeg 1 thread	22860581	1.378	1.077	lossless	200.5
+RES	mix	indie_aljames	dcxa v2 ffmpeg all threads	22818548	0.813	0.769	lossless	200.5
+RES	mix	indie_aljames	dcxa v3 ffmpeg all threads	22817540	0.653	0.597	lossless	200.5
+RES	mix	indie_aljames	dcxa v3 repeat ffmpeg 1 thread	22731559	19.409	1.247	lossless	200.5
+RES	mix	indie_aljames	dcxa v3 repeat ffmpeg all threads	22731559	7.885	0.621	lossless	200.5
+RES	mix	indie_aljames	dcxa v3 2^20 packets ffmpeg 1 thread	22797765	1.512	1.197	lossless	200.5
+RES	mix	indie_aljames	dcxa v3 ffmpeg AVX2 build 1 thread	22817540	1.352	1.090	lossless	200.5
+RES	mix	indie_aljames	dcxa v2 ffmpeg AVX2 build 1 thread	22818548	1.647	1.542	lossless	200.5
+RES	mix	indie_aljames	dcxa v3 order 32 long 256 ffmpeg 1 thread	22691604	5.216	4.997	lossless	200.5
+RES	mix	amc	dcxa shipped K12 short32 long0	23211646	1.620	1.591	lossless	210.1
+RES	mix	amc	dcxa v3 stepF K12 short32 long0	23211878	1.052	0.821	lossless	210.1
+RES	mix	amc	dcxa lab dxa4 (in memory, 1 thread)	23388818	0.819	0.659	lossless	210.1
+RES	mix	amc	dcxa v2 ffmpeg 1 thread	23212935	1.784	1.697	lossless	210.1
+RES	mix	amc	dcxa v3 ffmpeg 1 thread	23212558	1.571	1.261	lossless	210.1
+RES	mix	amc	dcxa v3 refresh 256 ffmpeg 1 thread	23274109	1.436	1.140	lossless	210.1
+RES	mix	amc	dcxa v2 ffmpeg all threads	23212935	0.847	0.830	lossless	210.1
+RES	mix	amc	dcxa v3 ffmpeg all threads	23212558	0.712	0.632	lossless	210.1
+RES	mix	amc	dcxa v3 repeat ffmpeg 1 thread	22981383	21.264	1.311	lossless	210.1
+RES	mix	amc	dcxa v3 repeat ffmpeg all threads	22981383	8.937	0.646	lossless	210.1
+RES	mix	amc	dcxa v3 2^20 packets ffmpeg 1 thread	23194630	1.566	1.278	lossless	210.1
+RES	mix	amc	dcxa v3 ffmpeg AVX2 build 1 thread	23212558	1.435	1.143	lossless	210.1
+RES	mix	amc	dcxa v2 ffmpeg AVX2 build 1 thread	23212935	1.703	1.607	lossless	210.1
+RES	mix	amc	dcxa v3 order 32 long 256 ffmpeg 1 thread	23148282	5.464	5.228	lossless	210.1
+RES	mix	atw	dcxa shipped K12 short32 long0	20210154	1.664	1.605	lossless	211.1
+RES	mix	atw	dcxa v3 stepF K12 short32 long0	20210386	1.051	0.821	lossless	211.1
+RES	mix	atw	dcxa lab dxa4 (in memory, 1 thread)	20307665	0.823	0.656	lossless	211.1
+RES	mix	atw	dcxa v2 ffmpeg 1 thread	20211283	1.816	1.720	lossless	211.1
+RES	mix	atw	dcxa v3 ffmpeg 1 thread	20210842	1.579	1.272	lossless	211.1
+RES	mix	atw	dcxa v3 refresh 256 ffmpeg 1 thread	20242873	1.456	1.127	lossless	211.1
+RES	mix	atw	dcxa v2 ffmpeg all threads	20211283	0.849	0.809	lossless	211.1
+RES	mix	atw	dcxa v3 ffmpeg all threads	20210842	0.686	0.640	lossless	211.1
+RES	mix	atw	dcxa v3 repeat ffmpeg 1 thread	20190798	20.786	1.322	lossless	211.1
+RES	mix	atw	dcxa v3 repeat ffmpeg all threads	20190798	9.215	0.649	lossless	211.1
+RES	mix	atw	dcxa v3 2^20 packets ffmpeg 1 thread	20187742	1.593	1.257	lossless	211.1
+RES	mix	atw	dcxa v3 ffmpeg AVX2 build 1 thread	20210842	1.478	1.136	lossless	211.1
+RES	mix	atw	dcxa v2 ffmpeg AVX2 build 1 thread	20211283	1.749	1.622	lossless	211.1
+RES	mix	atw	dcxa v3 order 32 long 256 ffmpeg 1 thread	20068036	5.457	5.250	lossless	211.1
+RES	mix	funk_raftmonk	dcxa shipped K12 short32 long0	21327291	1.636	1.600	lossless	212.2
+RES	mix	funk_raftmonk	dcxa v3 stepF K12 short32 long0	21327291	1.057	0.816	lossless	212.2
+RES	mix	funk_raftmonk	dcxa lab dxa4 (in memory, 1 thread)	21407565	0.818	0.655	lossless	212.2
+RES	mix	funk_raftmonk	dcxa v2 ffmpeg 1 thread	21328385	1.789	1.703	lossless	212.2
+RES	mix	funk_raftmonk	dcxa v3 ffmpeg 1 thread	21327513	1.576	1.273	lossless	212.2
+RES	mix	funk_raftmonk	dcxa v3 refresh 256 ffmpeg 1 thread	21353509	1.439	1.142	lossless	212.2
+RES	mix	funk_raftmonk	dcxa v2 ffmpeg all threads	21328385	0.863	0.787	lossless	212.2
+RES	mix	funk_raftmonk	dcxa v3 ffmpeg all threads	21327513	0.723	0.647	lossless	212.2
+RES	mix	funk_raftmonk	dcxa v3 repeat ffmpeg 1 thread	21308938	20.780	1.315	lossless	212.2
+RES	mix	funk_raftmonk	dcxa v3 repeat ffmpeg all threads	21308938	9.359	0.632	lossless	212.2
+RES	mix	funk_raftmonk	dcxa v3 2^20 packets ffmpeg 1 thread	21305747	1.605	1.280	lossless	212.2
+RES	mix	funk_raftmonk	dcxa v3 ffmpeg AVX2 build 1 thread	21327513	1.442	1.142	lossless	212.2
+RES	mix	funk_raftmonk	dcxa v2 ffmpeg AVX2 build 1 thread	21328385	1.715	1.605	lossless	212.2
+RES	mix	funk_raftmonk	dcxa v3 order 32 long 256 ffmpeg 1 thread	21285748	5.513	5.250	lossless	212.2
+RES	mix	pop_zeno	dcxa shipped K12 short32 long0	24205878	1.828	1.790	lossless	234.4
+RES	mix	pop_zeno	dcxa v3 stepF K12 short32 long0	24205878	1.225	0.921	lossless	234.4
+RES	mix	pop_zeno	dcxa lab dxa4 (in memory, 1 thread)	24284554	0.906	0.727	lossless	234.4
+RES	mix	pop_zeno	dcxa v2 ffmpeg 1 thread	24206964	2.021	1.919	lossless	234.4
+RES	mix	pop_zeno	dcxa v3 ffmpeg 1 thread	24205668	1.761	1.404	lossless	234.4
+RES	mix	pop_zeno	dcxa v3 refresh 256 ffmpeg 1 thread	24251900	1.619	1.265	lossless	234.4
+RES	mix	pop_zeno	dcxa v2 ffmpeg all threads	24206964	0.951	0.896	lossless	234.4
+RES	mix	pop_zeno	dcxa v3 ffmpeg all threads	24205668	0.824	0.695	lossless	234.4
+RES	mix	pop_zeno	dcxa v3 repeat ffmpeg 1 thread	24113619	23.909	1.462	lossless	234.4
+RES	mix	pop_zeno	dcxa v3 repeat ffmpeg all threads	24113619	9.644	0.706	lossless	234.4
+RES	mix	pop_zeno	dcxa v3 2^20 packets ffmpeg 1 thread	24180936	1.838	1.438	lossless	234.4
+RES	mix	pop_zeno	dcxa v3 ffmpeg AVX2 build 1 thread	24205668	1.620	1.264	lossless	234.4
+RES	mix	pop_zeno	dcxa v2 ffmpeg AVX2 build 1 thread	24206964	1.928	1.810	lossless	234.4
+RES	mix	pop_zeno	dcxa v3 order 32 long 256 ffmpeg 1 thread	24157380	6.070	5.806	lossless	234.4
+RES	mix	metal_timboz	dcxa shipped K12 short32 long0	27605407	2.006	1.960	lossless	253.0
+RES	mix	metal_timboz	dcxa v3 stepF K12 short32 long0	27605407	1.319	0.983	lossless	253.0
+RES	mix	metal_timboz	dcxa lab dxa4 (in memory, 1 thread)	27699810	0.997	0.782	lossless	253.0
+RES	mix	metal_timboz	dcxa v2 ffmpeg 1 thread	27606641	2.180	2.075	lossless	253.0
+RES	mix	metal_timboz	dcxa v3 ffmpeg 1 thread	27606613	1.889	1.509	lossless	253.0
+RES	mix	metal_timboz	dcxa v3 refresh 256 ffmpeg 1 thread	27633420	1.744	1.350	lossless	253.0
+RES	mix	metal_timboz	dcxa v2 ffmpeg all threads	27606641	1.023	0.997	lossless	253.0
+RES	mix	metal_timboz	dcxa v3 ffmpeg all threads	27606613	0.839	0.762	lossless	253.0
+RES	mix	metal_timboz	dcxa v3 repeat ffmpeg 1 thread	27588366	23.888	1.564	lossless	253.0
+RES	mix	metal_timboz	dcxa v3 repeat ffmpeg all threads	27588366	9.878	0.778	lossless	253.0
+RES	mix	metal_timboz	dcxa v3 2^20 packets ffmpeg 1 thread	27580480	1.904	1.514	lossless	253.0
+RES	mix	metal_timboz	dcxa v3 ffmpeg AVX2 build 1 thread	27606613	1.718	1.360	lossless	253.0
+RES	mix	metal_timboz	dcxa v2 ffmpeg AVX2 build 1 thread	27606641	2.089	1.969	lossless	253.0
+RES	mix	metal_timboz	dcxa v3 order 32 long 256 ffmpeg 1 thread	27570209	6.572	6.258	lossless	253.0
+RES	mix	blues_vane	dcxa shipped K12 short32 long0	24721075	1.968	1.898	lossless	254.1
+RES	mix	blues_vane	dcxa v3 stepF K12 short32 long0	24721075	1.312	1.009	lossless	254.1
+RES	mix	blues_vane	dcxa lab dxa4 (in memory, 1 thread)	24835431	0.981	0.794	lossless	254.1
+RES	mix	blues_vane	dcxa v2 ffmpeg 1 thread	24722141	2.174	2.037	lossless	254.1
+RES	mix	blues_vane	dcxa v3 ffmpeg 1 thread	24721618	1.896	1.533	lossless	254.1
+RES	mix	blues_vane	dcxa v3 refresh 256 ffmpeg 1 thread	24773835	1.753	1.374	lossless	254.1
+RES	mix	blues_vane	dcxa v2 ffmpeg all threads	24722141	1.019	0.955	lossless	254.1
+RES	mix	blues_vane	dcxa v3 ffmpeg all threads	24721618	0.826	0.765	lossless	254.1
+RES	mix	blues_vane	dcxa v3 repeat ffmpeg 1 thread	24703311	24.558	1.558	lossless	254.1
+RES	mix	blues_vane	dcxa v3 repeat ffmpeg all threads	24703311	10.253	0.786	lossless	254.1
+RES	mix	blues_vane	dcxa v3 2^20 packets ffmpeg 1 thread	24698509	1.927	1.538	lossless	254.1
+RES	mix	blues_vane	dcxa v3 ffmpeg AVX2 build 1 thread	24721618	1.735	1.367	lossless	254.1
+RES	mix	blues_vane	dcxa v2 ffmpeg AVX2 build 1 thread	24722141	2.056	1.945	lossless	254.1
+RES	mix	blues_vane	dcxa v3 order 32 long 256 ffmpeg 1 thread	24588985	6.584	6.299	lossless	254.1
+RES	mix	rock_forkupines	dcxa shipped K12 short32 long0	27511423	2.145	2.080	lossless	273.6
+RES	mix	rock_forkupines	dcxa v3 stepF K12 short32 long0	27511423	1.411	1.099	lossless	273.6
+RES	mix	rock_forkupines	dcxa lab dxa4 (in memory, 1 thread)	27633347	1.049	0.841	lossless	273.6
+RES	mix	rock_forkupines	dcxa v2 ffmpeg 1 thread	27512643	2.352	2.243	lossless	273.6
+RES	mix	rock_forkupines	dcxa v3 ffmpeg 1 thread	27510417	2.062	1.637	lossless	273.6
+RES	mix	rock_forkupines	dcxa v3 refresh 256 ffmpeg 1 thread	27564386	1.871	1.465	lossless	273.6
+RES	mix	rock_forkupines	dcxa v2 ffmpeg all threads	27512643	1.101	1.057	lossless	273.6
+RES	mix	rock_forkupines	dcxa v3 ffmpeg all threads	27510417	0.885	0.805	lossless	273.6
+RES	mix	rock_forkupines	dcxa v3 repeat ffmpeg 1 thread	27434623	26.308	1.704	lossless	273.6
+RES	mix	rock_forkupines	dcxa v3 repeat ffmpeg all threads	27434623	10.626	0.853	lossless	273.6
+RES	mix	rock_forkupines	dcxa v3 2^20 packets ffmpeg 1 thread	27481631	2.055	1.641	lossless	273.6
+RES	mix	rock_forkupines	dcxa v3 ffmpeg AVX2 build 1 thread	27510417	1.878	1.459	lossless	273.6
+RES	mix	rock_forkupines	dcxa v2 ffmpeg AVX2 build 1 thread	27512643	2.235	2.096	lossless	273.6
+RES	mix	rock_forkupines	dcxa v3 order 32 long 256 ffmpeg 1 thread	27434830	7.114	6.788	lossless	273.6
+RES	mix	hiphop_lcf	dcxa shipped K12 short32 long0	28358019	2.194	2.128	lossless	281.6
+RES	mix	hiphop_lcf	dcxa v3 stepF K12 short32 long0	28358019	1.434	1.097	lossless	281.6
+RES	mix	hiphop_lcf	dcxa lab dxa4 (in memory, 1 thread)	28471698	1.109	0.868	lossless	281.6
+RES	mix	hiphop_lcf	dcxa v2 ffmpeg 1 thread	28359110	2.411	2.275	lossless	281.6
+RES	mix	hiphop_lcf	dcxa v3 ffmpeg 1 thread	28354990	2.094	1.677	lossless	281.6
+RES	mix	hiphop_lcf	dcxa v3 refresh 256 ffmpeg 1 thread	28569695	1.919	1.516	lossless	281.6
+RES	mix	hiphop_lcf	dcxa v2 ffmpeg all threads	28359110	1.136	1.092	lossless	281.6
+RES	mix	hiphop_lcf	dcxa v3 ffmpeg all threads	28354990	0.935	0.846	lossless	281.6
+RES	mix	hiphop_lcf	dcxa v3 repeat ffmpeg 1 thread	27690654	27.895	1.769	lossless	281.6
+RES	mix	hiphop_lcf	dcxa v3 repeat ffmpeg all threads	27690654	11.066	0.858	lossless	281.6
+RES	mix	hiphop_lcf	dcxa v3 2^20 packets ffmpeg 1 thread	28337951	2.150	1.714	lossless	281.6
+RES	mix	hiphop_lcf	dcxa v3 ffmpeg AVX2 build 1 thread	28354990	1.974	1.529	lossless	281.6
+RES	mix	hiphop_lcf	dcxa v2 ffmpeg AVX2 build 1 thread	28359110	2.298	2.129	lossless	281.6
+RES	mix	hiphop_lcf	dcxa v3 order 32 long 256 ffmpeg 1 thread	28222573	7.280	6.966	lossless	281.6
+RES	mix	pts	dcxa shipped K12 short32 long0	23995161	2.258	2.190	lossless	290.0
+RES	mix	pts	dcxa v3 stepF K12 short32 long0	23995481	1.479	1.143	lossless	290.0
+RES	mix	pts	dcxa lab dxa4 (in memory, 1 thread)	24123551	1.109	0.887	lossless	290.0
+RES	mix	pts	dcxa v2 ffmpeg 1 thread	23996629	2.432	2.351	lossless	290.0
+RES	mix	pts	dcxa v3 ffmpeg 1 thread	23989832	2.133	1.725	lossless	290.0
+RES	mix	pts	dcxa v3 refresh 256 ffmpeg 1 thread	24138337	1.963	1.537	lossless	290.0
+RES	mix	pts	dcxa v2 ffmpeg all threads	23996629	1.185	1.124	lossless	290.0
+RES	mix	pts	dcxa v3 ffmpeg all threads	23989832	0.946	0.845	lossless	290.0
+RES	mix	pts	dcxa v3 repeat ffmpeg 1 thread	23929815	28.086	1.759	lossless	290.0
+RES	mix	pts	dcxa v3 repeat ffmpeg all threads	23929815	11.030	0.880	lossless	290.0
+RES	mix	pts	dcxa v3 2^20 packets ffmpeg 1 thread	23960851	2.164	1.729	lossless	290.0
+RES	mix	pts	dcxa v3 ffmpeg AVX2 build 1 thread	23989832	1.980	1.535	lossless	290.0
+RES	mix	pts	dcxa v2 ffmpeg AVX2 build 1 thread	23996629	2.365	2.194	lossless	290.0
+RES	mix	pts	dcxa v3 order 32 long 256 ffmpeg 1 thread	23902611	7.470	7.159	lossless	290.0
+RES	mix	indian_kaathaadi	dcxa shipped K12 short32 long0	26682081	2.448	2.385	lossless	317.9
+RES	mix	indian_kaathaadi	dcxa v3 stepF K12 short32 long0	26682081	1.610	1.240	lossless	317.9
+RES	mix	indian_kaathaadi	dcxa lab dxa4 (in memory, 1 thread)	26895001	1.209	0.973	lossless	317.9
+RES	mix	indian_kaathaadi	dcxa v2 ffmpeg 1 thread	26683384	2.656	2.532	lossless	317.9
+RES	mix	indian_kaathaadi	dcxa v3 ffmpeg 1 thread	26680451	2.353	1.889	lossless	317.9
+RES	mix	indian_kaathaadi	dcxa v3 refresh 256 ffmpeg 1 thread	26753530	2.125	1.720	lossless	317.9
+RES	mix	indian_kaathaadi	dcxa v2 ffmpeg all threads	26683384	1.267	1.208	lossless	317.9
+RES	mix	indian_kaathaadi	dcxa v3 ffmpeg all threads	26680451	1.046	0.934	lossless	317.9
+RES	mix	indian_kaathaadi	dcxa v3 repeat ffmpeg 1 thread	26635092	32.507	1.966	lossless	317.9
+RES	mix	indian_kaathaadi	dcxa v3 repeat ffmpeg all threads	26635092	13.020	0.956	lossless	317.9
+RES	mix	indian_kaathaadi	dcxa v3 2^20 packets ffmpeg 1 thread	26647015	2.369	1.893	lossless	317.9
+RES	mix	indian_kaathaadi	dcxa v3 ffmpeg AVX2 build 1 thread	26680451	2.115	1.692	lossless	317.9
+RES	mix	indian_kaathaadi	dcxa v2 ffmpeg AVX2 build 1 thread	26683384	2.555	2.411	lossless	317.9
+RES	mix	indian_kaathaadi	dcxa v3 order 32 long 256 ffmpeg 1 thread	26304236	8.194	7.872	lossless	317.9
+RES	mix	reggae_delta	FLAC -5	1394639	0.039	0.029	lossless	17.5
+RES	mix	elechiphop_pr	FLAC -5	16462690	0.272	0.206	lossless	162.7
+RES	mix	elecpop_mckenzie	FLAC -5	16547467	0.282	0.219	lossless	175.9
+RES	mix	songwriter_signe	FLAC -5	17703687	0.282	0.223	lossless	177.4
+RES	mix	moos	FLAC -5	21133791	0.337	0.251	lossless	198.9
+RES	mix	indie_aljames	FLAC -5	23577083	0.323	0.252	lossless	200.5
+RES	mix	amc	FLAC -5	23925502	0.331	0.258	lossless	210.1
+RES	mix	atw	FLAC -5	20818299	0.333	0.266	lossless	211.1
+RES	mix	funk_raftmonk	FLAC -5	21878740	0.335	0.264	lossless	212.2
+RES	mix	pop_zeno	FLAC -5	24848665	0.384	0.298	lossless	234.4
+RES	mix	metal_timboz	FLAC -5	28171202	0.413	0.316	lossless	253.0
+RES	mix	blues_vane	FLAC -5	25568514	0.398	0.319	lossless	254.1
+RES	mix	rock_forkupines	FLAC -5	28274840	0.440	0.345	lossless	273.6
+RES	mix	hiphop_lcf	FLAC -5	29889783	0.450	0.354	lossless	281.6
+RES	mix	pts	FLAC -5	25708183	0.456	0.352	lossless	290.0
+RES	mix	indian_kaathaadi	FLAC -5	27560292	0.496	0.382	lossless	317.9
+RES	mix	reggae_delta	FLAC -8	1374708	0.086	0.031	lossless	17.5
+RES	mix	elechiphop_pr	FLAC -8	16343349	0.699	0.220	lossless	162.7
+RES	mix	elecpop_mckenzie	FLAC -8	16379032	0.727	0.235	lossless	175.9
+RES	mix	songwriter_signe	FLAC -8	17630853	0.724	0.232	lossless	177.4
+RES	mix	moos	FLAC -8	20638067	0.829	0.272	lossless	198.9
+RES	mix	indie_aljames	FLAC -8	23471951	0.798	0.267	lossless	200.5
+RES	mix	amc	FLAC -8	23832816	0.859	0.276	lossless	210.1
+RES	mix	atw	FLAC -8	20713374	0.865	0.277	lossless	211.1
+RES	mix	funk_raftmonk	FLAC -8	21799667	0.855	0.278	lossless	212.2
+RES	mix	pop_zeno	FLAC -8	24726568	0.933	0.311	lossless	234.4
+RES	mix	metal_timboz	FLAC -8	28058022	1.040	0.334	lossless	253.0
+RES	mix	blues_vane	FLAC -8	25438136	1.027	0.334	lossless	254.1
+RES	mix	rock_forkupines	FLAC -8	28119033	1.092	0.356	lossless	273.6
+RES	mix	hiphop_lcf	FLAC -8	29548203	1.138	0.370	lossless	281.6
+RES	mix	pts	FLAC -8	25134634	1.167	0.373	lossless	290.0
+RES	mix	indian_kaathaadi	FLAC -8	27365415	1.286	0.402	lossless	317.9
+RES	mix	reggae_delta	WavPack default	1427426	0.062	0.033	lossless	17.5
+RES	mix	elechiphop_pr	WavPack default	16305640	0.418	0.199	lossless	162.7
+RES	mix	elecpop_mckenzie	WavPack default	16476082	0.448	0.210	lossless	175.9
+RES	mix	songwriter_signe	WavPack default	17648366	0.458	0.212	lossless	177.4
+RES	mix	moos	WavPack default	20715788	0.499	0.236	lossless	198.9
+RES	mix	indie_aljames	WavPack default	23384546	0.514	0.239	lossless	200.5
+RES	mix	amc	WavPack default	23915924	0.535	0.250	lossless	210.1
+RES	mix	atw	WavPack default	20794420	0.529	0.248	lossless	211.1
+RES	mix	funk_raftmonk	WavPack default	21845734	0.526	0.251	lossless	212.2
+RES	mix	pop_zeno	WavPack default	24682522	0.581	0.273	lossless	234.4
+RES	mix	metal_timboz	WavPack default	28173382	0.653	0.292	lossless	253.0
+RES	mix	blues_vane	WavPack default	25394258	0.646	0.297	lossless	254.1
+RES	mix	rock_forkupines	WavPack default	28185978	0.678	0.318	lossless	273.6
+RES	mix	hiphop_lcf	WavPack default	29248632	0.710	0.333	lossless	281.6
+RES	mix	pts	WavPack default	24905018	0.724	0.340	lossless	290.0
+RES	mix	indian_kaathaadi	WavPack default	27716602	0.793	0.364	lossless	317.9
+RES	mix	reggae_delta	WavPack -h	1389854	0.084	0.042	lossless	17.5
+RES	mix	elechiphop_pr	WavPack -h	16184806	0.607	0.264	lossless	162.7
+RES	mix	elecpop_mckenzie	WavPack -h	16201316	0.667	0.284	lossless	175.9
+RES	mix	songwriter_signe	WavPack -h	17547142	0.660	0.285	lossless	177.4
+RES	mix	moos	WavPack -h	20372476	0.739	0.314	lossless	198.9
+RES	mix	indie_aljames	WavPack -h	23166144	0.742	0.323	lossless	200.5
+RES	mix	amc	WavPack -h	23686096	0.782	0.337	lossless	210.1
+RES	mix	atw	WavPack -h	20561976	0.787	0.334	lossless	211.1
+RES	mix	funk_raftmonk	WavPack -h	21696892	0.777	0.336	lossless	212.2
+RES	mix	pop_zeno	WavPack -h	24519830	0.860	0.370	lossless	234.4
+RES	mix	metal_timboz	WavPack -h	27994814	0.929	0.398	lossless	253.0
+RES	mix	blues_vane	WavPack -h	25204698	0.946	0.401	lossless	254.1
+RES	mix	rock_forkupines	WavPack -h	27923404	1.001	0.437	lossless	273.6
+RES	mix	hiphop_lcf	WavPack -h	29050546	1.049	0.447	lossless	281.6
+RES	mix	pts	WavPack -h	24545726	1.064	0.466	lossless	290.0
+RES	mix	indian_kaathaadi	WavPack -h	27390936	1.156	0.503	lossless	317.9
+RES	mix	reggae_delta	WavPack -hh	1377506	0.101	0.051	lossless	17.5
+RES	mix	elechiphop_pr	WavPack -hh	16058758	0.800	0.342	lossless	162.7
+RES	mix	elecpop_mckenzie	WavPack -hh	16090394	0.870	0.369	lossless	175.9
+RES	mix	songwriter_signe	WavPack -hh	17463482	0.870	0.372	lossless	177.4
+RES	mix	moos	WavPack -hh	20121912	0.974	0.406	lossless	198.9
+RES	mix	indie_aljames	WavPack -hh	23088706	0.977	0.420	lossless	200.5
+RES	mix	amc	WavPack -hh	23587380	1.038	0.449	lossless	210.1
+RES	mix	atw	WavPack -hh	20479496	1.026	0.438	lossless	211.1
+RES	mix	funk_raftmonk	WavPack -hh	21608880	1.043	0.449	lossless	212.2
+RES	mix	pop_zeno	WavPack -hh	24418336	1.145	0.491	lossless	234.4
+RES	mix	metal_timboz	WavPack -hh	27880942	1.246	0.527	lossless	253.0
+RES	mix	blues_vane	WavPack -hh	25125326	1.255	0.536	lossless	254.1
+RES	mix	rock_forkupines	WavPack -hh	27841808	1.321	0.572	lossless	273.6
+RES	mix	hiphop_lcf	WavPack -hh	28811578	1.385	0.588	lossless	281.6
+RES	mix	pts	WavPack -hh	24415652	1.412	0.612	lossless	290.0
+RES	mix	indian_kaathaadi	WavPack -hh	27262512	1.543	0.652	lossless	317.9
+RES	mix	reggae_delta	WavPack -hhx4	1360322	1.175	0.053	lossless	17.5
+RES	mix	elechiphop_pr	WavPack -hhx4	16018936	9.831	0.348	lossless	162.7
+RES	mix	elecpop_mckenzie	WavPack -hhx4	16006058	10.623	0.361	lossless	175.9
+RES	mix	songwriter_signe	WavPack -hhx4	17415632	10.474	0.360	lossless	177.4
+RES	mix	moos	WavPack -hhx4	20029298	12.005	0.433	lossless	198.9
+RES	mix	indie_aljames	WavPack -hhx4	23064652	11.927	0.419	lossless	200.5
+RES	mix	amc	WavPack -hhx4	23448432	12.525	0.416	lossless	210.1
+RES	mix	atw	WavPack -hhx4	20454240	12.413	0.426	lossless	211.1
+RES	mix	funk_raftmonk	WavPack -hhx4	21546746	12.504	0.420	lossless	212.2
+RES	mix	pop_zeno	WavPack -hhx4	24386228	13.835	0.489	lossless	234.4
+RES	mix	metal_timboz	WavPack -hhx4	27839480	14.739	0.506	lossless	253.0
+RES	mix	blues_vane	WavPack -hhx4	25081532	14.976	0.516	lossless	254.1
+RES	mix	rock_forkupines	WavPack -hhx4	27786456	16.001	0.550	lossless	273.6
+RES	mix	hiphop_lcf	WavPack -hhx4	28625050	16.942	0.581	lossless	281.6
+RES	mix	pts	WavPack -hhx4	24330070	17.325	0.587	lossless	290.0
+RES	mix	indian_kaathaadi	WavPack -hhx4	27122562	18.377	0.619	lossless	317.9
+RES	mix	reggae_delta	Monkey's Audio normal (-c2000)	1341536	0.091	0.088	lossless	17.5
+RES	mix	elechiphop_pr	Monkey's Audio normal (-c2000)	16009494	0.748	0.763	lossless	162.7
+RES	mix	elecpop_mckenzie	Monkey's Audio normal (-c2000)	15786204	0.825	0.836	lossless	175.9
+RES	mix	songwriter_signe	Monkey's Audio normal (-c2000)	17300688	0.823	0.848	lossless	177.4
+RES	mix	moos	Monkey's Audio normal (-c2000)	20024036	0.899	0.939	lossless	198.9
+RES	mix	indie_aljames	Monkey's Audio normal (-c2000)	22941592	0.936	0.974	lossless	200.5
+RES	mix	amc	Monkey's Audio normal (-c2000)	23301968	0.971	1.013	lossless	210.1
+RES	mix	atw	Monkey's Audio normal (-c2000)	20324460	0.961	0.990	lossless	211.1
+RES	mix	funk_raftmonk	Monkey's Audio normal (-c2000)	21481064	0.971	1.008	lossless	212.2
+RES	mix	pop_zeno	Monkey's Audio normal (-c2000)	24249528	1.075	1.106	lossless	234.4
+RES	mix	metal_timboz	Monkey's Audio normal (-c2000)	27634292	1.159	1.207	lossless	253.0
+RES	mix	blues_vane	Monkey's Audio normal (-c2000)	24801452	1.190	1.200	lossless	254.1
+RES	mix	rock_forkupines	Monkey's Audio normal (-c2000)	27631608	1.267	1.312	lossless	273.6
+RES	mix	hiphop_lcf	Monkey's Audio normal (-c2000)	28739992	1.329	1.355	lossless	281.6
+RES	mix	pts	Monkey's Audio normal (-c2000)	24111748	1.306	1.351	lossless	290.0
+RES	mix	indian_kaathaadi	Monkey's Audio normal (-c2000)	26738900	1.429	1.444	lossless	317.9
+RES	mix	reggae_delta	Monkey's Audio high (-c3000)	1332228	0.082	0.086	lossless	17.5
+RES	mix	elechiphop_pr	Monkey's Audio high (-c3000)	15977402	0.725	0.732	lossless	162.7
+RES	mix	elecpop_mckenzie	Monkey's Audio high (-c3000)	15651972	0.767	0.795	lossless	175.9
+RES	mix	songwriter_signe	Monkey's Audio high (-c3000)	17231112	0.772	0.811	lossless	177.4
+RES	mix	moos	Monkey's Audio high (-c3000)	19977268	0.852	0.890	lossless	198.9
+RES	mix	indie_aljames	Monkey's Audio high (-c3000)	22788676	0.875	0.911	lossless	200.5
+RES	mix	amc	Monkey's Audio high (-c3000)	23211316	0.922	0.956	lossless	210.1
+RES	mix	atw	Monkey's Audio high (-c3000)	20211392	0.918	0.954	lossless	211.1
+RES	mix	funk_raftmonk	Monkey's Audio high (-c3000)	21399328	0.922	0.951	lossless	212.2
+RES	mix	pop_zeno	Monkey's Audio high (-c3000)	24206004	1.039	1.052	lossless	234.4
+RES	mix	metal_timboz	Monkey's Audio high (-c3000)	27590228	1.094	1.126	lossless	253.0
+RES	mix	blues_vane	Monkey's Audio high (-c3000)	24654872	1.099	1.164	lossless	254.1
+RES	mix	rock_forkupines	Monkey's Audio high (-c3000)	27547348	1.173	1.223	lossless	273.6
+RES	mix	hiphop_lcf	Monkey's Audio high (-c3000)	28583412	1.249	1.267	lossless	281.6
+RES	mix	pts	Monkey's Audio high (-c3000)	24035440	1.252	1.284	lossless	290.0
+RES	mix	indian_kaathaadi	Monkey's Audio high (-c3000)	26303212	1.353	1.384	lossless	317.9
+RES	mix	reggae_delta	Monkey's Audio extra high (-c4000)	1308248	0.113	0.115	lossless	17.5
+RES	mix	elechiphop_pr	Monkey's Audio extra high (-c4000)	15837634	0.994	1.004	lossless	162.7
+RES	mix	elecpop_mckenzie	Monkey's Audio extra high (-c4000)	15443828	1.053	1.094	lossless	175.9
+RES	mix	songwriter_signe	Monkey's Audio extra high (-c4000)	17135136	1.068	1.107	lossless	177.4
+RES	mix	moos	Monkey's Audio extra high (-c4000)	19687356	1.249	1.251	lossless	198.9
+RES	mix	indie_aljames	Monkey's Audio extra high (-c4000)	22622440	1.229	1.270	lossless	200.5
+RES	mix	amc	Monkey's Audio extra high (-c4000)	23114036	1.305	1.326	lossless	210.1
+RES	mix	atw	Monkey's Audio extra high (-c4000)	19936296	1.273	1.313	lossless	211.1
+RES	mix	funk_raftmonk	Monkey's Audio extra high (-c4000)	21336748	1.298	1.307	lossless	212.2
+RES	mix	pop_zeno	Monkey's Audio extra high (-c4000)	24137628	1.416	1.467	lossless	234.4
+RES	mix	metal_timboz	Monkey's Audio extra high (-c4000)	27563912	1.523	1.579	lossless	253.0
+RES	mix	blues_vane	Monkey's Audio extra high (-c4000)	24442072	1.540	1.591	lossless	254.1
+RES	mix	rock_forkupines	Monkey's Audio extra high (-c4000)	27460428	1.648	1.681	lossless	273.6
+RES	mix	hiphop_lcf	Monkey's Audio extra high (-c4000)	28162500	1.717	1.752	lossless	281.6
+RES	mix	pts	Monkey's Audio extra high (-c4000)	23731724	1.791	1.750	lossless	290.0
+RES	mix	indian_kaathaadi	Monkey's Audio extra high (-c4000)	25917708	1.866	1.893	lossless	317.9
+RES	mix	reggae_delta	Monkey's Audio insane (-c5000)	1308860	0.234	0.225	lossless	17.5
+RES	mix	elechiphop_pr	Monkey's Audio insane (-c5000)	15902530	2.018	1.990	lossless	162.7
+RES	mix	elecpop_mckenzie	Monkey's Audio insane (-c5000)	15436636	2.185	2.164	lossless	175.9
+RES	mix	songwriter_signe	Monkey's Audio insane (-c5000)	17108744	2.216	2.171	lossless	177.4
+RES	mix	moos	Monkey's Audio insane (-c5000)	19676652	2.501	2.453	lossless	198.9
+RES	mix	indie_aljames	Monkey's Audio insane (-c5000)	22491760	2.522	2.496	lossless	200.5
+RES	mix	amc	Monkey's Audio insane (-c5000)	23101172	2.626	2.588	lossless	210.1
+RES	mix	atw	Monkey's Audio insane (-c5000)	19681980	2.652	2.612	lossless	211.1
+RES	mix	funk_raftmonk	Monkey's Audio insane (-c5000)	21302052	2.628	2.590	lossless	212.2
+RES	mix	pop_zeno	Monkey's Audio insane (-c5000)	24113820	2.908	2.890	lossless	234.4
+RES	mix	metal_timboz	Monkey's Audio insane (-c5000)	27470272	3.155	3.150	lossless	253.0
+RES	mix	blues_vane	Monkey's Audio insane (-c5000)	24339768	3.182	3.142	lossless	254.1
+RES	mix	rock_forkupines	Monkey's Audio insane (-c5000)	27402128	3.422	3.383	lossless	273.6
+RES	mix	hiphop_lcf	Monkey's Audio insane (-c5000)	28214044	3.574	3.498	lossless	281.6
+RES	mix	pts	Monkey's Audio insane (-c5000)	23710532	3.614	3.524	lossless	290.0
+RES	mix	indian_kaathaadi	Monkey's Audio insane (-c5000)	25841392	3.923	3.859	lossless	317.9
+
+==== MIXES (dcxa ffmpeg rows and the other tools: whole command-line runs with file reading and writing; lab rows: codec core in memory) (size vs dcxa version 2 in ffmpeg on the same files; speed = seconds of audio per second) ====
+codec                                          files        MB  vs dcxa    enc x    dec x lossless smaller than dcxa on
+dcxa shipped K12 short32 long0                    16    340.46   -0.01%    128.4    132.0    16/16         16/16
+dcxa v3 stepF K12 short32 long0                   16    340.46   -0.01%    197.4    256.1    16/16         16/16
+dcxa lab dxa4 (in memory, 1 thread)               16    342.09   +0.47%    257.8    324.0    16/16          1/16
+dcxa v2 ffmpeg 1 thread                           16    340.48   +0.00%    117.4    123.5    16/16          0/16
+dcxa v3 ffmpeg 1 thread                           16    340.45   -0.01%    133.6    166.8    16/16         16/16
+dcxa v3 refresh 256 ffmpeg 1 thread               16    341.50   +0.30%    146.4    185.7    16/16          0/16
+dcxa v2 ffmpeg all threads                        16    340.48   +0.00%    247.7    260.4    16/16          0/16
+dcxa v3 ffmpeg all threads                        16    340.45   -0.01%    296.9    334.2    16/16         16/16
+dcxa v3 repeat ffmpeg 1 thread                    16    338.46   -0.59%     10.2    161.2    16/16         16/16
+dcxa v3 repeat ffmpeg all threads                 16    338.46   -0.59%     24.7    324.0    16/16         16/16
+dcxa v3 2^20 packets ffmpeg 1 thread              16    340.10   -0.11%    132.1    166.1    16/16         16/16
+dcxa v3 ffmpeg AVX2 build 1 thread                16    340.45   -0.01%    146.0    185.8    16/16         16/16
+dcxa v2 ffmpeg AVX2 build 1 thread                16    340.48   +0.00%    122.5    131.0    16/16          0/16
+dcxa v3 order 32 long 256 ffmpeg 1 thread         16    338.73   -0.51%     38.6     40.3    16/16         16/16
+FLAC -5                                           16    353.46   +3.81%    622.9    800.9    16/16          0/16
+FLAC -8                                           16    350.57   +2.97%    245.7    760.0    16/16          0/16
+WavPack default                                   16    350.82   +3.04%    395.6    847.4    16/16          0/16
+WavPack -h                                        16    347.44   +2.04%    270.1    626.3    16/16          0/16
+WavPack -hh                                       16    345.63   +1.51%    204.1    477.4    16/16          0/16
+WavPack -hhx4                                     16    344.52   +1.19%     16.9    489.8    16/16          0/16
+Monkey's Audio normal (-c2000)                    16    342.42   +0.57%    217.2    211.2    16/16          0/16
+Monkey's Audio high (-c3000)                      16    340.70   +0.07%    230.0    222.7    16/16          7/16
+Monkey's Audio extra high (-c4000)                16    337.84   -0.77%    164.6    161.4    16/16         14/16
+Monkey's Audio insane (-c5000)                    16    337.10   -0.99%     80.0     81.2    16/16         15/16
+FILE stem.bass.reggae_delta: frames 770104 rate 44100
+RES	stem.bass	reggae_delta	dcxa v2 ffmpeg 1 thread	418084	0.155	0.146	lossless	17.5
+RES	stem.bass	reggae_delta	dcxa v3 ffmpeg 1 thread	416499	0.130	0.115	lossless	17.5
+RES	stem.bass	reggae_delta	dcxa v3 refresh 256 ffmpeg 1 thread	418303	0.120	0.106	lossless	17.5
+RES	stem.bass	reggae_delta	dcxa v2 ffmpeg all threads	418084	0.087	0.074	lossless	17.5
+RES	stem.bass	reggae_delta	dcxa v3 ffmpeg all threads	416499	0.086	0.070	lossless	17.5
+RES	stem.bass	reggae_delta	dcxa v3 repeat ffmpeg 1 thread	413029	1.413	0.127	lossless	17.5
+RES	stem.bass	reggae_delta	dcxa v3 repeat ffmpeg all threads	413029	1.419	0.123	lossless	17.5
+RES	stem.bass	reggae_delta	dcxa v3 2^20 packets ffmpeg 1 thread	412980	0.143	0.120	lossless	17.5
+RES	stem.bass	reggae_delta	dcxa v3 ffmpeg AVX2 build 1 thread	416499	0.123	0.106	lossless	17.5
+RES	stem.bass	reggae_delta	dcxa v2 ffmpeg AVX2 build 1 thread	418084	0.142	0.137	lossless	17.5
+RES	stem.bass	reggae_delta	FLAC -5	567096	0.034	0.026	lossless	17.5
+RES	stem.bass	reggae_delta	FLAC -8	566422	0.070	0.026	lossless	17.5
+RES	stem.bass	reggae_delta	WavPack default	675874	0.055	0.032	lossless	17.5
+RES	stem.bass	reggae_delta	WavPack -h	675268	0.079	0.043	lossless	17.5
+RES	stem.bass	reggae_delta	WavPack -hh	674746	0.099	0.051	lossless	17.5
+RES	stem.bass	reggae_delta	Monkey's Audio high (-c3000)	487556	0.078	0.084	lossless	17.5
+RES	stem.bass	reggae_delta	Monkey's Audio extra high (-c4000)	494800	0.120	0.119	lossless	17.5
+RES	stem.bass	reggae_delta	Monkey's Audio insane (-c5000)	499708	0.224	0.223	lossless	17.5
+FILE stem.drums.reggae_delta: frames 770104 rate 44100
+RES	stem.drums	reggae_delta	dcxa v2 ffmpeg 1 thread	1081763	0.159	0.150	lossless	17.5
+RES	stem.drums	reggae_delta	dcxa v3 ffmpeg 1 thread	1080437	0.143	0.119	lossless	17.5
+RES	stem.drums	reggae_delta	dcxa v3 refresh 256 ffmpeg 1 thread	1084472	0.132	0.109	lossless	17.5
+RES	stem.drums	reggae_delta	dcxa v2 ffmpeg all threads	1081763	0.088	0.078	lossless	17.5
+RES	stem.drums	reggae_delta	dcxa v3 ffmpeg all threads	1080437	0.091	0.070	lossless	17.5
+RES	stem.drums	reggae_delta	dcxa v3 repeat ffmpeg 1 thread	1070910	1.437	0.129	lossless	17.5
+RES	stem.drums	reggae_delta	dcxa v3 repeat ffmpeg all threads	1070910	1.442	0.128	lossless	17.5
+RES	stem.drums	reggae_delta	dcxa v3 2^20 packets ffmpeg 1 thread	1076191	0.169	0.125	lossless	17.5
+RES	stem.drums	reggae_delta	dcxa v3 ffmpeg AVX2 build 1 thread	1080437	0.135	0.110	lossless	17.5
+RES	stem.drums	reggae_delta	dcxa v2 ffmpeg AVX2 build 1 thread	1081763	0.154	0.146	lossless	17.5
+RES	stem.drums	reggae_delta	FLAC -5	1172427	0.036	0.028	lossless	17.5
+RES	stem.drums	reggae_delta	FLAC -8	1145144	0.085	0.031	lossless	17.5
+RES	stem.drums	reggae_delta	WavPack default	1241842	0.056	0.033	lossless	17.5
+RES	stem.drums	reggae_delta	WavPack -h	1188862	0.083	0.041	lossless	17.5
+RES	stem.drums	reggae_delta	WavPack -hh	1168726	0.102	0.051	lossless	17.5
+RES	stem.drums	reggae_delta	Monkey's Audio high (-c3000)	1111816	0.080	0.085	lossless	17.5
+RES	stem.drums	reggae_delta	Monkey's Audio extra high (-c4000)	1074736	0.112	0.113	lossless	17.5
+RES	stem.drums	reggae_delta	Monkey's Audio insane (-c5000)	1070232	0.226	0.227	lossless	17.5
+FILE stem.other.reggae_delta: frames 770104 rate 44100
+RES	stem.other	reggae_delta	dcxa v2 ffmpeg 1 thread	556357	0.153	0.147	lossless	17.5
+RES	stem.other	reggae_delta	dcxa v3 ffmpeg 1 thread	554616	0.134	0.118	lossless	17.5
+RES	stem.other	reggae_delta	dcxa v3 refresh 256 ffmpeg 1 thread	557749	0.123	0.105	lossless	17.5
+RES	stem.other	reggae_delta	dcxa v2 ffmpeg all threads	556357	0.093	0.076	lossless	17.5
+RES	stem.other	reggae_delta	dcxa v3 ffmpeg all threads	554616	0.075	0.069	lossless	17.5
+RES	stem.other	reggae_delta	dcxa v3 repeat ffmpeg 1 thread	550746	1.418	0.126	lossless	17.5
+RES	stem.other	reggae_delta	dcxa v3 repeat ffmpeg all threads	550746	1.425	0.130	lossless	17.5
+RES	stem.other	reggae_delta	dcxa v3 2^20 packets ffmpeg 1 thread	552069	0.159	0.130	lossless	17.5
+RES	stem.other	reggae_delta	dcxa v3 ffmpeg AVX2 build 1 thread	554616	0.132	0.123	lossless	17.5
+RES	stem.other	reggae_delta	dcxa v2 ffmpeg AVX2 build 1 thread	556357	0.150	0.148	lossless	17.5
+RES	stem.other	reggae_delta	FLAC -5	644395	0.036	0.027	lossless	17.5
+RES	stem.other	reggae_delta	FLAC -8	635768	0.074	0.028	lossless	17.5
+RES	stem.other	reggae_delta	WavPack default	653928	0.071	0.038	lossless	17.5
+RES	stem.other	reggae_delta	WavPack -h	651348	0.085	0.042	lossless	17.5
+RES	stem.other	reggae_delta	WavPack -hh	652634	0.120	0.060	lossless	17.5
+RES	stem.other	reggae_delta	Monkey's Audio high (-c3000)	598032	0.082	0.113	lossless	17.5
+RES	stem.other	reggae_delta	Monkey's Audio extra high (-c4000)	595956	0.150	0.117	lossless	17.5
+RES	stem.other	reggae_delta	Monkey's Audio insane (-c5000)	596632	0.226	0.227	lossless	17.5
+FILE stem.vocals.reggae_delta: frames 770104 rate 44100
+RES	stem.vocals	reggae_delta	dcxa v2 ffmpeg 1 thread	938285	0.157	0.151	lossless	17.5
+RES	stem.vocals	reggae_delta	dcxa v3 ffmpeg 1 thread	937383	0.143	0.117	lossless	17.5
+RES	stem.vocals	reggae_delta	dcxa v3 refresh 256 ffmpeg 1 thread	940317	0.129	0.108	lossless	17.5
+RES	stem.vocals	reggae_delta	dcxa v2 ffmpeg all threads	938285	0.094	0.105	lossless	17.5
+RES	stem.vocals	reggae_delta	dcxa v3 ffmpeg all threads	937383	0.122	0.082	lossless	17.5
+RES	stem.vocals	reggae_delta	dcxa v3 repeat ffmpeg 1 thread	934298	1.471	0.128	lossless	17.5
+RES	stem.vocals	reggae_delta	dcxa v3 repeat ffmpeg all threads	934298	1.548	0.130	lossless	17.5
+RES	stem.vocals	reggae_delta	dcxa v3 2^20 packets ffmpeg 1 thread	934061	0.173	0.124	lossless	17.5
+RES	stem.vocals	reggae_delta	dcxa v3 ffmpeg AVX2 build 1 thread	937383	0.142	0.119	lossless	17.5
+RES	stem.vocals	reggae_delta	dcxa v2 ffmpeg AVX2 build 1 thread	938285	0.189	0.143	lossless	17.5
+RES	stem.vocals	reggae_delta	FLAC -5	1015067	0.036	0.027	lossless	17.5
+RES	stem.vocals	reggae_delta	FLAC -8	1001372	0.079	0.029	lossless	17.5
+RES	stem.vocals	reggae_delta	WavPack default	1026056	0.066	0.037	lossless	17.5
+RES	stem.vocals	reggae_delta	WavPack -h	1015032	0.098	0.046	lossless	17.5
+RES	stem.vocals	reggae_delta	WavPack -hh	1004658	0.132	0.056	lossless	17.5
+RES	stem.vocals	reggae_delta	Monkey's Audio high (-c3000)	974372	0.083	0.088	lossless	17.5
+RES	stem.vocals	reggae_delta	Monkey's Audio extra high (-c4000)	959900	0.112	0.118	lossless	17.5
+RES	stem.vocals	reggae_delta	Monkey's Audio insane (-c5000)	963640	0.237	0.231	lossless	17.5
+stems done for 1 songs, t=3467s
+FILE stem.bass.elechiphop_pr: frames 7175168 rate 44100
+RES	stem.bass	elechiphop_pr	dcxa v2 ffmpeg 1 thread	5297964	1.408	1.277	lossless	162.7
+RES	stem.bass	elechiphop_pr	dcxa v3 ffmpeg 1 thread	5299542	1.272	1.017	lossless	162.7
+RES	stem.bass	elechiphop_pr	dcxa v3 refresh 256 ffmpeg 1 thread	5344687	1.117	0.912	lossless	162.7
+RES	stem.bass	elechiphop_pr	dcxa v2 ffmpeg all threads	5297964	0.763	0.743	lossless	162.7
+RES	stem.bass	elechiphop_pr	dcxa v3 ffmpeg all threads	5299542	0.685	0.662	lossless	162.7
+RES	stem.bass	elechiphop_pr	dcxa v3 repeat ffmpeg 1 thread	5225796	17.537	1.027	lossless	162.7
+RES	stem.bass	elechiphop_pr	dcxa v3 repeat ffmpeg all threads	5225796	8.955	0.653	lossless	162.7
+RES	stem.bass	elechiphop_pr	dcxa v3 2^20 packets ffmpeg 1 thread	5271815	1.189	1.013	lossless	162.7
+RES	stem.bass	elechiphop_pr	dcxa v3 ffmpeg AVX2 build 1 thread	5299542	1.104	0.921	lossless	162.7
+RES	stem.bass	elechiphop_pr	dcxa v2 ffmpeg AVX2 build 1 thread	5297964	1.307	1.219	lossless	162.7
+RES	stem.bass	elechiphop_pr	FLAC -5	5844031	0.273	0.188	lossless	162.7
+RES	stem.bass	elechiphop_pr	FLAC -8	5763580	0.598	0.190	lossless	162.7
+RES	stem.bass	elechiphop_pr	WavPack default	6473580	0.398	0.195	lossless	162.7
+RES	stem.bass	elechiphop_pr	WavPack -h	6306582	0.595	0.285	lossless	162.7
+RES	stem.bass	elechiphop_pr	WavPack -hh	6315476	0.801	0.355	lossless	162.7
+RES	stem.bass	elechiphop_pr	Monkey's Audio high (-c3000)	6257584	0.655	0.669	lossless	162.7
+RES	stem.bass	elechiphop_pr	Monkey's Audio extra high (-c4000)	6231392	0.932	0.938	lossless	162.7
+RES	stem.bass	elechiphop_pr	Monkey's Audio insane (-c5000)	6279696	1.982	1.928	lossless	162.7
+FILE stem.drums.elechiphop_pr: frames 7175168 rate 44100
+RES	stem.drums	elechiphop_pr	dcxa v2 ffmpeg 1 thread	14963010	1.390	1.298	lossless	162.7
+RES	stem.drums	elechiphop_pr	dcxa v3 ffmpeg 1 thread	14961562	1.230	0.977	lossless	162.7
+RES	stem.drums	elechiphop_pr	dcxa v3 refresh 256 ffmpeg 1 thread	15081479	1.115	0.883	lossless	162.7
+RES	stem.drums	elechiphop_pr	dcxa v2 ffmpeg all threads	14963010	0.654	0.636	lossless	162.7
+RES	stem.drums	elechiphop_pr	dcxa v3 ffmpeg all threads	14961562	0.565	0.504	lossless	162.7
+RES	stem.drums	elechiphop_pr	dcxa v3 repeat ffmpeg 1 thread	14622595	17.616	1.024	lossless	162.7
+RES	stem.drums	elechiphop_pr	dcxa v3 repeat ffmpeg all threads	14622595	6.972	0.537	lossless	162.7
+RES	stem.drums	elechiphop_pr	dcxa v3 2^20 packets ffmpeg 1 thread	14946119	1.232	0.991	lossless	162.7
+RES	stem.drums	elechiphop_pr	dcxa v3 ffmpeg AVX2 build 1 thread	14961562	1.100	0.892	lossless	162.7
+RES	stem.drums	elechiphop_pr	dcxa v2 ffmpeg AVX2 build 1 thread	14963010	1.329	1.222	lossless	162.7
+RES	stem.drums	elechiphop_pr	FLAC -5	15683066	0.264	0.206	lossless	162.7
+RES	stem.drums	elechiphop_pr	FLAC -8	15541046	0.669	0.218	lossless	162.7
+RES	stem.drums	elechiphop_pr	WavPack default	15492516	0.419	0.197	lossless	162.7
+RES	stem.drums	elechiphop_pr	WavPack -h	15361802	0.611	0.262	lossless	162.7
+RES	stem.drums	elechiphop_pr	WavPack -hh	15254860	0.813	0.347	lossless	162.7
+RES	stem.drums	elechiphop_pr	Monkey's Audio high (-c3000)	15255850	0.706	0.741	lossless	162.7
+RES	stem.drums	elechiphop_pr	Monkey's Audio extra high (-c4000)	15087214	0.992	1.010	lossless	162.7
+RES	stem.drums	elechiphop_pr	Monkey's Audio insane (-c5000)	15169790	2.043	2.023	lossless	162.7
+FILE stem.other.elechiphop_pr: frames 7175168 rate 44100
+RES	stem.other	elechiphop_pr	dcxa v2 ffmpeg 1 thread	7928068	1.308	1.215	lossless	162.7
+RES	stem.other	elechiphop_pr	dcxa v3 ffmpeg 1 thread	7927293	1.139	0.962	lossless	162.7
+RES	stem.other	elechiphop_pr	dcxa v3 refresh 256 ffmpeg 1 thread	7976692	1.045	0.860	lossless	162.7
+RES	stem.other	elechiphop_pr	dcxa v2 ffmpeg all threads	7928068	0.603	0.580	lossless	162.7
+RES	stem.other	elechiphop_pr	dcxa v3 ffmpeg all threads	7927293	0.515	0.489	lossless	162.7
+RES	stem.other	elechiphop_pr	dcxa v3 repeat ffmpeg 1 thread	7652248	16.838	1.013	lossless	162.7
+RES	stem.other	elechiphop_pr	dcxa v3 repeat ffmpeg all threads	7652248	6.947	0.515	lossless	162.7
+RES	stem.other	elechiphop_pr	dcxa v3 2^20 packets ffmpeg 1 thread	7908324	1.150	0.975	lossless	162.7
+RES	stem.other	elechiphop_pr	dcxa v3 ffmpeg AVX2 build 1 thread	7927293	1.058	0.898	lossless	162.7
+RES	stem.other	elechiphop_pr	dcxa v2 ffmpeg AVX2 build 1 thread	7928068	1.259	1.182	lossless	162.7
+RES	stem.other	elechiphop_pr	FLAC -5	8560969	0.257	0.201	lossless	162.7
+RES	stem.other	elechiphop_pr	FLAC -8	8489441	0.651	0.202	lossless	162.7
+RES	stem.other	elechiphop_pr	WavPack default	8743056	0.401	0.195	lossless	162.7
+RES	stem.other	elechiphop_pr	WavPack -h	8538430	0.600	0.263	lossless	162.7
+RES	stem.other	elechiphop_pr	WavPack -hh	8489354	0.793	0.344	lossless	162.7
+RES	stem.other	elechiphop_pr	Monkey's Audio high (-c3000)	8326102	0.667	0.689	lossless	162.7
+RES	stem.other	elechiphop_pr	Monkey's Audio extra high (-c4000)	8203682	0.950	0.938	lossless	162.7
+RES	stem.other	elechiphop_pr	Monkey's Audio insane (-c5000)	8179146	2.023	1.940	lossless	162.7
+FILE stem.vocals.elechiphop_pr: frames 7175168 rate 44100
+RES	stem.vocals	elechiphop_pr	dcxa v2 ffmpeg 1 thread	6053387	1.260	1.200	lossless	162.7
+RES	stem.vocals	elechiphop_pr	dcxa v3 ffmpeg 1 thread	6061459	1.094	0.958	lossless	162.7
+RES	stem.vocals	elechiphop_pr	dcxa v3 refresh 256 ffmpeg 1 thread	6074804	1.009	0.851	lossless	162.7
+RES	stem.vocals	elechiphop_pr	dcxa v2 ffmpeg all threads	6053387	0.618	0.586	lossless	162.7
+RES	stem.vocals	elechiphop_pr	dcxa v3 ffmpeg all threads	6061459	0.493	0.466	lossless	162.7
+RES	stem.vocals	elechiphop_pr	dcxa v3 repeat ffmpeg 1 thread	5908457	17.175	0.974	lossless	162.7
+RES	stem.vocals	elechiphop_pr	dcxa v3 repeat ffmpeg all threads	5908457	7.199	0.505	lossless	162.7
+RES	stem.vocals	elechiphop_pr	dcxa v3 2^20 packets ffmpeg 1 thread	6039955	1.121	0.960	lossless	162.7
+RES	stem.vocals	elechiphop_pr	dcxa v3 ffmpeg AVX2 build 1 thread	6061459	1.065	0.852	lossless	162.7
+RES	stem.vocals	elechiphop_pr	dcxa v2 ffmpeg AVX2 build 1 thread	6053387	1.222	1.154	lossless	162.7
+RES	stem.vocals	elechiphop_pr	FLAC -5	6647460	0.247	0.182	lossless	162.7
+RES	stem.vocals	elechiphop_pr	FLAC -8	6587121	0.605	0.199	lossless	162.7
+RES	stem.vocals	elechiphop_pr	WavPack default	7010928	0.402	0.192	lossless	162.7
+RES	stem.vocals	elechiphop_pr	WavPack -h	6865686	0.586	0.267	lossless	162.7
+RES	stem.vocals	elechiphop_pr	WavPack -hh	6864566	0.778	0.355	lossless	162.7
+RES	stem.vocals	elechiphop_pr	Monkey's Audio high (-c3000)	6903976	0.660	0.688	lossless	162.7
+RES	stem.vocals	elechiphop_pr	Monkey's Audio extra high (-c4000)	6879428	0.935	0.972	lossless	162.7
+RES	stem.vocals	elechiphop_pr	Monkey's Audio insane (-c5000)	6899016	2.007	1.919	lossless	162.7
+stems done for 2 songs, t=3798s
+FILE stem.bass.elecpop_mckenzie: frames 7755103 rate 44100
+RES	stem.bass	elecpop_mckenzie	dcxa v2 ffmpeg 1 thread	2545270	1.737	1.744	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	dcxa v3 ffmpeg 1 thread	2534205	1.102	1.001	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	dcxa v3 refresh 256 ffmpeg 1 thread	2550565	0.996	0.891	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	dcxa v2 ffmpeg all threads	2545270	0.782	0.762	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	dcxa v3 ffmpeg all threads	2534205	0.536	0.528	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	dcxa v3 repeat ffmpeg 1 thread	2495752	17.133	1.017	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	dcxa v3 repeat ffmpeg all threads	2495752	7.092	0.533	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	dcxa v3 2^20 packets ffmpeg 1 thread	2495606	1.128	1.006	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	dcxa v3 ffmpeg AVX2 build 1 thread	2534205	1.018	0.902	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	dcxa v2 ffmpeg AVX2 build 1 thread	2545270	1.715	1.735	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	FLAC -5	3419391	0.227	0.150	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	FLAC -8	3400901	0.458	0.152	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	WavPack default	4224110	0.295	0.150	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	WavPack -h	4184596	0.446	0.208	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	WavPack -hh	4144646	0.579	0.261	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	Monkey's Audio high (-c3000)	2938976	0.467	0.507	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	Monkey's Audio extra high (-c4000)	3000540	0.676	0.735	lossless	175.9
+RES	stem.bass	elecpop_mckenzie	Monkey's Audio insane (-c5000)	3138604	1.486	1.453	lossless	175.9
+FILE stem.drums.elecpop_mckenzie: frames 7755103 rate 44100
+RES	stem.drums	elecpop_mckenzie	dcxa v2 ffmpeg 1 thread	12357573	1.711	1.679	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	dcxa v3 ffmpeg 1 thread	12356209	1.250	1.037	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	dcxa v3 refresh 256 ffmpeg 1 thread	12413527	1.155	0.952	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	dcxa v2 ffmpeg all threads	12357573	0.739	0.764	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	dcxa v3 ffmpeg all threads	12356209	0.575	0.537	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	dcxa v3 repeat ffmpeg 1 thread	12025308	16.436	1.070	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	dcxa v3 repeat ffmpeg all threads	12025308	6.817	0.540	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	dcxa v3 2^20 packets ffmpeg 1 thread	12343071	1.297	1.071	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	dcxa v3 ffmpeg AVX2 build 1 thread	12356209	1.181	0.943	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	dcxa v2 ffmpeg AVX2 build 1 thread	12357573	1.669	1.624	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	FLAC -5	13109791	0.268	0.196	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	FLAC -8	12878656	0.639	0.209	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	WavPack default	13269828	0.368	0.177	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	WavPack -h	13004782	0.526	0.236	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	WavPack -hh	12822274	0.694	0.314	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	Monkey's Audio high (-c3000)	12392380	0.624	0.645	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	Monkey's Audio extra high (-c4000)	12237560	0.851	0.899	lossless	175.9
+RES	stem.drums	elecpop_mckenzie	Monkey's Audio insane (-c5000)	12459384	1.860	1.844	lossless	175.9
+FILE stem.other.elecpop_mckenzie: frames 7755103 rate 44100
+RES	stem.other	elecpop_mckenzie	dcxa v2 ffmpeg 1 thread	9100323	1.413	1.345	lossless	175.9
+RES	stem.other	elecpop_mckenzie	dcxa v3 ffmpeg 1 thread	9092116	1.237	1.045	lossless	175.9
+RES	stem.other	elecpop_mckenzie	dcxa v3 refresh 256 ffmpeg 1 thread	9156448	1.136	0.944	lossless	175.9
+RES	stem.other	elecpop_mckenzie	dcxa v2 ffmpeg all threads	9100323	0.654	0.652	lossless	175.9
+RES	stem.other	elecpop_mckenzie	dcxa v3 ffmpeg all threads	9092116	0.573	0.531	lossless	175.9
+RES	stem.other	elecpop_mckenzie	dcxa v3 repeat ffmpeg 1 thread	9058226	17.953	1.080	lossless	175.9
+RES	stem.other	elecpop_mckenzie	dcxa v3 repeat ffmpeg all threads	9058226	6.917	0.552	lossless	175.9
+RES	stem.other	elecpop_mckenzie	dcxa v3 2^20 packets ffmpeg 1 thread	9059168	1.245	1.057	lossless	175.9
+RES	stem.other	elecpop_mckenzie	dcxa v3 ffmpeg AVX2 build 1 thread	9092116	1.150	0.957	lossless	175.9
+RES	stem.other	elecpop_mckenzie	dcxa v2 ffmpeg AVX2 build 1 thread	9100323	1.367	1.287	lossless	175.9
+RES	stem.other	elecpop_mckenzie	FLAC -5	9745013	0.278	0.207	lossless	175.9
+RES	stem.other	elecpop_mckenzie	FLAC -8	9691193	0.693	0.215	lossless	175.9
+RES	stem.other	elecpop_mckenzie	WavPack default	9818000	0.435	0.209	lossless	175.9
+RES	stem.other	elecpop_mckenzie	WavPack -h	9595998	0.643	0.299	lossless	175.9
+RES	stem.other	elecpop_mckenzie	WavPack -hh	9568738	0.854	0.383	lossless	175.9
+RES	stem.other	elecpop_mckenzie	Monkey's Audio high (-c3000)	9137648	0.743	0.756	lossless	175.9
+RES	stem.other	elecpop_mckenzie	Monkey's Audio extra high (-c4000)	8858320	1.033	1.022	lossless	175.9
+RES	stem.other	elecpop_mckenzie	Monkey's Audio insane (-c5000)	8702988	2.162	2.103	lossless	175.9
+FILE stem.vocals.elecpop_mckenzie: frames 7755103 rate 44100
+RES	stem.vocals	elecpop_mckenzie	dcxa v2 ffmpeg 1 thread	8310655	1.759	1.725	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	dcxa v3 ffmpeg 1 thread	8282829	1.207	1.033	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	dcxa v3 refresh 256 ffmpeg 1 thread	8300408	1.110	0.928	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	dcxa v2 ffmpeg all threads	8310655	0.786	0.781	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	dcxa v3 ffmpeg all threads	8282829	0.565	0.518	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	dcxa v3 repeat ffmpeg 1 thread	8256616	17.933	2.099	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	dcxa v3 repeat ffmpeg all threads	8256616	7.112	1.050	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	dcxa v3 2^20 packets ffmpeg 1 thread	8258464	2.292	2.081	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	dcxa v3 ffmpeg AVX2 build 1 thread	8282829	1.117	0.946	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	dcxa v2 ffmpeg AVX2 build 1 thread	8310655	1.701	1.669	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	FLAC -5	8770334	0.252	0.179	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	FLAC -8	8679968	0.584	0.191	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	WavPack default	8814852	0.346	0.166	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	WavPack -h	8745070	0.490	0.217	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	WavPack -hh	8672102	0.641	0.285	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	Monkey's Audio high (-c3000)	8413464	0.575	0.588	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	Monkey's Audio extra high (-c4000)	8506064	0.833	0.859	lossless	175.9
+RES	stem.vocals	elecpop_mckenzie	Monkey's Audio insane (-c5000)	9248372	2.107	2.029	lossless	175.9
+stems done for 3 songs, t=4167s
+FILE stem.bass.songwriter_signe: frames 7823222 rate 44100
+RES	stem.bass	songwriter_signe	dcxa v2 ffmpeg 1 thread	4000841	1.499	1.456	lossless	177.4
+RES	stem.bass	songwriter_signe	dcxa v3 ffmpeg 1 thread	3994609	1.147	1.018	lossless	177.4
+RES	stem.bass	songwriter_signe	dcxa v3 refresh 256 ffmpeg 1 thread	4017137	1.033	0.910	lossless	177.4
+RES	stem.bass	songwriter_signe	dcxa v2 ffmpeg all threads	4000841	0.680	0.680	lossless	177.4
+RES	stem.bass	songwriter_signe	dcxa v3 ffmpeg all threads	3994609	0.550	0.527	lossless	177.4
+RES	stem.bass	songwriter_signe	dcxa v3 repeat ffmpeg 1 thread	3960307	17.650	1.351	lossless	177.4
+RES	stem.bass	songwriter_signe	dcxa v3 repeat ffmpeg all threads	3960307	7.316	0.817	lossless	177.4
+RES	stem.bass	songwriter_signe	dcxa v3 2^20 packets ffmpeg 1 thread	3960960	1.459	1.334	lossless	177.4
+RES	stem.bass	songwriter_signe	dcxa v3 ffmpeg AVX2 build 1 thread	3994609	1.064	0.932	lossless	177.4
+RES	stem.bass	songwriter_signe	dcxa v2 ffmpeg AVX2 build 1 thread	4000841	1.467	1.427	lossless	177.4
+RES	stem.bass	songwriter_signe	FLAC -5	4943224	0.252	0.179	lossless	177.4
+RES	stem.bass	songwriter_signe	FLAC -8	4844520	0.602	0.190	lossless	177.4
+RES	stem.bass	songwriter_signe	WavPack default	5367310	0.368	0.181	lossless	177.4
+RES	stem.bass	songwriter_signe	WavPack -h	5371944	0.550	0.258	lossless	177.4
+RES	stem.bass	songwriter_signe	WavPack -hh	5408112	0.731	0.342	lossless	177.4
+RES	stem.bass	songwriter_signe	Monkey's Audio high (-c3000)	4718548	0.608	0.650	lossless	177.4
+RES	stem.bass	songwriter_signe	Monkey's Audio extra high (-c4000)	4814648	0.896	0.965	lossless	177.4
+RES	stem.bass	songwriter_signe	Monkey's Audio insane (-c5000)	5196424	2.103	2.056	lossless	177.4
+FILE stem.drums.songwriter_signe: frames 7823222 rate 44100
+RES	stem.drums	songwriter_signe	dcxa v2 ffmpeg 1 thread	13878508	1.534	1.466	lossless	177.4
+RES	stem.drums	songwriter_signe	dcxa v3 ffmpeg 1 thread	13873321	1.276	1.046	lossless	177.4
+RES	stem.drums	songwriter_signe	dcxa v3 refresh 256 ffmpeg 1 thread	13900673	1.166	0.957	lossless	177.4
+RES	stem.drums	songwriter_signe	dcxa v2 ffmpeg all threads	13878508	0.716	0.675	lossless	177.4
+RES	stem.drums	songwriter_signe	dcxa v3 ffmpeg all threads	13873321	0.596	0.535	lossless	177.4
+RES	stem.drums	songwriter_signe	dcxa v3 repeat ffmpeg 1 thread	13595545	17.762	1.369	lossless	177.4
+RES	stem.drums	songwriter_signe	dcxa v3 repeat ffmpeg all threads	13595545	7.181	0.728	lossless	177.4
+RES	stem.drums	songwriter_signe	dcxa v3 2^20 packets ffmpeg 1 thread	13855893	1.576	1.330	lossless	177.4
+RES	stem.drums	songwriter_signe	dcxa v3 ffmpeg AVX2 build 1 thread	13873321	1.177	0.942	lossless	177.4
+RES	stem.drums	songwriter_signe	dcxa v2 ffmpeg AVX2 build 1 thread	13878508	1.481	1.399	lossless	177.4
+RES	stem.drums	songwriter_signe	FLAC -5	14384295	0.274	0.209	lossless	177.4
+RES	stem.drums	songwriter_signe	FLAC -8	14301426	0.683	0.222	lossless	177.4
+RES	stem.drums	songwriter_signe	WavPack default	14353816	0.417	0.202	lossless	177.4
+RES	stem.drums	songwriter_signe	WavPack -h	14278326	0.627	0.279	lossless	177.4
+RES	stem.drums	songwriter_signe	WavPack -hh	14233456	0.815	0.356	lossless	177.4
+RES	stem.drums	songwriter_signe	Monkey's Audio high (-c3000)	14007340	0.786	0.752	lossless	177.4
+RES	stem.drums	songwriter_signe	Monkey's Audio extra high (-c4000)	14083460	1.039	1.075	lossless	177.4
+RES	stem.drums	songwriter_signe	Monkey's Audio insane (-c5000)	14341468	2.215	2.150	lossless	177.4
+FILE stem.other.songwriter_signe: frames 7823222 rate 44100
+RES	stem.other	songwriter_signe	dcxa v2 ffmpeg 1 thread	10845770	1.436	1.356	lossless	177.4
+RES	stem.other	songwriter_signe	dcxa v3 ffmpeg 1 thread	10840738	1.254	1.045	lossless	177.4
+RES	stem.other	songwriter_signe	dcxa v3 refresh 256 ffmpeg 1 thread	10868532	1.168	0.934	lossless	177.4
+RES	stem.other	songwriter_signe	dcxa v2 ffmpeg all threads	10845770	0.644	0.661	lossless	177.4
+RES	stem.other	songwriter_signe	dcxa v3 ffmpeg all threads	10840738	0.578	0.533	lossless	177.4
+RES	stem.other	songwriter_signe	dcxa v3 repeat ffmpeg 1 thread	10788659	17.168	1.094	lossless	177.4
+RES	stem.other	songwriter_signe	dcxa v3 repeat ffmpeg all threads	10788659	7.049	0.553	lossless	177.4
+RES	stem.other	songwriter_signe	dcxa v3 2^20 packets ffmpeg 1 thread	10812084	1.281	1.072	lossless	177.4
+RES	stem.other	songwriter_signe	dcxa v3 ffmpeg AVX2 build 1 thread	10840738	1.177	0.954	lossless	177.4
+RES	stem.other	songwriter_signe	dcxa v2 ffmpeg AVX2 build 1 thread	10845770	1.373	1.290	lossless	177.4
+RES	stem.other	songwriter_signe	FLAC -5	11534227	0.282	0.214	lossless	177.4
+RES	stem.other	songwriter_signe	FLAC -8	11446212	0.713	0.224	lossless	177.4
+RES	stem.other	songwriter_signe	WavPack default	11859806	0.444	0.207	lossless	177.4
+RES	stem.other	songwriter_signe	WavPack -h	11604006	0.653	0.289	lossless	177.4
+RES	stem.other	songwriter_signe	WavPack -hh	11479686	0.860	0.383	lossless	177.4
+RES	stem.other	songwriter_signe	Monkey's Audio high (-c3000)	11091836	0.737	0.774	lossless	177.4
+RES	stem.other	songwriter_signe	Monkey's Audio extra high (-c4000)	10931176	1.038	1.064	lossless	177.4
+RES	stem.other	songwriter_signe	Monkey's Audio insane (-c5000)	10895416	2.185	2.108	lossless	177.4
+FILE stem.vocals.songwriter_signe: frames 7823222 rate 44100
+RES	stem.vocals	songwriter_signe	dcxa v2 ffmpeg 1 thread	12129618	1.423	1.346	lossless	177.4
+RES	stem.vocals	songwriter_signe	dcxa v3 ffmpeg 1 thread	12125927	1.269	1.045	lossless	177.4
+RES	stem.vocals	songwriter_signe	dcxa v3 refresh 256 ffmpeg 1 thread	12153369	1.189	0.951	lossless	177.4
+RES	stem.vocals	songwriter_signe	dcxa v2 ffmpeg all threads	12129618	0.674	0.663	lossless	177.4
+RES	stem.vocals	songwriter_signe	dcxa v3 ffmpeg all threads	12125927	0.586	0.525	lossless	177.4
+RES	stem.vocals	songwriter_signe	dcxa v3 repeat ffmpeg 1 thread	12078689	18.009	1.081	lossless	177.4
+RES	stem.vocals	songwriter_signe	dcxa v3 repeat ffmpeg all threads	12078689	7.542	0.558	lossless	177.4
+RES	stem.vocals	songwriter_signe	dcxa v3 2^20 packets ffmpeg 1 thread	12103288	1.299	1.057	lossless	177.4
+RES	stem.vocals	songwriter_signe	dcxa v3 ffmpeg AVX2 build 1 thread	12125927	1.173	0.942	lossless	177.4
+RES	stem.vocals	songwriter_signe	dcxa v2 ffmpeg AVX2 build 1 thread	12129618	1.355	1.279	lossless	177.4
+RES	stem.vocals	songwriter_signe	FLAC -5	12777646	0.277	0.213	lossless	177.4
+RES	stem.vocals	songwriter_signe	FLAC -8	12692001	0.717	0.222	lossless	177.4
+RES	stem.vocals	songwriter_signe	WavPack default	12893914	0.437	0.207	lossless	177.4
+RES	stem.vocals	songwriter_signe	WavPack -h	12877124	0.651	0.294	lossless	177.4
+RES	stem.vocals	songwriter_signe	WavPack -hh	12775712	0.865	0.387	lossless	177.4
+RES	stem.vocals	songwriter_signe	Monkey's Audio high (-c3000)	12530908	0.761	0.846	lossless	177.4
+RES	stem.vocals	songwriter_signe	Monkey's Audio extra high (-c4000)	12495408	1.080	1.107	lossless	177.4
+RES	stem.vocals	songwriter_signe	Monkey's Audio insane (-c5000)	12626832	2.215	2.193	lossless	177.4
+stems done for 4 songs, t=4522s
+FILE stem.bass.moos: frames 8769600 rate 44100
+RES	stem.bass	moos	dcxa v2 ffmpeg 1 thread	4633461	1.726	1.692	lossless	198.9
+RES	stem.bass	moos	dcxa v3 ffmpeg 1 thread	4610651	1.289	1.142	lossless	198.9
+RES	stem.bass	moos	dcxa v3 refresh 256 ffmpeg 1 thread	4650641	1.177	1.054	lossless	198.9
+RES	stem.bass	moos	dcxa v2 ffmpeg all threads	4633461	0.793	0.773	lossless	198.9
+RES	stem.bass	moos	dcxa v3 ffmpeg all threads	4610651	0.610	0.608	lossless	198.9
+RES	stem.bass	moos	dcxa v3 repeat ffmpeg 1 thread	4569847	18.979	1.179	lossless	198.9
+RES	stem.bass	moos	dcxa v3 repeat ffmpeg all threads	4569847	7.523	0.618	lossless	198.9
+RES	stem.bass	moos	dcxa v3 2^20 packets ffmpeg 1 thread	4570484	1.313	1.140	lossless	198.9
+RES	stem.bass	moos	dcxa v3 ffmpeg AVX2 build 1 thread	4610651	1.182	1.028	lossless	198.9
+RES	stem.bass	moos	dcxa v2 ffmpeg AVX2 build 1 thread	4633461	1.676	1.650	lossless	198.9
+RES	stem.bass	moos	FLAC -5	5406257	0.278	0.194	lossless	198.9
+RES	stem.bass	moos	FLAC -8	5388178	0.629	0.199	lossless	198.9
+RES	stem.bass	moos	WavPack default	6043362	0.414	0.204	lossless	198.9
+RES	stem.bass	moos	WavPack -h	6048134	0.611	0.278	lossless	198.9
+RES	stem.bass	moos	WavPack -hh	6082094	0.819	0.368	lossless	198.9
+RES	stem.bass	moos	Monkey's Audio high (-c3000)	5018040	0.680	0.726	lossless	198.9
+RES	stem.bass	moos	Monkey's Audio extra high (-c4000)	5028584	0.984	1.040	lossless	198.9
+RES	stem.bass	moos	Monkey's Audio insane (-c5000)	5158828	2.104	2.024	lossless	198.9
+FILE stem.drums.moos: frames 8769600 rate 44100
+RES	stem.drums	moos	dcxa v2 ffmpeg 1 thread	15555860	1.751	1.694	lossless	198.9
+RES	stem.drums	moos	dcxa v3 ffmpeg 1 thread	15536517	1.428	1.191	lossless	198.9
+RES	stem.drums	moos	dcxa v3 refresh 256 ffmpeg 1 thread	15629353	1.317	1.052	lossless	198.9
+RES	stem.drums	moos	dcxa v2 ffmpeg all threads	15555860	0.812	0.794	lossless	198.9
+RES	stem.drums	moos	dcxa v3 ffmpeg all threads	15536517	0.659	0.605	lossless	198.9
+RES	stem.drums	moos	dcxa v3 repeat ffmpeg 1 thread	12417782	20.037	1.240	lossless	198.9
+RES	stem.drums	moos	dcxa v3 repeat ffmpeg all threads	12417782	7.821	0.626	lossless	198.9
+RES	stem.drums	moos	dcxa v3 2^20 packets ffmpeg 1 thread	15514652	1.484	1.225	lossless	198.9
+RES	stem.drums	moos	dcxa v3 ffmpeg AVX2 build 1 thread	15536517	1.332	1.078	lossless	198.9
+RES	stem.drums	moos	dcxa v2 ffmpeg AVX2 build 1 thread	15555860	1.694	1.617	lossless	198.9
+RES	stem.drums	moos	FLAC -5	16813334	0.305	0.237	lossless	198.9
+RES	stem.drums	moos	FLAC -8	16322852	0.809	0.262	lossless	198.9
+RES	stem.drums	moos	WavPack default	16787420	0.479	0.227	lossless	198.9
+RES	stem.drums	moos	WavPack -h	16442280	0.690	0.312	lossless	198.9
+RES	stem.drums	moos	WavPack -hh	16147788	0.897	0.400	lossless	198.9
+RES	stem.drums	moos	Monkey's Audio high (-c3000)	15885644	0.801	0.893	lossless	198.9
+RES	stem.drums	moos	Monkey's Audio extra high (-c4000)	15598180	1.128	1.168	lossless	198.9
+RES	stem.drums	moos	Monkey's Audio insane (-c5000)	15924516	2.471	2.445	lossless	198.9
+FILE stem.other.moos: frames 8769600 rate 44100
+RES	stem.other	moos	dcxa v2 ffmpeg 1 thread	13613349	1.717	1.661	lossless	198.9
+RES	stem.other	moos	dcxa v3 ffmpeg 1 thread	13609022	1.439	1.193	lossless	198.9
+RES	stem.other	moos	dcxa v3 refresh 256 ffmpeg 1 thread	13641745	1.339	1.068	lossless	198.9
+RES	stem.other	moos	dcxa v2 ffmpeg all threads	13613349	0.830	0.789	lossless	198.9
+RES	stem.other	moos	dcxa v3 ffmpeg all threads	13609022	0.662	0.594	lossless	198.9
+RES	stem.other	moos	dcxa v3 repeat ffmpeg 1 thread	13064935	19.825	1.250	lossless	198.9
+RES	stem.other	moos	dcxa v3 repeat ffmpeg all threads	13064935	7.968	0.615	lossless	198.9
+RES	stem.other	moos	dcxa v3 2^20 packets ffmpeg 1 thread	13573011	1.481	1.207	lossless	198.9
+RES	stem.other	moos	dcxa v3 ffmpeg AVX2 build 1 thread	13609022	1.319	1.093	lossless	198.9
+RES	stem.other	moos	dcxa v2 ffmpeg AVX2 build 1 thread	13613349	1.644	1.651	lossless	198.9
+RES	stem.other	moos	FLAC -5	14108822	0.316	0.241	lossless	198.9
+RES	stem.other	moos	FLAC -8	13993597	0.818	0.261	lossless	198.9
+RES	stem.other	moos	WavPack default	14455222	0.493	0.228	lossless	198.9
+RES	stem.other	moos	WavPack -h	14069252	0.715	0.309	lossless	198.9
+RES	stem.other	moos	WavPack -hh	13977666	0.938	0.407	lossless	198.9
+RES	stem.other	moos	Monkey's Audio high (-c3000)	13998912	0.828	0.839	lossless	198.9
+RES	stem.other	moos	Monkey's Audio extra high (-c4000)	13698000	1.133	1.175	lossless	198.9
+RES	stem.other	moos	Monkey's Audio insane (-c5000)	13672876	2.457	2.403	lossless	198.9
+FILE stem.vocals.moos: frames 8769600 rate 44100
+RES	stem.vocals	moos	dcxa v2 ffmpeg 1 thread	10287676	1.765	1.703	lossless	198.9
+RES	stem.vocals	moos	dcxa v3 ffmpeg 1 thread	10275254	1.357	1.167	lossless	198.9
+RES	stem.vocals	moos	dcxa v3 refresh 256 ffmpeg 1 thread	10300841	1.227	1.030	lossless	198.9
+RES	stem.vocals	moos	dcxa v2 ffmpeg all threads	10287676	0.799	0.753	lossless	198.9
+RES	stem.vocals	moos	dcxa v3 ffmpeg all threads	10275254	0.626	0.587	lossless	198.9
+RES	stem.vocals	moos	dcxa v3 repeat ffmpeg 1 thread	10222411	19.625	1.189	lossless	198.9
+RES	stem.vocals	moos	dcxa v3 repeat ffmpeg all threads	10222411	7.696	0.592	lossless	198.9
+RES	stem.vocals	moos	dcxa v3 2^20 packets ffmpeg 1 thread	10239862	1.368	1.165	lossless	198.9
+RES	stem.vocals	moos	dcxa v3 ffmpeg AVX2 build 1 thread	10275254	1.260	1.048	lossless	198.9
+RES	stem.vocals	moos	dcxa v2 ffmpeg AVX2 build 1 thread	10287676	1.707	1.666	lossless	198.9
+RES	stem.vocals	moos	FLAC -5	10967343	0.290	0.221	lossless	198.9
+RES	stem.vocals	moos	FLAC -8	10838192	0.731	0.236	lossless	198.9
+RES	stem.vocals	moos	WavPack default	11182354	0.437	0.206	lossless	198.9
+RES	stem.vocals	moos	WavPack -h	11123942	0.633	0.285	lossless	198.9
+RES	stem.vocals	moos	WavPack -hh	10961356	0.845	0.365	lossless	198.9
+RES	stem.vocals	moos	Monkey's Audio high (-c3000)	10604680	0.718	0.779	lossless	198.9
+RES	stem.vocals	moos	Monkey's Audio extra high (-c4000)	10461232	1.017	1.036	lossless	198.9
+RES	stem.vocals	moos	Monkey's Audio insane (-c5000)	10498688	2.120	2.069	lossless	198.9
+stems done for 5 songs, t=4929s
+FILE stem.bass.indie_aljames: frames 8843231 rate 44100
+RES	stem.bass	indie_aljames	dcxa v2 ffmpeg 1 thread	3578382	1.487	1.467	lossless	200.5
+RES	stem.bass	indie_aljames	dcxa v3 ffmpeg 1 thread	3592498	1.278	1.148	lossless	200.5
+RES	stem.bass	indie_aljames	dcxa v3 refresh 256 ffmpeg 1 thread	3635606	1.148	1.030	lossless	200.5
+RES	stem.bass	indie_aljames	dcxa v2 ffmpeg all threads	3578382	0.734	0.729	lossless	200.5
+RES	stem.bass	indie_aljames	dcxa v3 ffmpeg all threads	3592498	0.615	0.582	lossless	200.5
+RES	stem.bass	indie_aljames	dcxa v3 repeat ffmpeg 1 thread	3532191	19.590	1.187	lossless	200.5
+RES	stem.bass	indie_aljames	dcxa v3 repeat ffmpeg all threads	3532191	8.030	0.612	lossless	200.5
+RES	stem.bass	indie_aljames	dcxa v3 2^20 packets ffmpeg 1 thread	3536231	1.286	1.146	lossless	200.5
+RES	stem.bass	indie_aljames	dcxa v3 ffmpeg AVX2 build 1 thread	3592498	1.172	1.042	lossless	200.5
+RES	stem.bass	indie_aljames	dcxa v2 ffmpeg AVX2 build 1 thread	3578382	1.455	1.447	lossless	200.5
+RES	stem.bass	indie_aljames	FLAC -5	5344753	0.292	0.196	lossless	200.5
+RES	stem.bass	indie_aljames	FLAC -8	5299502	0.661	0.205	lossless	200.5
+RES	stem.bass	indie_aljames	WavPack default	6240218	0.461	0.214	lossless	200.5
+RES	stem.bass	indie_aljames	WavPack -h	6107012	0.679	0.318	lossless	200.5
+RES	stem.bass	indie_aljames	WavPack -hh	6092056	0.903	0.410	lossless	200.5
+RES	stem.bass	indie_aljames	Monkey's Audio high (-c3000)	4789560	0.769	0.853	lossless	200.5
+RES	stem.bass	indie_aljames	Monkey's Audio extra high (-c4000)	4848604	1.128	1.224	lossless	200.5
+RES	stem.bass	indie_aljames	Monkey's Audio insane (-c5000)	4848968	2.381	2.315	lossless	200.5
+FILE stem.drums.indie_aljames: frames 8843231 rate 44100
+RES	stem.drums	indie_aljames	dcxa v2 ffmpeg 1 thread	19405167	1.737	1.630	lossless	200.5
+RES	stem.drums	indie_aljames	dcxa v3 ffmpeg 1 thread	19403192	1.498	1.199	lossless	200.5
+RES	stem.drums	indie_aljames	dcxa v3 refresh 256 ffmpeg 1 thread	19471412	1.369	1.082	lossless	200.5
+RES	stem.drums	indie_aljames	dcxa v2 ffmpeg all threads	19405167	0.826	0.777	lossless	200.5
+RES	stem.drums	indie_aljames	dcxa v3 ffmpeg all threads	19403192	0.673	0.603	lossless	200.5
+RES	stem.drums	indie_aljames	dcxa v3 repeat ffmpeg 1 thread	18125547	20.047	1.246	lossless	200.5
+RES	stem.drums	indie_aljames	dcxa v3 repeat ffmpeg all threads	18125547	8.048	0.624	lossless	200.5
+RES	stem.drums	indie_aljames	dcxa v3 2^20 packets ffmpeg 1 thread	19384993	1.524	1.203	lossless	200.5
+RES	stem.drums	indie_aljames	dcxa v3 ffmpeg AVX2 build 1 thread	19403192	1.388	1.068	lossless	200.5
+RES	stem.drums	indie_aljames	dcxa v2 ffmpeg AVX2 build 1 thread	19405167	1.690	1.557	lossless	200.5
+RES	stem.drums	indie_aljames	FLAC -5	20259782	0.318	0.250	lossless	200.5
+RES	stem.drums	indie_aljames	FLAC -8	20162190	0.806	0.259	lossless	200.5
+RES	stem.drums	indie_aljames	WavPack default	20197948	0.509	0.239	lossless	200.5
+RES	stem.drums	indie_aljames	WavPack -h	19837252	0.731	0.317	lossless	200.5
+RES	stem.drums	indie_aljames	WavPack -hh	19755178	0.976	0.423	lossless	200.5
+RES	stem.drums	indie_aljames	Monkey's Audio high (-c3000)	19452940	0.894	0.914	lossless	200.5
+RES	stem.drums	indie_aljames	Monkey's Audio extra high (-c4000)	19260812	1.212	1.251	lossless	200.5
+RES	stem.drums	indie_aljames	Monkey's Audio insane (-c5000)	19029528	2.502	2.499	lossless	200.5
+FILE stem.other.indie_aljames: frames 8843231 rate 44100
+RES	stem.other	indie_aljames	dcxa v2 ffmpeg 1 thread	17733773	1.715	1.633	lossless	200.5
+RES	stem.other	indie_aljames	dcxa v3 ffmpeg 1 thread	17729108	1.496	1.223	lossless	200.5
+RES	stem.other	indie_aljames	dcxa v3 refresh 256 ffmpeg 1 thread	17768209	1.356	1.078	lossless	200.5
+RES	stem.other	indie_aljames	dcxa v2 ffmpeg all threads	17733773	0.813	0.778	lossless	200.5
+RES	stem.other	indie_aljames	dcxa v3 ffmpeg all threads	17729108	0.672	0.602	lossless	200.5
+RES	stem.other	indie_aljames	dcxa v3 repeat ffmpeg 1 thread	17583757	19.842	1.249	lossless	200.5
+RES	stem.other	indie_aljames	dcxa v3 repeat ffmpeg all threads	17583757	8.157	0.616	lossless	200.5
+RES	stem.other	indie_aljames	dcxa v3 2^20 packets ffmpeg 1 thread	17707372	1.498	1.212	lossless	200.5
+RES	stem.other	indie_aljames	dcxa v3 ffmpeg AVX2 build 1 thread	17729108	1.327	1.080	lossless	200.5
+RES	stem.other	indie_aljames	dcxa v2 ffmpeg AVX2 build 1 thread	17733773	1.645	1.534	lossless	200.5
+RES	stem.other	indie_aljames	FLAC -5	18470582	0.319	0.242	lossless	200.5
+RES	stem.other	indie_aljames	FLAC -8	18340953	0.835	0.258	lossless	200.5
+RES	stem.other	indie_aljames	WavPack default	18313908	0.507	0.238	lossless	200.5
+RES	stem.other	indie_aljames	WavPack -h	18146934	0.732	0.315	lossless	200.5
+RES	stem.other	indie_aljames	WavPack -hh	18091380	0.985	0.421	lossless	200.5
+RES	stem.other	indie_aljames	Monkey's Audio high (-c3000)	17786612	0.857	0.902	lossless	200.5
+RES	stem.other	indie_aljames	Monkey's Audio extra high (-c4000)	17475944	1.213	1.276	lossless	200.5
+RES	stem.other	indie_aljames	Monkey's Audio insane (-c5000)	17207900	2.495	2.475	lossless	200.5
+FILE stem.vocals.indie_aljames: frames 8843231 rate 44100
+RES	stem.vocals	indie_aljames	dcxa v2 ffmpeg 1 thread	16550738	1.759	1.680	lossless	200.5
+RES	stem.vocals	indie_aljames	dcxa v3 ffmpeg 1 thread	16546933	1.469	1.201	lossless	200.5
+RES	stem.vocals	indie_aljames	dcxa v3 refresh 256 ffmpeg 1 thread	16579936	1.348	1.076	lossless	200.5
+RES	stem.vocals	indie_aljames	dcxa v2 ffmpeg all threads	16550738	0.825	0.788	lossless	200.5
+RES	stem.vocals	indie_aljames	dcxa v3 ffmpeg all threads	16546933	0.666	0.603	lossless	200.5
+RES	stem.vocals	indie_aljames	dcxa v3 repeat ffmpeg 1 thread	16454812	20.034	1.243	lossless	200.5
+RES	stem.vocals	indie_aljames	dcxa v3 repeat ffmpeg all threads	16454812	8.060	0.614	lossless	200.5
+RES	stem.vocals	indie_aljames	dcxa v3 2^20 packets ffmpeg 1 thread	16520826	1.500	1.207	lossless	200.5
+RES	stem.vocals	indie_aljames	dcxa v3 ffmpeg AVX2 build 1 thread	16546933	1.388	1.091	lossless	200.5
+RES	stem.vocals	indie_aljames	dcxa v2 ffmpeg AVX2 build 1 thread	16550738	1.691	1.592	lossless	200.5
+RES	stem.vocals	indie_aljames	FLAC -5	17401417	0.321	0.247	lossless	200.5
+RES	stem.vocals	indie_aljames	FLAC -8	17269422	0.806	0.265	lossless	200.5
+RES	stem.vocals	indie_aljames	WavPack default	17424904	0.491	0.231	lossless	200.5
+RES	stem.vocals	indie_aljames	WavPack -h	17179098	0.723	0.319	lossless	200.5
+RES	stem.vocals	indie_aljames	WavPack -hh	17015084	0.955	0.413	lossless	200.5
+RES	stem.vocals	indie_aljames	Monkey's Audio high (-c3000)	16774708	0.843	0.911	lossless	200.5
+RES	stem.vocals	indie_aljames	Monkey's Audio extra high (-c4000)	16592884	1.192	1.209	lossless	200.5
+RES	stem.vocals	indie_aljames	Monkey's Audio insane (-c5000)	16631812	2.482	2.462	lossless	200.5
+stems done for 6 songs, t=5351s
+FILE stem.bass.amc: frames 9265664 rate 44100
+RES	stem.bass	amc	dcxa v2 ffmpeg 1 thread	3551299	1.384	1.389	lossless	210.1
+RES	stem.bass	amc	dcxa v3 ffmpeg 1 thread	3506776	1.323	1.206	lossless	210.1
+RES	stem.bass	amc	dcxa v3 refresh 256 ffmpeg 1 thread	3526400	1.199	1.120	lossless	210.1
+RES	stem.bass	amc	dcxa v2 ffmpeg all threads	3551299	0.705	0.706	lossless	210.1
+RES	stem.bass	amc	dcxa v3 ffmpeg all threads	3506776	0.637	0.621	lossless	210.1
+RES	stem.bass	amc	dcxa v3 repeat ffmpeg 1 thread	3468459	22.288	1.216	lossless	210.1
+RES	stem.bass	amc	dcxa v3 repeat ffmpeg all threads	3468459	9.377	0.624	lossless	210.1
+RES	stem.bass	amc	dcxa v3 2^20 packets ffmpeg 1 thread	3468262	1.359	1.239	lossless	210.1
+RES	stem.bass	amc	dcxa v3 ffmpeg AVX2 build 1 thread	3506776	1.241	1.120	lossless	210.1
+RES	stem.bass	amc	dcxa v2 ffmpeg AVX2 build 1 thread	3551299	1.345	1.390	lossless	210.1
+RES	stem.bass	amc	FLAC -5	4836298	0.307	0.212	lossless	210.1
+RES	stem.bass	amc	FLAC -8	4732455	0.721	0.212	lossless	210.1
+RES	stem.bass	amc	WavPack default	5168322	0.461	0.210	lossless	210.1
+RES	stem.bass	amc	WavPack -h	5145172	0.717	0.304	lossless	210.1
+RES	stem.bass	amc	WavPack -hh	5190866	0.983	0.412	lossless	210.1
+RES	stem.bass	amc	Monkey's Audio high (-c3000)	5398336	0.745	0.832	lossless	210.1
+RES	stem.bass	amc	Monkey's Audio extra high (-c4000)	5403380	1.095	1.197	lossless	210.1
+RES	stem.bass	amc	Monkey's Audio insane (-c5000)	5508588	2.433	2.428	lossless	210.1
+FILE stem.drums.amc: frames 9265664 rate 44100
+RES	stem.drums	amc	dcxa v2 ffmpeg 1 thread	19924471	1.718	1.637	lossless	210.1
+RES	stem.drums	amc	dcxa v3 ffmpeg 1 thread	19915513	1.534	1.269	lossless	210.1
+RES	stem.drums	amc	dcxa v3 refresh 256 ffmpeg 1 thread	20012526	1.384	1.111	lossless	210.1
+RES	stem.drums	amc	dcxa v2 ffmpeg all threads	19924471	0.766	0.790	lossless	210.1
+RES	stem.drums	amc	dcxa v3 ffmpeg all threads	19915513	0.684	0.638	lossless	210.1
+RES	stem.drums	amc	dcxa v3 repeat ffmpeg 1 thread	18313565	20.974	1.296	lossless	210.1
+RES	stem.drums	amc	dcxa v3 repeat ffmpeg all threads	18313565	9.403	0.639	lossless	210.1
+RES	stem.drums	amc	dcxa v3 2^20 packets ffmpeg 1 thread	19893724	1.550	1.261	lossless	210.1
+RES	stem.drums	amc	dcxa v3 ffmpeg AVX2 build 1 thread	19915513	1.411	1.134	lossless	210.1
+RES	stem.drums	amc	dcxa v2 ffmpeg AVX2 build 1 thread	19924471	1.654	1.544	lossless	210.1
+RES	stem.drums	amc	FLAC -5	20845118	0.339	0.250	lossless	210.1
+RES	stem.drums	amc	FLAC -8	20741336	0.853	0.270	lossless	210.1
+RES	stem.drums	amc	WavPack default	20858054	0.515	0.251	lossless	210.1
+RES	stem.drums	amc	WavPack -h	20588162	0.750	0.322	lossless	210.1
+RES	stem.drums	amc	WavPack -hh	20485704	0.999	0.442	lossless	210.1
+RES	stem.drums	amc	Monkey's Audio high (-c3000)	20387528	0.892	0.946	lossless	210.1
+RES	stem.drums	amc	Monkey's Audio extra high (-c4000)	20297704	1.254	1.295	lossless	210.1
+RES	stem.drums	amc	Monkey's Audio insane (-c5000)	20318376	2.579	2.582	lossless	210.1
+FILE stem.other.amc: frames 9265664 rate 44100
+RES	stem.other	amc	dcxa v2 ffmpeg 1 thread	12652806	1.697	1.602	lossless	210.1
+RES	stem.other	amc	dcxa v3 ffmpeg 1 thread	12636438	1.497	1.248	lossless	210.1
+RES	stem.other	amc	dcxa v3 refresh 256 ffmpeg 1 thread	12659869	1.352	1.111	lossless	210.1
+RES	stem.other	amc	dcxa v2 ffmpeg all threads	12652806	0.755	0.780	lossless	210.1
+RES	stem.other	amc	dcxa v3 ffmpeg all threads	12636438	0.682	0.633	lossless	210.1
+RES	stem.other	amc	dcxa v3 repeat ffmpeg 1 thread	12546589	20.328	1.285	lossless	210.1
+RES	stem.other	amc	dcxa v3 repeat ffmpeg all threads	12546589	9.001	0.615	lossless	210.1
+RES	stem.other	amc	dcxa v3 2^20 packets ffmpeg 1 thread	12598389	1.489	1.232	lossless	210.1
+RES	stem.other	amc	dcxa v3 ffmpeg AVX2 build 1 thread	12636438	1.359	1.128	lossless	210.1
+RES	stem.other	amc	dcxa v2 ffmpeg AVX2 build 1 thread	12652806	1.633	1.528	lossless	210.1
+RES	stem.other	amc	FLAC -5	13479256	0.338	0.253	lossless	210.1
+RES	stem.other	amc	FLAC -8	13309508	0.833	0.263	lossless	210.1
+RES	stem.other	amc	WavPack default	13502272	0.523	0.240	lossless	210.1
+RES	stem.other	amc	WavPack -h	13465310	0.770	0.329	lossless	210.1
+RES	stem.other	amc	WavPack -hh	13388544	0.999	0.440	lossless	210.1
+RES	stem.other	amc	Monkey's Audio high (-c3000)	13182400	0.863	0.891	lossless	210.1
+RES	stem.other	amc	Monkey's Audio extra high (-c4000)	13157244	1.210	1.209	lossless	210.1
+RES	stem.other	amc	Monkey's Audio insane (-c5000)	13222936	2.571	2.456	lossless	210.1
+FILE stem.vocals.amc: frames 9265664 rate 44100
+RES	stem.vocals	amc	dcxa v2 ffmpeg 1 thread	14982771	1.706	1.606	lossless	210.1
+RES	stem.vocals	amc	dcxa v3 ffmpeg 1 thread	14987913	1.502	1.245	lossless	210.1
+RES	stem.vocals	amc	dcxa v3 refresh 256 ffmpeg 1 thread	15016669	1.382	1.123	lossless	210.1
+RES	stem.vocals	amc	dcxa v2 ffmpeg all threads	14982771	0.805	0.788	lossless	210.1
+RES	stem.vocals	amc	dcxa v3 ffmpeg all threads	14987913	0.704	0.629	lossless	210.1
+RES	stem.vocals	amc	dcxa v3 repeat ffmpeg 1 thread	14880907	21.917	1.290	lossless	210.1
+RES	stem.vocals	amc	dcxa v3 repeat ffmpeg all threads	14880907	9.538	0.623	lossless	210.1
+RES	stem.vocals	amc	dcxa v3 2^20 packets ffmpeg 1 thread	14965752	1.524	1.237	lossless	210.1
+RES	stem.vocals	amc	dcxa v3 ffmpeg AVX2 build 1 thread	14987913	1.382	1.103	lossless	210.1
+RES	stem.vocals	amc	dcxa v2 ffmpeg AVX2 build 1 thread	14982771	1.637	1.538	lossless	210.1
+RES	stem.vocals	amc	FLAC -5	15707895	0.324	0.247	lossless	210.1
+RES	stem.vocals	amc	FLAC -8	15582120	0.835	0.260	lossless	210.1
+RES	stem.vocals	amc	WavPack default	15899328	0.517	0.245	lossless	210.1
+RES	stem.vocals	amc	WavPack -h	15813636	0.776	0.335	lossless	210.1
+RES	stem.vocals	amc	WavPack -hh	15674170	1.034	0.447	lossless	210.1
+RES	stem.vocals	amc	Monkey's Audio high (-c3000)	15286976	0.888	0.946	lossless	210.1
+RES	stem.vocals	amc	Monkey's Audio extra high (-c4000)	15100048	1.253	1.312	lossless	210.1
+RES	stem.vocals	amc	Monkey's Audio insane (-c5000)	15130180	2.617	2.563	lossless	210.1
+stems done for 7 songs, t=5789s
+FILE stem.bass.atw: frames 9309038 rate 44100
+RES	stem.bass	atw	dcxa v2 ffmpeg 1 thread	3579341	1.559	1.551	lossless	211.1
+RES	stem.bass	atw	dcxa v3 ffmpeg 1 thread	3565663	1.335	1.210	lossless	211.1
+RES	stem.bass	atw	dcxa v3 refresh 256 ffmpeg 1 thread	3572669	1.199	1.074	lossless	211.1
+RES	stem.bass	atw	dcxa v2 ffmpeg all threads	3579341	0.765	0.749	lossless	211.1
+RES	stem.bass	atw	dcxa v3 ffmpeg all threads	3565663	0.638	0.612	lossless	211.1
+RES	stem.bass	atw	dcxa v3 repeat ffmpeg 1 thread	3514748	21.516	1.405	lossless	211.1
+RES	stem.bass	atw	dcxa v3 repeat ffmpeg all threads	3514748	9.151	0.763	lossless	211.1
+RES	stem.bass	atw	dcxa v3 2^20 packets ffmpeg 1 thread	3514626	1.534	1.393	lossless	211.1
+RES	stem.bass	atw	dcxa v3 ffmpeg AVX2 build 1 thread	3565663	1.228	1.094	lossless	211.1
+RES	stem.bass	atw	dcxa v2 ffmpeg AVX2 build 1 thread	3579341	1.526	1.531	lossless	211.1
+RES	stem.bass	atw	FLAC -5	5773200	0.303	0.211	lossless	211.1
+RES	stem.bass	atw	FLAC -8	5721431	0.692	0.208	lossless	211.1
+RES	stem.bass	atw	WavPack default	6321740	0.489	0.229	lossless	211.1
+RES	stem.bass	atw	WavPack -h	6437276	0.717	0.338	lossless	211.1
+RES	stem.bass	atw	WavPack -hh	6463348	0.962	0.426	lossless	211.1
+RES	stem.bass	atw	Monkey's Audio high (-c3000)	4720708	0.801	0.899	lossless	211.1
+RES	stem.bass	atw	Monkey's Audio extra high (-c4000)	4851112	1.175	1.331	lossless	211.1
+RES	stem.bass	atw	Monkey's Audio insane (-c5000)	4932144	2.496	2.464	lossless	211.1
+FILE stem.drums.atw: frames 9309038 rate 44100
+RES	stem.drums	atw	dcxa v2 ffmpeg 1 thread	17266220	1.810	1.712	lossless	211.1
+RES	stem.drums	atw	dcxa v3 ffmpeg 1 thread	17262534	1.544	1.267	lossless	211.1
+RES	stem.drums	atw	dcxa v3 refresh 256 ffmpeg 1 thread	17300906	1.429	1.143	lossless	211.1
+RES	stem.drums	atw	dcxa v2 ffmpeg all threads	17266220	0.846	0.826	lossless	211.1
+RES	stem.drums	atw	dcxa v3 ffmpeg all threads	17262534	0.678	0.624	lossless	211.1
+RES	stem.drums	atw	dcxa v3 repeat ffmpeg 1 thread	17249405	20.434	1.307	lossless	211.1
+RES	stem.drums	atw	dcxa v3 repeat ffmpeg all threads	17249405	9.237	0.639	lossless	211.1
+RES	stem.drums	atw	dcxa v3 2^20 packets ffmpeg 1 thread	17245412	1.597	1.253	lossless	211.1
+RES	stem.drums	atw	dcxa v3 ffmpeg AVX2 build 1 thread	17262534	1.415	1.133	lossless	211.1
+RES	stem.drums	atw	dcxa v2 ffmpeg AVX2 build 1 thread	17266220	1.733	1.632	lossless	211.1
+RES	stem.drums	atw	FLAC -5	17831995	0.329	0.262	lossless	211.1
+RES	stem.drums	atw	FLAC -8	17736513	0.862	0.278	lossless	211.1
+RES	stem.drums	atw	WavPack default	17912554	0.518	0.250	lossless	211.1
+RES	stem.drums	atw	WavPack -h	17712592	0.765	0.331	lossless	211.1
+RES	stem.drums	atw	WavPack -hh	17594832	1.021	0.443	lossless	211.1
+RES	stem.drums	atw	Monkey's Audio high (-c3000)	17301396	0.909	0.941	lossless	211.1
+RES	stem.drums	atw	Monkey's Audio extra high (-c4000)	17175740	1.280	1.304	lossless	211.1
+RES	stem.drums	atw	Monkey's Audio insane (-c5000)	16979480	2.613	2.563	lossless	211.1
+FILE stem.other.atw: frames 9309038 rate 44100
+RES	stem.other	atw	dcxa v2 ffmpeg 1 thread	15203519	1.774	1.679	lossless	211.1
+RES	stem.other	atw	dcxa v3 ffmpeg 1 thread	15199620	1.545	1.259	lossless	211.1
+RES	stem.other	atw	dcxa v3 refresh 256 ffmpeg 1 thread	15249644	1.415	1.133	lossless	211.1
+RES	stem.other	atw	dcxa v2 ffmpeg all threads	15203519	0.805	0.786	lossless	211.1
+RES	stem.other	atw	dcxa v3 ffmpeg all threads	15199620	0.689	0.638	lossless	211.1
+RES	stem.other	atw	dcxa v3 repeat ffmpeg 1 thread	15147748	20.895	1.318	lossless	211.1
+RES	stem.other	atw	dcxa v3 repeat ffmpeg all threads	15147748	9.192	0.643	lossless	211.1
+RES	stem.other	atw	dcxa v3 2^20 packets ffmpeg 1 thread	15161219	1.571	1.257	lossless	211.1
+RES	stem.other	atw	dcxa v3 ffmpeg AVX2 build 1 thread	15199620	1.418	1.129	lossless	211.1
+RES	stem.other	atw	dcxa v2 ffmpeg AVX2 build 1 thread	15203519	1.682	1.576	lossless	211.1
+RES	stem.other	atw	FLAC -5	15859402	0.328	0.261	lossless	211.1
+RES	stem.other	atw	FLAC -8	15739563	0.824	0.268	lossless	211.1
+RES	stem.other	atw	WavPack default	16100666	0.554	0.245	lossless	211.1
+RES	stem.other	atw	WavPack -h	15604570	0.783	0.334	lossless	211.1
+RES	stem.other	atw	WavPack -hh	15557030	1.021	0.442	lossless	211.1
+RES	stem.other	atw	Monkey's Audio high (-c3000)	15024896	0.893	0.938	lossless	211.1
+RES	stem.other	atw	Monkey's Audio extra high (-c4000)	14329960	1.245	1.271	lossless	211.1
+RES	stem.other	atw	Monkey's Audio insane (-c5000)	13811684	2.621	2.587	lossless	211.1
+FILE stem.vocals.atw: frames 9309038 rate 44100
+RES	stem.vocals	atw	dcxa v2 ffmpeg 1 thread	7976975	2.306	2.295	lossless	211.1
+RES	stem.vocals	atw	dcxa v3 ffmpeg 1 thread	7972632	1.406	1.225	lossless	211.1
+RES	stem.vocals	atw	dcxa v3 refresh 256 ffmpeg 1 thread	7987869	1.267	1.091	lossless	211.1
+RES	stem.vocals	atw	dcxa v2 ffmpeg all threads	7976975	1.023	0.963	lossless	211.1
+RES	stem.vocals	atw	dcxa v3 ffmpeg all threads	7972632	0.659	0.618	lossless	211.1
+RES	stem.vocals	atw	dcxa v3 repeat ffmpeg 1 thread	7939724	21.790	2.684	lossless	211.1
+RES	stem.vocals	atw	dcxa v3 repeat ffmpeg all threads	7939724	9.009	1.757	lossless	211.1
+RES	stem.vocals	atw	dcxa v3 2^20 packets ffmpeg 1 thread	7938937	2.855	2.648	lossless	211.1
+RES	stem.vocals	atw	dcxa v3 ffmpeg AVX2 build 1 thread	7972632	1.265	1.128	lossless	211.1
+RES	stem.vocals	atw	dcxa v2 ffmpeg AVX2 build 1 thread	7976975	2.279	2.285	lossless	211.1
+RES	stem.vocals	atw	FLAC -5	8526263	0.275	0.195	lossless	211.1
+RES	stem.vocals	atw	FLAC -8	8368395	0.577	0.206	lossless	211.1
+RES	stem.vocals	atw	WavPack default	8812944	0.347	0.164	lossless	211.1
+RES	stem.vocals	atw	WavPack -h	8674888	0.476	0.214	lossless	211.1
+RES	stem.vocals	atw	WavPack -hh	8449322	0.627	0.271	lossless	211.1
+RES	stem.vocals	atw	Monkey's Audio high (-c3000)	8280024	0.529	0.563	lossless	211.1
+RES	stem.vocals	atw	Monkey's Audio extra high (-c4000)	8344652	0.792	0.814	lossless	211.1
+RES	stem.vocals	atw	Monkey's Audio insane (-c5000)	9253304	2.139	2.120	lossless	211.1
+stems done for 8 songs, t=6215s
+FILE stem.bass.funk_raftmonk: frames 9360028 rate 44100
+RES	stem.bass	funk_raftmonk	dcxa v2 ffmpeg 1 thread	5792530	1.832	1.815	lossless	212.2
+RES	stem.bass	funk_raftmonk	dcxa v3 ffmpeg 1 thread	5790880	1.392	1.244	lossless	212.2
+RES	stem.bass	funk_raftmonk	dcxa v3 refresh 256 ffmpeg 1 thread	5821862	1.277	1.087	lossless	212.2
+RES	stem.bass	funk_raftmonk	dcxa v2 ffmpeg all threads	5792530	0.881	0.816	lossless	212.2
+RES	stem.bass	funk_raftmonk	dcxa v3 ffmpeg all threads	5790880	0.649	0.631	lossless	212.2
+RES	stem.bass	funk_raftmonk	dcxa v3 repeat ffmpeg 1 thread	5734505	21.221	1.792	lossless	212.2
+RES	stem.bass	funk_raftmonk	dcxa v3 repeat ffmpeg all threads	5734505	9.094	1.107	lossless	212.2
+RES	stem.bass	funk_raftmonk	dcxa v3 2^20 packets ffmpeg 1 thread	5733767	1.963	1.783	lossless	212.2
+RES	stem.bass	funk_raftmonk	dcxa v3 ffmpeg AVX2 build 1 thread	5790880	1.285	1.127	lossless	212.2
+RES	stem.bass	funk_raftmonk	dcxa v2 ffmpeg AVX2 build 1 thread	5792530	1.777	1.748	lossless	212.2
+RES	stem.bass	funk_raftmonk	FLAC -5	7002505	0.311	0.216	lossless	212.2
+RES	stem.bass	funk_raftmonk	FLAC -8	6955621	0.698	0.215	lossless	212.2
+RES	stem.bass	funk_raftmonk	WavPack default	7663990	0.449	0.219	lossless	212.2
+RES	stem.bass	funk_raftmonk	WavPack -h	7654816	0.686	0.302	lossless	212.2
+RES	stem.bass	funk_raftmonk	WavPack -hh	7671152	0.886	0.400	lossless	212.2
+RES	stem.bass	funk_raftmonk	Monkey's Audio high (-c3000)	6378232	0.745	0.790	lossless	212.2
+RES	stem.bass	funk_raftmonk	Monkey's Audio extra high (-c4000)	6539876	1.092	1.165	lossless	212.2
+RES	stem.bass	funk_raftmonk	Monkey's Audio insane (-c5000)	6939528	2.511	2.475	lossless	212.2
+FILE stem.drums.funk_raftmonk: frames 9360028 rate 44100
+RES	stem.drums	funk_raftmonk	dcxa v2 ffmpeg 1 thread	16744714	1.819	1.744	lossless	212.2
+RES	stem.drums	funk_raftmonk	dcxa v3 ffmpeg 1 thread	16743766	1.539	1.274	lossless	212.2
+RES	stem.drums	funk_raftmonk	dcxa v3 refresh 256 ffmpeg 1 thread	16776425	1.421	1.144	lossless	212.2
+RES	stem.drums	funk_raftmonk	dcxa v2 ffmpeg all threads	16744714	0.851	0.837	lossless	212.2
+RES	stem.drums	funk_raftmonk	dcxa v3 ffmpeg all threads	16743766	0.700	0.639	lossless	212.2
+RES	stem.drums	funk_raftmonk	dcxa v3 repeat ffmpeg 1 thread	16661618	22.588	1.679	lossless	212.2
+RES	stem.drums	funk_raftmonk	dcxa v3 repeat ffmpeg all threads	16661618	9.538	0.956	lossless	212.2
+RES	stem.drums	funk_raftmonk	dcxa v3 2^20 packets ffmpeg 1 thread	16724449	1.915	1.655	lossless	212.2
+RES	stem.drums	funk_raftmonk	dcxa v3 ffmpeg AVX2 build 1 thread	16743766	1.417	1.139	lossless	212.2
+RES	stem.drums	funk_raftmonk	dcxa v2 ffmpeg AVX2 build 1 thread	16744714	1.736	1.683	lossless	212.2
+RES	stem.drums	funk_raftmonk	FLAC -5	17396717	0.332	0.249	lossless	212.2
+RES	stem.drums	funk_raftmonk	FLAC -8	17277083	0.832	0.266	lossless	212.2
+RES	stem.drums	funk_raftmonk	WavPack default	17312902	0.494	0.236	lossless	212.2
+RES	stem.drums	funk_raftmonk	WavPack -h	17119868	0.745	0.318	lossless	212.2
+RES	stem.drums	funk_raftmonk	WavPack -hh	17013016	0.980	0.432	lossless	212.2
+RES	stem.drums	funk_raftmonk	Monkey's Audio high (-c3000)	17092800	0.844	0.889	lossless	212.2
+RES	stem.drums	funk_raftmonk	Monkey's Audio extra high (-c4000)	17062580	1.216	1.303	lossless	212.2
+RES	stem.drums	funk_raftmonk	Monkey's Audio insane (-c5000)	17106932	2.573	2.569	lossless	212.2
+FILE stem.other.funk_raftmonk: frames 9360028 rate 44100
+RES	stem.other	funk_raftmonk	dcxa v2 ffmpeg 1 thread	17861043	1.816	1.736	lossless	212.2
+RES	stem.other	funk_raftmonk	dcxa v3 ffmpeg 1 thread	17857588	1.576	1.270	lossless	212.2
+RES	stem.other	funk_raftmonk	dcxa v3 refresh 256 ffmpeg 1 thread	17899556	1.451	1.144	lossless	212.2
+RES	stem.other	funk_raftmonk	dcxa v2 ffmpeg all threads	17861043	0.848	0.791	lossless	212.2
+RES	stem.other	funk_raftmonk	dcxa v3 ffmpeg all threads	17857588	0.679	0.654	lossless	212.2
+RES	stem.other	funk_raftmonk	dcxa v3 repeat ffmpeg 1 thread	17827684	21.064	1.323	lossless	212.2
+RES	stem.other	funk_raftmonk	dcxa v3 repeat ffmpeg all threads	17827684	9.472	0.642	lossless	212.2
+RES	stem.other	funk_raftmonk	dcxa v3 2^20 packets ffmpeg 1 thread	17824436	1.582	1.301	lossless	212.2
+RES	stem.other	funk_raftmonk	dcxa v3 ffmpeg AVX2 build 1 thread	17857588	1.453	1.133	lossless	212.2
+RES	stem.other	funk_raftmonk	dcxa v2 ffmpeg AVX2 build 1 thread	17861043	1.732	1.643	lossless	212.2
+RES	stem.other	funk_raftmonk	FLAC -5	18435779	0.337	0.262	lossless	212.2
+RES	stem.other	funk_raftmonk	FLAC -8	18304602	0.872	0.278	lossless	212.2
+RES	stem.other	funk_raftmonk	WavPack default	18661654	0.518	0.254	lossless	212.2
+RES	stem.other	funk_raftmonk	WavPack -h	18343856	0.763	0.342	lossless	212.2
+RES	stem.other	funk_raftmonk	WavPack -hh	18239054	1.013	0.441	lossless	212.2
+RES	stem.other	funk_raftmonk	Monkey's Audio high (-c3000)	17882228	0.914	0.930	lossless	212.2
+RES	stem.other	funk_raftmonk	Monkey's Audio extra high (-c4000)	17838752	1.264	1.309	lossless	212.2
+RES	stem.other	funk_raftmonk	Monkey's Audio insane (-c5000)	17809356	2.611	2.575	lossless	212.2
+FILE stem.vocals.funk_raftmonk: frames 9360028 rate 44100
+RES	stem.vocals	funk_raftmonk	dcxa v2 ffmpeg 1 thread	14809446	1.966	1.915	lossless	212.2
+RES	stem.vocals	funk_raftmonk	dcxa v3 ffmpeg 1 thread	14806861	1.499	1.275	lossless	212.2
+RES	stem.vocals	funk_raftmonk	dcxa v3 refresh 256 ffmpeg 1 thread	14820463	1.396	1.128	lossless	212.2
+RES	stem.vocals	funk_raftmonk	dcxa v2 ffmpeg all threads	14809446	0.856	0.863	lossless	212.2
+RES	stem.vocals	funk_raftmonk	dcxa v3 ffmpeg all threads	14806861	0.734	0.634	lossless	212.2
+RES	stem.vocals	funk_raftmonk	dcxa v3 repeat ffmpeg 1 thread	14782912	21.433	1.901	lossless	212.2
+RES	stem.vocals	funk_raftmonk	dcxa v3 repeat ffmpeg all threads	14782912	9.878	1.193	lossless	212.2
+RES	stem.vocals	funk_raftmonk	dcxa v3 2^20 packets ffmpeg 1 thread	14784852	2.132	1.872	lossless	212.2
+RES	stem.vocals	funk_raftmonk	dcxa v3 ffmpeg AVX2 build 1 thread	14806861	1.379	1.142	lossless	212.2
+RES	stem.vocals	funk_raftmonk	dcxa v2 ffmpeg AVX2 build 1 thread	14809446	1.930	1.863	lossless	212.2
+RES	stem.vocals	funk_raftmonk	FLAC -5	15569593	0.322	0.236	lossless	212.2
+RES	stem.vocals	funk_raftmonk	FLAC -8	15407058	0.781	0.255	lossless	212.2
+RES	stem.vocals	funk_raftmonk	WavPack default	15791964	0.452	0.218	lossless	212.2
+RES	stem.vocals	funk_raftmonk	WavPack -h	15657934	0.685	0.295	lossless	212.2
+RES	stem.vocals	funk_raftmonk	WavPack -hh	15510400	0.892	0.384	lossless	212.2
+RES	stem.vocals	funk_raftmonk	Monkey's Audio high (-c3000)	14883860	0.769	0.810	lossless	212.2
+RES	stem.vocals	funk_raftmonk	Monkey's Audio extra high (-c4000)	14790376	1.080	1.151	lossless	212.2
+RES	stem.vocals	funk_raftmonk	Monkey's Audio insane (-c5000)	15403436	2.584	2.555	lossless	212.2
+stems done for 9 songs, t=6676s
+FILE stem.bass.pop_zeno: frames 10336331 rate 44100
+RES	stem.bass	pop_zeno	dcxa v2 ffmpeg 1 thread	6068079	1.808	1.757	lossless	234.4
+RES	stem.bass	pop_zeno	dcxa v3 ffmpeg 1 thread	6038557	1.542	1.353	lossless	234.4
+RES	stem.bass	pop_zeno	dcxa v3 refresh 256 ffmpeg 1 thread	6065561	1.403	1.201	lossless	234.4
+RES	stem.bass	pop_zeno	dcxa v2 ffmpeg all threads	6068079	0.895	0.858	lossless	234.4
+RES	stem.bass	pop_zeno	dcxa v3 ffmpeg all threads	6038557	0.714	0.673	lossless	234.4
+RES	stem.bass	pop_zeno	dcxa v3 repeat ffmpeg 1 thread	5953333	23.053	1.466	lossless	234.4
+RES	stem.bass	pop_zeno	dcxa v3 repeat ffmpeg all threads	5953333	9.655	0.745	lossless	234.4
+RES	stem.bass	pop_zeno	dcxa v3 2^20 packets ffmpeg 1 thread	5979373	1.625	1.440	lossless	234.4
+RES	stem.bass	pop_zeno	dcxa v3 ffmpeg AVX2 build 1 thread	6038557	1.469	1.224	lossless	234.4
+RES	stem.bass	pop_zeno	dcxa v2 ffmpeg AVX2 build 1 thread	6068079	1.726	1.705	lossless	234.4
+RES	stem.bass	pop_zeno	FLAC -5	7552987	0.343	0.235	lossless	234.4
+RES	stem.bass	pop_zeno	FLAC -8	7359940	0.837	0.238	lossless	234.4
+RES	stem.bass	pop_zeno	WavPack default	8027830	0.541	0.252	lossless	234.4
+RES	stem.bass	pop_zeno	WavPack -h	8054416	0.799	0.362	lossless	234.4
+RES	stem.bass	pop_zeno	WavPack -hh	8119228	1.084	0.478	lossless	234.4
+RES	stem.bass	pop_zeno	Monkey's Audio high (-c3000)	7038716	0.898	0.966	lossless	234.4
+RES	stem.bass	pop_zeno	Monkey's Audio extra high (-c4000)	7242624	1.316	1.407	lossless	234.4
+RES	stem.bass	pop_zeno	Monkey's Audio insane (-c5000)	7490640	2.817	2.739	lossless	234.4
+FILE stem.drums.pop_zeno: frames 10336331 rate 44100
+RES	stem.drums	pop_zeno	dcxa v2 ffmpeg 1 thread	21586250	2.033	1.935	lossless	234.4
+RES	stem.drums	pop_zeno	dcxa v3 ffmpeg 1 thread	21583777	1.754	1.408	lossless	234.4
+RES	stem.drums	pop_zeno	dcxa v3 refresh 256 ffmpeg 1 thread	21655563	1.596	1.323	lossless	234.4
+RES	stem.drums	pop_zeno	dcxa v2 ffmpeg all threads	21586250	0.983	0.972	lossless	234.4
+RES	stem.drums	pop_zeno	dcxa v3 ffmpeg all threads	21583777	0.783	0.717	lossless	234.4
+RES	stem.drums	pop_zeno	dcxa v3 repeat ffmpeg 1 thread	21249023	23.411	1.457	lossless	234.4
+RES	stem.drums	pop_zeno	dcxa v3 repeat ffmpeg all threads	21249023	9.892	0.713	lossless	234.4
+RES	stem.drums	pop_zeno	dcxa v3 2^20 packets ffmpeg 1 thread	21559414	1.755	1.412	lossless	234.4
+RES	stem.drums	pop_zeno	dcxa v3 ffmpeg AVX2 build 1 thread	21583777	1.605	1.270	lossless	234.4
+RES	stem.drums	pop_zeno	dcxa v2 ffmpeg AVX2 build 1 thread	21586250	1.971	1.862	lossless	234.4
+RES	stem.drums	pop_zeno	FLAC -5	22419920	0.376	0.294	lossless	234.4
+RES	stem.drums	pop_zeno	FLAC -8	22196660	0.965	0.313	lossless	234.4
+RES	stem.drums	pop_zeno	WavPack default	22345076	0.584	0.281	lossless	234.4
+RES	stem.drums	pop_zeno	WavPack -h	22150738	0.853	0.364	lossless	234.4
+RES	stem.drums	pop_zeno	WavPack -hh	21961454	1.110	0.485	lossless	234.4
+RES	stem.drums	pop_zeno	Monkey's Audio high (-c3000)	21708852	0.993	1.041	lossless	234.4
+RES	stem.drums	pop_zeno	Monkey's Audio extra high (-c4000)	21612436	1.405	1.458	lossless	234.4
+RES	stem.drums	pop_zeno	Monkey's Audio insane (-c5000)	21653136	2.902	2.888	lossless	234.4
+FILE stem.other.pop_zeno: frames 10336331 rate 44100
+RES	stem.other	pop_zeno	dcxa v2 ffmpeg 1 thread	17035641	2.008	1.911	lossless	234.4
+RES	stem.other	pop_zeno	dcxa v3 ffmpeg 1 thread	17011346	1.711	1.395	lossless	234.4
+RES	stem.other	pop_zeno	dcxa v3 refresh 256 ffmpeg 1 thread	17062141	1.581	1.262	lossless	234.4
+RES	stem.other	pop_zeno	dcxa v2 ffmpeg all threads	17035641	0.927	0.859	lossless	234.4
+RES	stem.other	pop_zeno	dcxa v3 ffmpeg all threads	17011346	0.785	0.726	lossless	234.4
+RES	stem.other	pop_zeno	dcxa v3 repeat ffmpeg 1 thread	16898791	23.568	1.495	lossless	234.4
+RES	stem.other	pop_zeno	dcxa v3 repeat ffmpeg all threads	16898791	10.269	0.745	lossless	234.4
+RES	stem.other	pop_zeno	dcxa v3 2^20 packets ffmpeg 1 thread	16968597	1.790	1.469	lossless	234.4
+RES	stem.other	pop_zeno	dcxa v3 ffmpeg AVX2 build 1 thread	17011346	1.593	1.267	lossless	234.4
+RES	stem.other	pop_zeno	dcxa v2 ffmpeg AVX2 build 1 thread	17035641	1.961	1.816	lossless	234.4
+RES	stem.other	pop_zeno	FLAC -5	17913992	0.371	0.291	lossless	234.4
+RES	stem.other	pop_zeno	FLAC -8	17731018	0.953	0.303	lossless	234.4
+RES	stem.other	pop_zeno	WavPack default	17938278	0.581	0.276	lossless	234.4
+RES	stem.other	pop_zeno	WavPack -h	17494976	0.853	0.367	lossless	234.4
+RES	stem.other	pop_zeno	WavPack -hh	17471802	1.246	0.603	lossless	234.4
+RES	stem.other	pop_zeno	Monkey's Audio high (-c3000)	17226884	1.011	1.030	lossless	234.4
+RES	stem.other	pop_zeno	Monkey's Audio extra high (-c4000)	17071760	1.393	1.406	lossless	234.4
+RES	stem.other	pop_zeno	Monkey's Audio insane (-c5000)	16914008	2.893	2.909	lossless	234.4
+FILE stem.vocals.pop_zeno: frames 10336331 rate 44100
+RES	stem.vocals	pop_zeno	dcxa v2 ffmpeg 1 thread	14211427	3.310	2.403	lossless	234.4
+RES	stem.vocals	pop_zeno	dcxa v3 ffmpeg 1 thread	14205923	2.008	1.670	lossless	234.4
+RES	stem.vocals	pop_zeno	dcxa v3 refresh 256 ffmpeg 1 thread	14222160	1.605	1.231	lossless	234.4
+RES	stem.vocals	pop_zeno	dcxa v2 ffmpeg all threads	14211427	1.002	0.953	lossless	234.4
+RES	stem.vocals	pop_zeno	dcxa v3 ffmpeg all threads	14205923	0.759	0.704	lossless	234.4
+RES	stem.vocals	pop_zeno	dcxa v3 repeat ffmpeg 1 thread	14163672	23.853	1.432	lossless	234.4
+RES	stem.vocals	pop_zeno	dcxa v3 repeat ffmpeg all threads	14163672	9.787	0.743	lossless	234.4
+RES	stem.vocals	pop_zeno	dcxa v3 2^20 packets ffmpeg 1 thread	14171254	1.757	1.408	lossless	234.4
+RES	stem.vocals	pop_zeno	dcxa v3 ffmpeg AVX2 build 1 thread	14205923	1.540	1.253	lossless	234.4
+RES	stem.vocals	pop_zeno	dcxa v2 ffmpeg AVX2 build 1 thread	14211427	2.063	1.957	lossless	234.4
+RES	stem.vocals	pop_zeno	FLAC -5	14851756	0.345	0.258	lossless	234.4
+RES	stem.vocals	pop_zeno	FLAC -8	14724441	0.863	0.272	lossless	234.4
+RES	stem.vocals	pop_zeno	WavPack default	15151316	0.514	0.246	lossless	234.4
+RES	stem.vocals	pop_zeno	WavPack -h	14966260	0.767	0.333	lossless	234.4
+RES	stem.vocals	pop_zeno	WavPack -hh	14850212	1.019	0.438	lossless	234.4
+RES	stem.vocals	pop_zeno	Monkey's Audio high (-c3000)	14536008	0.886	0.920	lossless	234.4
+RES	stem.vocals	pop_zeno	Monkey's Audio extra high (-c4000)	14488452	1.255	1.293	lossless	234.4
+RES	stem.vocals	pop_zeno	Monkey's Audio insane (-c5000)	14887720	2.858	2.800	lossless	234.4
+stems done for 10 songs, t=7199s
+FILE stem.bass.metal_timboz: frames 11159449 rate 44100
+RES	stem.bass	metal_timboz	dcxa v2 ffmpeg 1 thread	7057351	1.972	1.937	lossless	253.0
+RES	stem.bass	metal_timboz	dcxa v3 ffmpeg 1 thread	7041615	1.652	1.446	lossless	253.0
+RES	stem.bass	metal_timboz	dcxa v3 refresh 256 ffmpeg 1 thread	7067204	1.525	1.312	lossless	253.0
+RES	stem.bass	metal_timboz	dcxa v2 ffmpeg all threads	7057351	0.939	0.915	lossless	253.0
+RES	stem.bass	metal_timboz	dcxa v3 ffmpeg all threads	7041615	0.769	0.739	lossless	253.0
+RES	stem.bass	metal_timboz	dcxa v3 repeat ffmpeg 1 thread	6997034	24.149	1.505	lossless	253.0
+RES	stem.bass	metal_timboz	dcxa v3 repeat ffmpeg all threads	6997034	9.768	0.790	lossless	253.0
+RES	stem.bass	metal_timboz	dcxa v3 2^20 packets ffmpeg 1 thread	6997236	1.687	1.492	lossless	253.0
+RES	stem.bass	metal_timboz	dcxa v3 ffmpeg AVX2 build 1 thread	7041615	1.550	1.317	lossless	253.0
+RES	stem.bass	metal_timboz	dcxa v2 ffmpeg AVX2 build 1 thread	7057351	1.915	1.860	lossless	253.0
+RES	stem.bass	metal_timboz	FLAC -5	8468567	0.366	0.274	lossless	253.0
+RES	stem.bass	metal_timboz	FLAC -8	8356531	0.900	0.280	lossless	253.0
+RES	stem.bass	metal_timboz	WavPack default	8887666	0.587	0.275	lossless	253.0
+RES	stem.bass	metal_timboz	WavPack -h	8884078	0.869	0.394	lossless	253.0
+RES	stem.bass	metal_timboz	WavPack -hh	8862976	1.165	0.530	lossless	253.0
+RES	stem.bass	metal_timboz	Monkey's Audio high (-c3000)	7913208	0.995	1.062	lossless	253.0
+RES	stem.bass	metal_timboz	Monkey's Audio extra high (-c4000)	7996936	1.437	1.518	lossless	253.0
+RES	stem.bass	metal_timboz	Monkey's Audio insane (-c5000)	7974672	3.059	2.975	lossless	253.0
+FILE stem.drums.metal_timboz: frames 11159449 rate 44100
+RES	stem.drums	metal_timboz	dcxa v2 ffmpeg 1 thread	25313639	2.180	2.068	lossless	253.0
+RES	stem.drums	metal_timboz	dcxa v3 ffmpeg 1 thread	25312430	1.878	1.507	lossless	253.0
+RES	stem.drums	metal_timboz	dcxa v3 refresh 256 ffmpeg 1 thread	25352639	1.724	1.360	lossless	253.0
+RES	stem.drums	metal_timboz	dcxa v2 ffmpeg all threads	25313639	1.040	0.935	lossless	253.0
+RES	stem.drums	metal_timboz	dcxa v3 ffmpeg all threads	25312430	0.848	0.754	lossless	253.0
+RES	stem.drums	metal_timboz	dcxa v3 repeat ffmpeg 1 thread	25297210	25.028	1.597	lossless	253.0
+RES	stem.drums	metal_timboz	dcxa v3 repeat ffmpeg all threads	25297210	9.996	0.828	lossless	253.0
+RES	stem.drums	metal_timboz	dcxa v3 2^20 packets ffmpeg 1 thread	25289693	1.928	1.548	lossless	253.0
+RES	stem.drums	metal_timboz	dcxa v3 ffmpeg AVX2 build 1 thread	25312430	1.705	1.377	lossless	253.0
+RES	stem.drums	metal_timboz	dcxa v2 ffmpeg AVX2 build 1 thread	25313639	2.096	1.959	lossless	253.0
+RES	stem.drums	metal_timboz	FLAC -5	26015154	0.401	0.307	lossless	253.0
+RES	stem.drums	metal_timboz	FLAC -8	25824380	1.080	0.330	lossless	253.0
+RES	stem.drums	metal_timboz	WavPack default	26079280	0.634	0.293	lossless	253.0
+RES	stem.drums	metal_timboz	WavPack -h	25868682	0.916	0.393	lossless	253.0
+RES	stem.drums	metal_timboz	WavPack -hh	25722612	1.199	0.522	lossless	253.0
+RES	stem.drums	metal_timboz	Monkey's Audio high (-c3000)	25371192	1.080	1.129	lossless	253.0
+RES	stem.drums	metal_timboz	Monkey's Audio extra high (-c4000)	25167960	1.504	1.578	lossless	253.0
+RES	stem.drums	metal_timboz	Monkey's Audio insane (-c5000)	25121696	3.161	3.107	lossless	253.0
+FILE stem.other.metal_timboz: frames 11159449 rate 44100
+RES	stem.other	metal_timboz	dcxa v2 ffmpeg 1 thread	18074462	2.178	2.053	lossless	253.0
+RES	stem.other	metal_timboz	dcxa v3 ffmpeg 1 thread	18071200	1.871	1.530	lossless	253.0
+RES	stem.other	metal_timboz	dcxa v3 refresh 256 ffmpeg 1 thread	18085922	1.715	1.365	lossless	253.0
+RES	stem.other	metal_timboz	dcxa v2 ffmpeg all threads	18074462	1.043	0.972	lossless	253.0
+RES	stem.other	metal_timboz	dcxa v3 ffmpeg all threads	18071200	0.834	0.773	lossless	253.0
+RES	stem.other	metal_timboz	dcxa v3 repeat ffmpeg 1 thread	18016978	24.648	1.556	lossless	253.0
+RES	stem.other	metal_timboz	dcxa v3 repeat ffmpeg all threads	18016978	10.132	0.785	lossless	253.0
+RES	stem.other	metal_timboz	dcxa v3 2^20 packets ffmpeg 1 thread	18011574	1.885	1.530	lossless	253.0
+RES	stem.other	metal_timboz	dcxa v3 ffmpeg AVX2 build 1 thread	18071200	1.704	1.373	lossless	253.0
+RES	stem.other	metal_timboz	dcxa v2 ffmpeg AVX2 build 1 thread	18074462	2.076	1.960	lossless	253.0
+RES	stem.other	metal_timboz	FLAC -5	18473185	0.396	0.306	lossless	253.0
+RES	stem.other	metal_timboz	FLAC -8	18403410	0.989	0.316	lossless	253.0
+RES	stem.other	metal_timboz	WavPack default	19355994	0.624	0.292	lossless	253.0
+RES	stem.other	metal_timboz	WavPack -h	18833776	0.918	0.405	lossless	253.0
+RES	stem.other	metal_timboz	WavPack -hh	18565506	1.217	0.525	lossless	253.0
+RES	stem.other	metal_timboz	Monkey's Audio high (-c3000)	18153028	1.059	1.116	lossless	253.0
+RES	stem.other	metal_timboz	Monkey's Audio extra high (-c4000)	18086400	1.492	1.528	lossless	253.0
+RES	stem.other	metal_timboz	Monkey's Audio insane (-c5000)	18022936	3.155	3.070	lossless	253.0
+FILE stem.vocals.metal_timboz: frames 11159449 rate 44100
+RES	stem.vocals	metal_timboz	dcxa v2 ffmpeg 1 thread	17711403	2.128	2.009	lossless	253.0
+RES	stem.vocals	metal_timboz	dcxa v3 ffmpeg 1 thread	17710040	1.842	1.513	lossless	253.0
+RES	stem.vocals	metal_timboz	dcxa v3 refresh 256 ffmpeg 1 thread	17725487	1.680	1.348	lossless	253.0
+RES	stem.vocals	metal_timboz	dcxa v2 ffmpeg all threads	17711403	1.033	0.972	lossless	253.0
+RES	stem.vocals	metal_timboz	dcxa v3 ffmpeg all threads	17710040	0.827	0.755	lossless	253.0
+RES	stem.vocals	metal_timboz	dcxa v3 repeat ffmpeg 1 thread	17685739	26.803	1.595	lossless	253.0
+RES	stem.vocals	metal_timboz	dcxa v3 repeat ffmpeg all threads	17685739	10.592	0.846	lossless	253.0
+RES	stem.vocals	metal_timboz	dcxa v3 2^20 packets ffmpeg 1 thread	17681477	1.898	1.561	lossless	253.0
+RES	stem.vocals	metal_timboz	dcxa v3 ffmpeg AVX2 build 1 thread	17710040	1.752	1.401	lossless	253.0
+RES	stem.vocals	metal_timboz	dcxa v2 ffmpeg AVX2 build 1 thread	17711403	2.037	1.920	lossless	253.0
+RES	stem.vocals	metal_timboz	FLAC -5	18175055	0.394	0.309	lossless	253.0
+RES	stem.vocals	metal_timboz	FLAC -8	18114951	1.020	0.322	lossless	253.0
+RES	stem.vocals	metal_timboz	WavPack default	18256506	0.619	0.293	lossless	253.0
+RES	stem.vocals	metal_timboz	WavPack -h	18184774	0.898	0.401	lossless	253.0
+RES	stem.vocals	metal_timboz	WavPack -hh	18081028	1.218	0.524	lossless	253.0
+RES	stem.vocals	metal_timboz	Monkey's Audio high (-c3000)	17726136	1.049	1.101	lossless	253.0
+RES	stem.vocals	metal_timboz	Monkey's Audio extra high (-c4000)	17704896	1.469	1.467	lossless	253.0
+RES	stem.vocals	metal_timboz	Monkey's Audio insane (-c5000)	17746880	3.139	3.031	lossless	253.0
+stems done for 11 songs, t=7738s
+FILE stem.bass.blues_vane: frames 11207306 rate 44100
+RES	stem.bass	blues_vane	dcxa v2 ffmpeg 1 thread	7973499	2.085	2.005	lossless	254.1
+RES	stem.bass	blues_vane	dcxa v3 ffmpeg 1 thread	7960702	1.663	1.473	lossless	254.1
+RES	stem.bass	blues_vane	dcxa v3 refresh 256 ffmpeg 1 thread	7983854	1.513	1.316	lossless	254.1
+RES	stem.bass	blues_vane	dcxa v2 ffmpeg all threads	7973499	0.915	0.943	lossless	254.1
+RES	stem.bass	blues_vane	dcxa v3 ffmpeg all threads	7960702	0.790	0.762	lossless	254.1
+RES	stem.bass	blues_vane	dcxa v3 repeat ffmpeg 1 thread	7826195	24.394	1.496	lossless	254.1
+RES	stem.bass	blues_vane	dcxa v3 repeat ffmpeg all threads	7826195	9.775	0.751	lossless	254.1
+RES	stem.bass	blues_vane	dcxa v3 2^20 packets ffmpeg 1 thread	7906378	1.707	1.487	lossless	254.1
+RES	stem.bass	blues_vane	dcxa v3 ffmpeg AVX2 build 1 thread	7960702	1.571	1.355	lossless	254.1
+RES	stem.bass	blues_vane	dcxa v2 ffmpeg AVX2 build 1 thread	7973499	2.025	1.954	lossless	254.1
+RES	stem.bass	blues_vane	FLAC -5	9232889	0.376	0.272	lossless	254.1
+RES	stem.bass	blues_vane	FLAC -8	9214373	0.913	0.291	lossless	254.1
+RES	stem.bass	blues_vane	WavPack default	9729680	0.600	0.282	lossless	254.1
+RES	stem.bass	blues_vane	WavPack -h	9666550	0.887	0.403	lossless	254.1
+RES	stem.bass	blues_vane	WavPack -hh	9679652	1.161	0.516	lossless	254.1
+RES	stem.bass	blues_vane	Monkey's Audio high (-c3000)	8539416	0.995	1.032	lossless	254.1
+RES	stem.bass	blues_vane	Monkey's Audio extra high (-c4000)	8598968	1.432	1.485	lossless	254.1
+RES	stem.bass	blues_vane	Monkey's Audio insane (-c5000)	8688144	3.119	3.070	lossless	254.1
+FILE stem.drums.blues_vane: frames 11207306 rate 44100
+RES	stem.drums	blues_vane	dcxa v2 ffmpeg 1 thread	20734706	2.160	2.044	lossless	254.1
+RES	stem.drums	blues_vane	dcxa v3 ffmpeg 1 thread	20729923	1.886	1.531	lossless	254.1
+RES	stem.drums	blues_vane	dcxa v3 refresh 256 ffmpeg 1 thread	20803971	1.764	1.374	lossless	254.1
+RES	stem.drums	blues_vane	dcxa v2 ffmpeg all threads	20734706	1.005	0.973	lossless	254.1
+RES	stem.drums	blues_vane	dcxa v3 ffmpeg all threads	20729923	0.831	0.779	lossless	254.1
+RES	stem.drums	blues_vane	dcxa v3 repeat ffmpeg 1 thread	20699095	25.396	1.564	lossless	254.1
+RES	stem.drums	blues_vane	dcxa v3 repeat ffmpeg all threads	20699095	9.972	0.794	lossless	254.1
+RES	stem.drums	blues_vane	dcxa v3 2^20 packets ffmpeg 1 thread	20706253	1.892	1.545	lossless	254.1
+RES	stem.drums	blues_vane	dcxa v3 ffmpeg AVX2 build 1 thread	20729923	1.722	1.373	lossless	254.1
+RES	stem.drums	blues_vane	dcxa v2 ffmpeg AVX2 build 1 thread	20734706	2.050	1.942	lossless	254.1
+RES	stem.drums	blues_vane	FLAC -5	21649385	0.394	0.302	lossless	254.1
+RES	stem.drums	blues_vane	FLAC -8	21482097	1.011	0.319	lossless	254.1
+RES	stem.drums	blues_vane	WavPack default	21437870	0.636	0.309	lossless	254.1
+RES	stem.drums	blues_vane	WavPack -h	21251756	0.944	0.403	lossless	254.1
+RES	stem.drums	blues_vane	WavPack -hh	21185508	1.236	0.530	lossless	254.1
+RES	stem.drums	blues_vane	Monkey's Audio high (-c3000)	20828208	1.087	1.119	lossless	254.1
+RES	stem.drums	blues_vane	Monkey's Audio extra high (-c4000)	20673204	1.525	1.571	lossless	254.1
+RES	stem.drums	blues_vane	Monkey's Audio insane (-c5000)	20613880	3.110	3.053	lossless	254.1
+FILE stem.other.blues_vane: frames 11207306 rate 44100
+RES	stem.other	blues_vane	dcxa v2 ffmpeg 1 thread	17638111	2.121	2.000	lossless	254.1
+RES	stem.other	blues_vane	dcxa v3 ffmpeg 1 thread	17634175	1.849	1.534	lossless	254.1
+RES	stem.other	blues_vane	dcxa v3 refresh 256 ffmpeg 1 thread	17667789	1.702	1.378	lossless	254.1
+RES	stem.other	blues_vane	dcxa v2 ffmpeg all threads	17638111	0.981	0.934	lossless	254.1
+RES	stem.other	blues_vane	dcxa v3 ffmpeg all threads	17634175	0.820	0.765	lossless	254.1
+RES	stem.other	blues_vane	dcxa v3 repeat ffmpeg 1 thread	17607975	24.891	1.558	lossless	254.1
+RES	stem.other	blues_vane	dcxa v3 repeat ffmpeg all threads	17607975	10.204	0.790	lossless	254.1
+RES	stem.other	blues_vane	dcxa v3 2^20 packets ffmpeg 1 thread	17606447	1.871	1.516	lossless	254.1
+RES	stem.other	blues_vane	dcxa v3 ffmpeg AVX2 build 1 thread	17634175	1.704	1.377	lossless	254.1
+RES	stem.other	blues_vane	dcxa v2 ffmpeg AVX2 build 1 thread	17638111	2.037	1.862	lossless	254.1
+RES	stem.other	blues_vane	FLAC -5	18411555	0.401	0.304	lossless	254.1
+RES	stem.other	blues_vane	FLAC -8	18286753	1.020	0.321	lossless	254.1
+RES	stem.other	blues_vane	WavPack default	18478452	0.633	0.294	lossless	254.1
+RES	stem.other	blues_vane	WavPack -h	18135762	0.928	0.409	lossless	254.1
+RES	stem.other	blues_vane	WavPack -hh	18100118	1.232	0.538	lossless	254.1
+RES	stem.other	blues_vane	Monkey's Audio high (-c3000)	17531896	1.060	1.127	lossless	254.1
+RES	stem.other	blues_vane	Monkey's Audio extra high (-c4000)	16980288	1.485	1.526	lossless	254.1
+RES	stem.other	blues_vane	Monkey's Audio insane (-c5000)	16551452	3.110	3.072	lossless	254.1
+FILE stem.vocals.blues_vane: frames 11207306 rate 44100
+RES	stem.vocals	blues_vane	dcxa v2 ffmpeg 1 thread	15716923	2.403	2.334	lossless	254.1
+RES	stem.vocals	blues_vane	dcxa v3 ffmpeg 1 thread	15712513	1.781	1.502	lossless	254.1
+RES	stem.vocals	blues_vane	dcxa v3 refresh 256 ffmpeg 1 thread	15746209	1.638	1.361	lossless	254.1
+RES	stem.vocals	blues_vane	dcxa v2 ffmpeg all threads	15716923	1.057	1.072	lossless	254.1
+RES	stem.vocals	blues_vane	dcxa v3 ffmpeg all threads	15712513	0.811	0.753	lossless	254.1
+RES	stem.vocals	blues_vane	dcxa v3 repeat ffmpeg 1 thread	15671716	25.577	1.691	lossless	254.1
+RES	stem.vocals	blues_vane	dcxa v3 repeat ffmpeg all threads	15671716	10.566	0.811	lossless	254.1
+RES	stem.vocals	blues_vane	dcxa v3 2^20 packets ffmpeg 1 thread	15676691	1.949	1.642	lossless	254.1
+RES	stem.vocals	blues_vane	dcxa v3 ffmpeg AVX2 build 1 thread	15712513	1.619	1.328	lossless	254.1
+RES	stem.vocals	blues_vane	dcxa v2 ffmpeg AVX2 build 1 thread	15716923	2.365	2.269	lossless	254.1
+RES	stem.vocals	blues_vane	FLAC -5	16635408	0.383	0.279	lossless	254.1
+RES	stem.vocals	blues_vane	FLAC -8	16482941	0.881	0.294	lossless	254.1
+RES	stem.vocals	blues_vane	WavPack default	16848096	0.535	0.250	lossless	254.1
+RES	stem.vocals	blues_vane	WavPack -h	16655184	0.783	0.349	lossless	254.1
+RES	stem.vocals	blues_vane	WavPack -hh	16481006	1.025	0.450	lossless	254.1
+RES	stem.vocals	blues_vane	Monkey's Audio high (-c3000)	15960080	0.905	0.949	lossless	254.1
+RES	stem.vocals	blues_vane	Monkey's Audio extra high (-c4000)	15939784	1.330	1.386	lossless	254.1
+RES	stem.vocals	blues_vane	Monkey's Audio insane (-c5000)	15970060	2.816	2.750	lossless	254.1
+stems done for 12 songs, t=8279s
+FILE stem.bass.rock_forkupines: frames 12065091 rate 44100
+RES	stem.bass	rock_forkupines	dcxa v2 ffmpeg 1 thread	7575010	2.350	2.252	lossless	273.6
+RES	stem.bass	rock_forkupines	dcxa v3 ffmpeg 1 thread	7541058	1.804	1.590	lossless	273.6
+RES	stem.bass	rock_forkupines	dcxa v3 refresh 256 ffmpeg 1 thread	7613959	1.601	1.416	lossless	273.6
+RES	stem.bass	rock_forkupines	dcxa v2 ffmpeg all threads	7575010	1.078	1.083	lossless	273.6
+RES	stem.bass	rock_forkupines	dcxa v3 ffmpeg all threads	7541058	0.812	0.816	lossless	273.6
+RES	stem.bass	rock_forkupines	dcxa v3 repeat ffmpeg 1 thread	7463168	26.879	1.773	lossless	273.6
+RES	stem.bass	rock_forkupines	dcxa v3 repeat ffmpeg all threads	7463168	10.414	0.923	lossless	273.6
+RES	stem.bass	rock_forkupines	dcxa v3 2^20 packets ffmpeg 1 thread	7473740	1.950	1.726	lossless	273.6
+RES	stem.bass	rock_forkupines	dcxa v3 ffmpeg AVX2 build 1 thread	7541058	1.643	1.424	lossless	273.6
+RES	stem.bass	rock_forkupines	dcxa v2 ffmpeg AVX2 build 1 thread	7575010	2.251	2.181	lossless	273.6
+RES	stem.bass	rock_forkupines	FLAC -5	8703157	0.398	0.286	lossless	273.6
+RES	stem.bass	rock_forkupines	FLAC -8	8613743	0.933	0.305	lossless	273.6
+RES	stem.bass	rock_forkupines	WavPack default	9680944	0.600	0.288	lossless	273.6
+RES	stem.bass	rock_forkupines	WavPack -h	9660706	0.880	0.399	lossless	273.6
+RES	stem.bass	rock_forkupines	WavPack -hh	9621528	1.168	0.522	lossless	273.6
+RES	stem.bass	rock_forkupines	Monkey's Audio high (-c3000)	8460096	0.987	1.027	lossless	273.6
+RES	stem.bass	rock_forkupines	Monkey's Audio extra high (-c4000)	8657228	1.472	1.516	lossless	273.6
+RES	stem.bass	rock_forkupines	Monkey's Audio insane (-c5000)	8974084	3.296	3.205	lossless	273.6
+FILE stem.drums.rock_forkupines: frames 12065091 rate 44100
+RES	stem.drums	rock_forkupines	dcxa v2 ffmpeg 1 thread	24319682	2.335	2.231	lossless	273.6
+RES	stem.drums	rock_forkupines	dcxa v3 ffmpeg 1 thread	24315220	2.007	1.632	lossless	273.6
+RES	stem.drums	rock_forkupines	dcxa v3 refresh 256 ffmpeg 1 thread	24374535	1.853	1.454	lossless	273.6
+RES	stem.drums	rock_forkupines	dcxa v2 ffmpeg all threads	24319682	1.080	1.045	lossless	273.6
+RES	stem.drums	rock_forkupines	dcxa v3 ffmpeg all threads	24315220	0.908	0.815	lossless	273.6
+RES	stem.drums	rock_forkupines	dcxa v3 repeat ffmpeg 1 thread	24127037	27.090	1.683	lossless	273.6
+RES	stem.drums	rock_forkupines	dcxa v3 repeat ffmpeg all threads	24127037	10.897	0.851	lossless	273.6
+RES	stem.drums	rock_forkupines	dcxa v3 2^20 packets ffmpeg 1 thread	24287437	2.046	1.656	lossless	273.6
+RES	stem.drums	rock_forkupines	dcxa v3 ffmpeg AVX2 build 1 thread	24315220	1.844	1.475	lossless	273.6
+RES	stem.drums	rock_forkupines	dcxa v2 ffmpeg AVX2 build 1 thread	24319682	2.253	2.126	lossless	273.6
+RES	stem.drums	rock_forkupines	FLAC -5	25084549	0.426	0.334	lossless	273.6
+RES	stem.drums	rock_forkupines	FLAC -8	24933548	1.112	0.349	lossless	273.6
+RES	stem.drums	rock_forkupines	WavPack default	25145016	0.658	0.315	lossless	273.6
+RES	stem.drums	rock_forkupines	WavPack -h	24851044	0.985	0.431	lossless	273.6
+RES	stem.drums	rock_forkupines	WavPack -hh	24740584	1.270	0.557	lossless	273.6
+RES	stem.drums	rock_forkupines	Monkey's Audio high (-c3000)	24492780	1.159	1.211	lossless	273.6
+RES	stem.drums	rock_forkupines	Monkey's Audio extra high (-c4000)	24453416	1.632	1.670	lossless	273.6
+RES	stem.drums	rock_forkupines	Monkey's Audio insane (-c5000)	24386244	3.376	3.322	lossless	273.6
+FILE stem.other.rock_forkupines: frames 12065091 rate 44100
+RES	stem.other	rock_forkupines	dcxa v2 ffmpeg 1 thread	17648538	2.436	2.366	lossless	273.6
+RES	stem.other	rock_forkupines	dcxa v3 ffmpeg 1 thread	17639688	1.943	1.611	lossless	273.6
+RES	stem.other	rock_forkupines	dcxa v3 refresh 256 ffmpeg 1 thread	17682102	1.780	1.452	lossless	273.6
+RES	stem.other	rock_forkupines	dcxa v2 ffmpeg all threads	17648538	1.103	1.062	lossless	273.6
+RES	stem.other	rock_forkupines	dcxa v3 ffmpeg all threads	17639688	0.870	0.809	lossless	273.6
+RES	stem.other	rock_forkupines	dcxa v3 repeat ffmpeg 1 thread	17569080	27.263	1.852	lossless	273.6
+RES	stem.other	rock_forkupines	dcxa v3 repeat ffmpeg all threads	17569080	10.897	0.901	lossless	273.6
+RES	stem.other	rock_forkupines	dcxa v3 2^20 packets ffmpeg 1 thread	17587672	2.137	1.802	lossless	273.6
+RES	stem.other	rock_forkupines	dcxa v3 ffmpeg AVX2 build 1 thread	17639688	1.766	1.492	lossless	273.6
+RES	stem.other	rock_forkupines	dcxa v2 ffmpeg AVX2 build 1 thread	17648538	2.373	2.256	lossless	273.6
+RES	stem.other	rock_forkupines	FLAC -5	18303574	0.417	0.311	lossless	273.6
+RES	stem.other	rock_forkupines	FLAC -8	18175466	1.057	0.319	lossless	273.6
+RES	stem.other	rock_forkupines	WavPack default	18731318	0.618	0.297	lossless	273.6
+RES	stem.other	rock_forkupines	WavPack -h	18353676	0.971	0.392	lossless	273.6
+RES	stem.other	rock_forkupines	WavPack -hh	18288358	1.212	0.523	lossless	273.6
+RES	stem.other	rock_forkupines	Monkey's Audio high (-c3000)	18036760	1.063	1.114	lossless	273.6
+RES	stem.other	rock_forkupines	Monkey's Audio extra high (-c4000)	17966768	1.515	1.544	lossless	273.6
+RES	stem.other	rock_forkupines	Monkey's Audio insane (-c5000)	18142924	3.333	3.299	lossless	273.6
+FILE stem.vocals.rock_forkupines: frames 12065091 rate 44100
+RES	stem.vocals	rock_forkupines	dcxa v2 ffmpeg 1 thread	9960166	3.148	3.153	lossless	273.6
+RES	stem.vocals	rock_forkupines	dcxa v3 ffmpeg 1 thread	9959123	1.767	1.581	lossless	273.6
+RES	stem.vocals	rock_forkupines	dcxa v3 refresh 256 ffmpeg 1 thread	9978690	1.595	1.398	lossless	273.6
+RES	stem.vocals	rock_forkupines	dcxa v2 ffmpeg all threads	9960166	1.351	1.300	lossless	273.6
+RES	stem.vocals	rock_forkupines	dcxa v3 ffmpeg all threads	9959123	0.840	0.780	lossless	273.6
+RES	stem.vocals	rock_forkupines	dcxa v3 repeat ffmpeg 1 thread	9927391	27.787	2.388	lossless	273.6
+RES	stem.vocals	rock_forkupines	dcxa v3 repeat ffmpeg all threads	9927391	11.240	1.414	lossless	273.6
+RES	stem.vocals	rock_forkupines	dcxa v3 2^20 packets ffmpeg 1 thread	9928518	2.582	2.351	lossless	273.6
+RES	stem.vocals	rock_forkupines	dcxa v3 ffmpeg AVX2 build 1 thread	9959123	1.632	1.441	lossless	273.6
+RES	stem.vocals	rock_forkupines	dcxa v2 ffmpeg AVX2 build 1 thread	9960166	3.110	3.097	lossless	273.6
+RES	stem.vocals	rock_forkupines	FLAC -5	10285792	0.337	0.229	lossless	273.6
+RES	stem.vocals	rock_forkupines	FLAC -8	10229643	0.640	0.235	lossless	273.6
+RES	stem.vocals	rock_forkupines	WavPack default	10352396	0.395	0.187	lossless	273.6
+RES	stem.vocals	rock_forkupines	WavPack -h	10267386	0.553	0.243	lossless	273.6
+RES	stem.vocals	rock_forkupines	WavPack -hh	10226414	0.715	0.311	lossless	273.6
+RES	stem.vocals	rock_forkupines	Monkey's Audio high (-c3000)	10381704	0.617	0.656	lossless	273.6
+RES	stem.vocals	rock_forkupines	Monkey's Audio extra high (-c4000)	10644776	0.934	0.969	lossless	273.6
+RES	stem.vocals	rock_forkupines	Monkey's Audio insane (-c5000)	11242196	2.254	2.243	lossless	273.6
+stems done for 13 songs, t=8816s
+FILE stem.bass.hiphop_lcf: frames 12419072 rate 44100
+RES	stem.bass	hiphop_lcf	dcxa v2 ffmpeg 1 thread	3965987	2.354	2.363	lossless	281.6
+RES	stem.bass	hiphop_lcf	dcxa v3 ffmpeg 1 thread	3932953	1.740	1.621	lossless	281.6
+RES	stem.bass	hiphop_lcf	dcxa v3 refresh 256 ffmpeg 1 thread	3927944	1.599	1.416	lossless	281.6
+RES	stem.bass	hiphop_lcf	dcxa v2 ffmpeg all threads	3965987	1.097	1.085	lossless	281.6
+RES	stem.bass	hiphop_lcf	dcxa v3 ffmpeg all threads	3932953	0.833	0.825	lossless	281.6
+RES	stem.bass	hiphop_lcf	dcxa v3 repeat ffmpeg 1 thread	3875470	30.737	2.315	lossless	281.6
+RES	stem.bass	hiphop_lcf	dcxa v3 repeat ffmpeg all threads	3875470	12.667	1.139	lossless	281.6
+RES	stem.bass	hiphop_lcf	dcxa v3 2^20 packets ffmpeg 1 thread	3875470	2.485	2.324	lossless	281.6
+RES	stem.bass	hiphop_lcf	dcxa v3 ffmpeg AVX2 build 1 thread	3932953	1.645	1.463	lossless	281.6
+RES	stem.bass	hiphop_lcf	dcxa v2 ffmpeg AVX2 build 1 thread	3965987	2.343	2.351	lossless	281.6
+RES	stem.bass	hiphop_lcf	FLAC -5	5894044	0.396	0.235	lossless	281.6
+RES	stem.bass	hiphop_lcf	FLAC -8	5895537	0.838	0.235	lossless	281.6
+RES	stem.bass	hiphop_lcf	WavPack default	7112872	0.577	0.267	lossless	281.6
+RES	stem.bass	hiphop_lcf	WavPack -h	7200796	0.836	0.393	lossless	281.6
+RES	stem.bass	hiphop_lcf	WavPack -hh	7250202	1.130	0.504	lossless	281.6
+RES	stem.bass	hiphop_lcf	Monkey's Audio high (-c3000)	5465344	0.939	1.045	lossless	281.6
+RES	stem.bass	hiphop_lcf	Monkey's Audio extra high (-c4000)	5918720	1.429	1.618	lossless	281.6
+RES	stem.bass	hiphop_lcf	Monkey's Audio insane (-c5000)	6407864	3.278	3.271	lossless	281.6
+FILE stem.drums.hiphop_lcf: frames 12419072 rate 44100
+RES	stem.drums	hiphop_lcf	dcxa v2 ffmpeg 1 thread	15721271	2.392	2.341	lossless	281.6
+RES	stem.drums	hiphop_lcf	dcxa v3 ffmpeg 1 thread	15621294	1.961	1.646	lossless	281.6
+RES	stem.drums	hiphop_lcf	dcxa v3 refresh 256 ffmpeg 1 thread	15764140	1.766	1.483	lossless	281.6
+RES	stem.drums	hiphop_lcf	dcxa v2 ffmpeg all threads	15721271	1.137	1.037	lossless	281.6
+RES	stem.drums	hiphop_lcf	dcxa v3 ffmpeg all threads	15621294	0.909	0.837	lossless	281.6
+RES	stem.drums	hiphop_lcf	dcxa v3 repeat ffmpeg 1 thread	10238876	29.602	1.767	lossless	281.6
+RES	stem.drums	hiphop_lcf	dcxa v3 repeat ffmpeg all threads	10238876	11.138	0.920	lossless	281.6
+RES	stem.drums	hiphop_lcf	dcxa v3 2^20 packets ffmpeg 1 thread	15597778	2.032	1.729	lossless	281.6
+RES	stem.drums	hiphop_lcf	dcxa v3 ffmpeg AVX2 build 1 thread	15621294	1.783	1.494	lossless	281.6
+RES	stem.drums	hiphop_lcf	dcxa v2 ffmpeg AVX2 build 1 thread	15721271	2.339	2.309	lossless	281.6
+RES	stem.drums	hiphop_lcf	FLAC -5	17275564	0.433	0.312	lossless	281.6
+RES	stem.drums	hiphop_lcf	FLAC -8	16792438	1.005	0.322	lossless	281.6
+RES	stem.drums	hiphop_lcf	WavPack default	16654354	0.619	0.281	lossless	281.6
+RES	stem.drums	hiphop_lcf	WavPack -h	16563118	0.932	0.388	lossless	281.6
+RES	stem.drums	hiphop_lcf	WavPack -hh	16291634	1.242	0.526	lossless	281.6
+RES	stem.drums	hiphop_lcf	Monkey's Audio high (-c3000)	17498308	1.042	1.089	lossless	281.6
+RES	stem.drums	hiphop_lcf	Monkey's Audio extra high (-c4000)	17356732	1.557	1.586	lossless	281.6
+RES	stem.drums	hiphop_lcf	Monkey's Audio insane (-c5000)	17664596	3.391	3.325	lossless	281.6
+FILE stem.other.hiphop_lcf: frames 12419072 rate 44100
+RES	stem.other	hiphop_lcf	dcxa v2 ffmpeg 1 thread	19290769	2.369	2.249	lossless	281.6
+RES	stem.other	hiphop_lcf	dcxa v3 ffmpeg 1 thread	19240408	2.024	1.676	lossless	281.6
+RES	stem.other	hiphop_lcf	dcxa v3 refresh 256 ffmpeg 1 thread	19289067	1.847	1.517	lossless	281.6
+RES	stem.other	hiphop_lcf	dcxa v2 ffmpeg all threads	19290769	1.131	1.064	lossless	281.6
+RES	stem.other	hiphop_lcf	dcxa v3 ffmpeg all threads	19240408	0.935	0.844	lossless	281.6
+RES	stem.other	hiphop_lcf	dcxa v3 repeat ffmpeg 1 thread	13048155	29.675	1.765	lossless	281.6
+RES	stem.other	hiphop_lcf	dcxa v3 repeat ffmpeg all threads	13048155	11.851	0.860	lossless	281.6
+RES	stem.other	hiphop_lcf	dcxa v3 2^20 packets ffmpeg 1 thread	19203356	2.054	1.706	lossless	281.6
+RES	stem.other	hiphop_lcf	dcxa v3 ffmpeg AVX2 build 1 thread	19240408	1.939	1.562	lossless	281.6
+RES	stem.other	hiphop_lcf	dcxa v2 ffmpeg AVX2 build 1 thread	19290769	2.309	2.174	lossless	281.6
+RES	stem.other	hiphop_lcf	FLAC -5	19735500	0.447	0.328	lossless	281.6
+RES	stem.other	hiphop_lcf	FLAC -8	19615792	1.100	0.336	lossless	281.6
+RES	stem.other	hiphop_lcf	WavPack default	19863010	0.695	0.323	lossless	281.6
+RES	stem.other	hiphop_lcf	WavPack -h	19763688	1.002	0.444	lossless	281.6
+RES	stem.other	hiphop_lcf	WavPack -hh	19768782	1.358	0.588	lossless	281.6
+RES	stem.other	hiphop_lcf	Monkey's Audio high (-c3000)	19503572	1.174	1.238	lossless	281.6
+RES	stem.other	hiphop_lcf	Monkey's Audio extra high (-c4000)	18910912	1.636	1.637	lossless	281.6
+RES	stem.other	hiphop_lcf	Monkey's Audio insane (-c5000)	18622436	3.485	3.359	lossless	281.6
+FILE stem.vocals.hiphop_lcf: frames 12419072 rate 44100
+RES	stem.vocals	hiphop_lcf	dcxa v2 ffmpeg 1 thread	20061652	2.507	2.395	lossless	281.6
+RES	stem.vocals	hiphop_lcf	dcxa v3 ffmpeg 1 thread	20052272	2.069	1.683	lossless	281.6
+RES	stem.vocals	hiphop_lcf	dcxa v3 refresh 256 ffmpeg 1 thread	20133264	1.871	1.508	lossless	281.6
+RES	stem.vocals	hiphop_lcf	dcxa v2 ffmpeg all threads	20061652	1.100	1.113	lossless	281.6
+RES	stem.vocals	hiphop_lcf	dcxa v3 ffmpeg all threads	20052272	0.928	0.865	lossless	281.6
+RES	stem.vocals	hiphop_lcf	dcxa v3 repeat ffmpeg 1 thread	20027579	29.248	2.077	lossless	281.6
+RES	stem.vocals	hiphop_lcf	dcxa v3 repeat ffmpeg all threads	20027579	11.147	1.186	lossless	281.6
+RES	stem.vocals	hiphop_lcf	dcxa v3 2^20 packets ffmpeg 1 thread	20023109	2.409	2.040	lossless	281.6
+RES	stem.vocals	hiphop_lcf	dcxa v3 ffmpeg AVX2 build 1 thread	20052272	1.892	1.552	lossless	281.6
+RES	stem.vocals	hiphop_lcf	dcxa v2 ffmpeg AVX2 build 1 thread	20061652	2.408	2.275	lossless	281.6
+RES	stem.vocals	hiphop_lcf	FLAC -5	21347990	0.433	0.336	lossless	281.6
+RES	stem.vocals	hiphop_lcf	FLAC -8	21089148	1.131	0.358	lossless	281.6
+RES	stem.vocals	hiphop_lcf	WavPack default	21291194	0.663	0.319	lossless	281.6
+RES	stem.vocals	hiphop_lcf	WavPack -h	20818544	0.984	0.419	lossless	281.6
+RES	stem.vocals	hiphop_lcf	WavPack -hh	20648220	1.287	0.560	lossless	281.6
+RES	stem.vocals	hiphop_lcf	Monkey's Audio high (-c3000)	20249028	1.135	1.171	lossless	281.6
+RES	stem.vocals	hiphop_lcf	Monkey's Audio extra high (-c4000)	20180296	1.596	1.642	lossless	281.6
+RES	stem.vocals	hiphop_lcf	Monkey's Audio insane (-c5000)	20668232	3.489	3.423	lossless	281.6
+stems done for 14 songs, t=9398s
+FILE stem.bass.pts: frames 12788212 rate 44100
+RES	stem.bass	pts	dcxa v2 ffmpeg 1 thread	6304969	2.328	2.276	lossless	290.0
+RES	stem.bass	pts	dcxa v3 ffmpeg 1 thread	6286393	1.854	1.660	lossless	290.0
+RES	stem.bass	pts	dcxa v3 refresh 256 ffmpeg 1 thread	6319682	1.688	1.481	lossless	290.0
+RES	stem.bass	pts	dcxa v2 ffmpeg all threads	6304969	1.081	1.111	lossless	290.0
+RES	stem.bass	pts	dcxa v3 ffmpeg all threads	6286393	0.888	0.853	lossless	290.0
+RES	stem.bass	pts	dcxa v3 repeat ffmpeg 1 thread	6178217	28.522	1.698	lossless	290.0
+RES	stem.bass	pts	dcxa v3 repeat ffmpeg all threads	6178217	11.097	0.846	lossless	290.0
+RES	stem.bass	pts	dcxa v3 2^20 packets ffmpeg 1 thread	6230492	1.883	1.658	lossless	290.0
+RES	stem.bass	pts	dcxa v3 ffmpeg AVX2 build 1 thread	6286393	1.737	1.518	lossless	290.0
+RES	stem.bass	pts	dcxa v2 ffmpeg AVX2 build 1 thread	6304969	2.284	2.233	lossless	290.0
+RES	stem.bass	pts	FLAC -5	8125641	0.410	0.292	lossless	290.0
+RES	stem.bass	pts	FLAC -8	8106071	0.940	0.295	lossless	290.0
+RES	stem.bass	pts	WavPack default	9340322	0.657	0.306	lossless	290.0
+RES	stem.bass	pts	WavPack -h	9342972	0.994	0.451	lossless	290.0
+RES	stem.bass	pts	WavPack -hh	9282912	1.332	0.585	lossless	290.0
+RES	stem.bass	pts	Monkey's Audio high (-c3000)	7597032	1.105	1.200	lossless	290.0
+RES	stem.bass	pts	Monkey's Audio extra high (-c4000)	7676384	1.621	1.736	lossless	290.0
+RES	stem.bass	pts	Monkey's Audio insane (-c5000)	7711744	3.459	3.433	lossless	290.0
+FILE stem.drums.pts: frames 12788212 rate 44100
+RES	stem.drums	pts	dcxa v2 ffmpeg 1 thread	19928577	2.431	2.332	lossless	290.0
+RES	stem.drums	pts	dcxa v3 ffmpeg 1 thread	19911476	2.088	1.724	lossless	290.0
+RES	stem.drums	pts	dcxa v3 refresh 256 ffmpeg 1 thread	20060995	1.928	1.559	lossless	290.0
+RES	stem.drums	pts	dcxa v2 ffmpeg all threads	19928577	1.175	1.095	lossless	290.0
+RES	stem.drums	pts	dcxa v3 ffmpeg all threads	19911476	0.945	0.859	lossless	290.0
+RES	stem.drums	pts	dcxa v3 repeat ffmpeg 1 thread	19149326	28.646	1.794	lossless	290.0
+RES	stem.drums	pts	dcxa v3 repeat ffmpeg all threads	19149326	11.016	0.899	lossless	290.0
+RES	stem.drums	pts	dcxa v3 2^20 packets ffmpeg 1 thread	19886604	2.108	1.755	lossless	290.0
+RES	stem.drums	pts	dcxa v3 ffmpeg AVX2 build 1 thread	19911476	1.928	1.553	lossless	290.0
+RES	stem.drums	pts	dcxa v2 ffmpeg AVX2 build 1 thread	19928577	2.357	2.226	lossless	290.0
+RES	stem.drums	pts	FLAC -5	21353481	0.447	0.335	lossless	290.0
+RES	stem.drums	pts	FLAC -8	20992788	1.146	0.354	lossless	290.0
+RES	stem.drums	pts	WavPack default	20858874	0.704	0.341	lossless	290.0
+RES	stem.drums	pts	WavPack -h	20570802	1.050	0.457	lossless	290.0
+RES	stem.drums	pts	WavPack -hh	20483976	1.390	0.601	lossless	290.0
+RES	stem.drums	pts	Monkey's Audio high (-c3000)	20144060	1.216	1.268	lossless	290.0
+RES	stem.drums	pts	Monkey's Audio extra high (-c4000)	19924004	1.701	1.711	lossless	290.0
+RES	stem.drums	pts	Monkey's Audio insane (-c5000)	20179712	3.609	3.471	lossless	290.0
+FILE stem.other.pts: frames 12788212 rate 44100
+RES	stem.other	pts	dcxa v2 ffmpeg 1 thread	12949847	2.300	2.185	lossless	290.0
+RES	stem.other	pts	dcxa v3 ffmpeg 1 thread	12934142	1.963	1.686	lossless	290.0
+RES	stem.other	pts	dcxa v3 refresh 256 ffmpeg 1 thread	12963694	1.815	1.515	lossless	290.0
+RES	stem.other	pts	dcxa v2 ffmpeg all threads	12949847	1.071	1.033	lossless	290.0
+RES	stem.other	pts	dcxa v3 ffmpeg all threads	12934142	0.899	0.866	lossless	290.0
+RES	stem.other	pts	dcxa v3 repeat ffmpeg 1 thread	12865353	28.307	1.729	lossless	290.0
+RES	stem.other	pts	dcxa v3 repeat ffmpeg all threads	12865353	10.928	0.891	lossless	290.0
+RES	stem.other	pts	dcxa v3 2^20 packets ffmpeg 1 thread	12867810	1.982	1.699	lossless	290.0
+RES	stem.other	pts	dcxa v3 ffmpeg AVX2 build 1 thread	12934142	1.851	1.530	lossless	290.0
+RES	stem.other	pts	dcxa v2 ffmpeg AVX2 build 1 thread	12949847	2.196	2.108	lossless	290.0
+RES	stem.other	pts	FLAC -5	14120808	0.438	0.330	lossless	290.0
+RES	stem.other	pts	FLAC -8	13982949	1.100	0.339	lossless	290.0
+RES	stem.other	pts	WavPack default	14948624	0.692	0.338	lossless	290.0
+RES	stem.other	pts	WavPack -h	14657842	1.031	0.453	lossless	290.0
+RES	stem.other	pts	WavPack -hh	14611814	1.383	0.611	lossless	290.0
+RES	stem.other	pts	Monkey's Audio high (-c3000)	13482284	1.160	1.203	lossless	290.0
+RES	stem.other	pts	Monkey's Audio extra high (-c4000)	13131996	1.640	1.663	lossless	290.0
+RES	stem.other	pts	Monkey's Audio insane (-c5000)	12956784	3.520	3.406	lossless	290.0
+FILE stem.vocals.pts: frames 12788212 rate 44100
+RES	stem.vocals	pts	dcxa v2 ffmpeg 1 thread	7522432	3.372	3.405	lossless	290.0
+RES	stem.vocals	pts	dcxa v3 ffmpeg 1 thread	7519056	1.842	1.647	lossless	290.0
+RES	stem.vocals	pts	dcxa v3 refresh 256 ffmpeg 1 thread	7531546	1.674	1.493	lossless	290.0
+RES	stem.vocals	pts	dcxa v2 ffmpeg all threads	7522432	1.393	1.396	lossless	290.0
+RES	stem.vocals	pts	dcxa v3 ffmpeg all threads	7519056	0.854	0.827	lossless	290.0
+RES	stem.vocals	pts	dcxa v3 repeat ffmpeg 1 thread	7480367	33.309	5.162	lossless	290.0
+RES	stem.vocals	pts	dcxa v3 repeat ffmpeg all threads	7480367	12.828	3.040	lossless	290.0
+RES	stem.vocals	pts	dcxa v3 2^20 packets ffmpeg 1 thread	7479690	5.338	5.135	lossless	290.0
+RES	stem.vocals	pts	dcxa v3 ffmpeg AVX2 build 1 thread	7519056	1.668	1.498	lossless	290.0
+RES	stem.vocals	pts	dcxa v2 ffmpeg AVX2 build 1 thread	7522432	3.348	3.378	lossless	290.0
+RES	stem.vocals	pts	FLAC -5	7862190	0.351	0.234	lossless	290.0
+RES	stem.vocals	pts	FLAC -8	7792811	0.658	0.243	lossless	290.0
+RES	stem.vocals	pts	WavPack default	7953492	0.390	0.185	lossless	290.0
+RES	stem.vocals	pts	WavPack -h	7877484	0.532	0.238	lossless	290.0
+RES	stem.vocals	pts	WavPack -hh	7829094	0.675	0.303	lossless	290.0
+RES	stem.vocals	pts	Monkey's Audio high (-c3000)	7644816	0.563	0.590	lossless	290.0
+RES	stem.vocals	pts	Monkey's Audio extra high (-c4000)	7985224	0.875	0.884	lossless	290.0
+RES	stem.vocals	pts	Monkey's Audio insane (-c5000)	9730540	2.720	2.650	lossless	290.0
+stems done for 15 songs, t=9988s
+FILE stem.bass.indian_kaathaadi: frames 14018484 rate 44100
+RES	stem.bass	indian_kaathaadi	dcxa v2 ffmpeg 1 thread	5469895	3.602	3.605	lossless	317.9
+RES	stem.bass	indian_kaathaadi	dcxa v3 ffmpeg 1 thread	5449349	1.985	1.809	lossless	317.9
+RES	stem.bass	indian_kaathaadi	dcxa v3 refresh 256 ffmpeg 1 thread	5464482	1.822	1.622	lossless	317.9
+RES	stem.bass	indian_kaathaadi	dcxa v2 ffmpeg all threads	5469895	1.459	1.492	lossless	317.9
+RES	stem.bass	indian_kaathaadi	dcxa v3 ffmpeg all threads	5449349	0.977	0.942	lossless	317.9
+RES	stem.bass	indian_kaathaadi	dcxa v3 repeat ffmpeg 1 thread	5139310	31.849	3.267	lossless	317.9
+RES	stem.bass	indian_kaathaadi	dcxa v3 repeat ffmpeg all threads	5139310	13.039	1.600	lossless	317.9
+RES	stem.bass	indian_kaathaadi	dcxa v3 2^20 packets ffmpeg 1 thread	5403294	3.415	3.235	lossless	317.9
+RES	stem.bass	indian_kaathaadi	dcxa v3 ffmpeg AVX2 build 1 thread	5449349	1.828	1.633	lossless	317.9
+RES	stem.bass	indian_kaathaadi	dcxa v2 ffmpeg AVX2 build 1 thread	5469895	3.563	3.597	lossless	317.9
+RES	stem.bass	indian_kaathaadi	FLAC -5	5993585	0.390	0.257	lossless	317.9
+RES	stem.bass	indian_kaathaadi	FLAC -8	5908334	0.717	0.269	lossless	317.9
+RES	stem.bass	indian_kaathaadi	WavPack default	6698608	0.443	0.212	lossless	317.9
+RES	stem.bass	indian_kaathaadi	WavPack -h	6552798	0.637	0.290	lossless	317.9
+RES	stem.bass	indian_kaathaadi	WavPack -hh	6462520	0.823	0.370	lossless	317.9
+RES	stem.bass	indian_kaathaadi	Monkey's Audio high (-c3000)	6204644	0.705	0.737	lossless	317.9
+RES	stem.bass	indian_kaathaadi	Monkey's Audio extra high (-c4000)	6653336	1.077	1.089	lossless	317.9
+RES	stem.bass	indian_kaathaadi	Monkey's Audio insane (-c5000)	7513832	2.800	2.765	lossless	317.9
+FILE stem.drums.indian_kaathaadi: frames 14018484 rate 44100
+RES	stem.drums	indian_kaathaadi	dcxa v2 ffmpeg 1 thread	13432827	3.311	3.265	lossless	317.9
+RES	stem.drums	indian_kaathaadi	dcxa v3 ffmpeg 1 thread	13422347	2.105	1.838	lossless	317.9
+RES	stem.drums	indian_kaathaadi	dcxa v3 refresh 256 ffmpeg 1 thread	13491724	1.924	1.649	lossless	317.9
+RES	stem.drums	indian_kaathaadi	dcxa v2 ffmpeg all threads	13432827	1.438	1.424	lossless	317.9
+RES	stem.drums	indian_kaathaadi	dcxa v3 ffmpeg all threads	13422347	1.001	0.943	lossless	317.9
+RES	stem.drums	indian_kaathaadi	dcxa v3 repeat ffmpeg 1 thread	12423506	32.579	2.811	lossless	317.9
+RES	stem.drums	indian_kaathaadi	dcxa v3 repeat ffmpeg all threads	12423506	13.006	1.617	lossless	317.9
+RES	stem.drums	indian_kaathaadi	dcxa v3 2^20 packets ffmpeg 1 thread	13385071	3.044	2.745	lossless	317.9
+RES	stem.drums	indian_kaathaadi	dcxa v3 ffmpeg AVX2 build 1 thread	13422347	1.913	1.678	lossless	317.9
+RES	stem.drums	indian_kaathaadi	dcxa v2 ffmpeg AVX2 build 1 thread	13432827	3.217	3.187	lossless	317.9
+RES	stem.drums	indian_kaathaadi	FLAC -5	14004167	0.429	0.296	lossless	317.9
+RES	stem.drums	indian_kaathaadi	FLAC -8	13867662	0.898	0.309	lossless	317.9
+RES	stem.drums	indian_kaathaadi	WavPack default	14030800	0.558	0.273	lossless	317.9
+RES	stem.drums	indian_kaathaadi	WavPack -h	13982062	0.785	0.357	lossless	317.9
+RES	stem.drums	indian_kaathaadi	WavPack -hh	13920856	1.047	0.457	lossless	317.9
+RES	stem.drums	indian_kaathaadi	Monkey's Audio high (-c3000)	13862752	0.899	0.938	lossless	317.9
+RES	stem.drums	indian_kaathaadi	Monkey's Audio extra high (-c4000)	13893140	1.279	1.324	lossless	317.9
+RES	stem.drums	indian_kaathaadi	Monkey's Audio insane (-c5000)	14956952	3.201	3.160	lossless	317.9
+FILE stem.other.indian_kaathaadi: frames 14018484 rate 44100
+RES	stem.other	indian_kaathaadi	dcxa v2 ffmpeg 1 thread	20767422	2.602	2.464	lossless	317.9
+RES	stem.other	indian_kaathaadi	dcxa v3 ffmpeg 1 thread	20759739	2.252	1.886	lossless	317.9
+RES	stem.other	indian_kaathaadi	dcxa v3 refresh 256 ffmpeg 1 thread	20826522	2.106	1.681	lossless	317.9
+RES	stem.other	indian_kaathaadi	dcxa v2 ffmpeg all threads	20767422	1.233	1.149	lossless	317.9
+RES	stem.other	indian_kaathaadi	dcxa v3 ffmpeg all threads	20759739	1.017	0.951	lossless	317.9
+RES	stem.other	indian_kaathaadi	dcxa v3 repeat ffmpeg 1 thread	20716896	32.306	1.954	lossless	317.9
+RES	stem.other	indian_kaathaadi	dcxa v3 repeat ffmpeg all threads	20716896	13.483	0.942	lossless	317.9
+RES	stem.other	indian_kaathaadi	dcxa v3 2^20 packets ffmpeg 1 thread	20724489	2.314	1.894	lossless	317.9
+RES	stem.other	indian_kaathaadi	dcxa v3 ffmpeg AVX2 build 1 thread	20759739	2.060	1.743	lossless	317.9
+RES	stem.other	indian_kaathaadi	dcxa v2 ffmpeg AVX2 build 1 thread	20767422	2.527	2.376	lossless	317.9
+RES	stem.other	indian_kaathaadi	FLAC -5	21642853	0.498	0.366	lossless	317.9
+RES	stem.other	indian_kaathaadi	FLAC -8	21504367	1.255	0.384	lossless	317.9
+RES	stem.other	indian_kaathaadi	WavPack default	22345586	0.773	0.372	lossless	317.9
+RES	stem.other	indian_kaathaadi	WavPack -h	21843222	1.145	0.506	lossless	317.9
+RES	stem.other	indian_kaathaadi	WavPack -hh	21722586	1.531	0.665	lossless	317.9
+RES	stem.other	indian_kaathaadi	Monkey's Audio high (-c3000)	20340856	1.319	1.350	lossless	317.9
+RES	stem.other	indian_kaathaadi	Monkey's Audio extra high (-c4000)	19830156	1.846	1.849	lossless	317.9
+RES	stem.other	indian_kaathaadi	Monkey's Audio insane (-c5000)	19662300	3.922	3.803	lossless	317.9
+FILE stem.vocals.indian_kaathaadi: frames 14018484 rate 44100
+RES	stem.vocals	indian_kaathaadi	dcxa v2 ffmpeg 1 thread	12053292	3.518	3.491	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	dcxa v3 ffmpeg 1 thread	12050939	2.129	1.847	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	dcxa v3 refresh 256 ffmpeg 1 thread	12074884	1.908	1.659	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	dcxa v2 ffmpeg all threads	12053292	1.445	1.475	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	dcxa v3 ffmpeg all threads	12050939	0.992	0.925	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	dcxa v3 repeat ffmpeg 1 thread	12004692	34.481	4.197	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	dcxa v3 repeat ffmpeg all threads	12004692	13.324	2.269	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	dcxa v3 2^20 packets ffmpeg 1 thread	12003629	4.406	4.168	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	dcxa v3 ffmpeg AVX2 build 1 thread	12050939	1.896	1.664	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	dcxa v2 ffmpeg AVX2 build 1 thread	12053292	3.400	3.395	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	FLAC -5	12892104	0.404	0.284	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	FLAC -8	12742901	0.864	0.303	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	WavPack default	13147614	0.509	0.241	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	WavPack -h	12817006	0.705	0.312	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	WavPack -hh	12714906	0.917	0.395	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	Monkey's Audio high (-c3000)	12182412	0.766	0.802	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	Monkey's Audio extra high (-c4000)	12589664	1.176	1.222	lossless	317.9
+RES	stem.vocals	indian_kaathaadi	Monkey's Audio insane (-c5000)	13739092	3.122	3.040	lossless	317.9
+stems done for 16 songs, t=10622s
+
+==== STEM bass (size vs dcxa version 2 in ffmpeg on the same files; speed = seconds of audio per second) ====
+codec                                          files        MB  vs dcxa    enc x    dec x lossless smaller than dcxa on
+dcxa v2 ffmpeg 1 thread                           16     77.81   +0.00%    118.5    120.8    16/16          0/16
+dcxa v3 ffmpeg 1 thread                           16     77.56   -0.32%    154.2    173.1    16/16         14/16
+dcxa v3 refresh 256 ffmpeg 1 thread               16     77.98   +0.22%    170.0    193.4    16/16          5/16
+dcxa v2 ffmpeg all threads                        16     77.81   +0.00%    254.2    256.7    16/16          0/16
+dcxa v3 ffmpeg all threads                        16     77.56   -0.32%    321.7    332.1    16/16         14/16
+dcxa v3 repeat ffmpeg 1 thread                    16     76.35   -1.88%     10.0    145.7    16/16         16/16
+dcxa v3 repeat ffmpeg all threads                 16     76.35   -1.88%     24.0    274.5    16/16         16/16
+dcxa v3 2^20 packets ffmpeg 1 thread              16     76.83   -1.26%    132.8    147.5    16/16         16/16
+dcxa v3 ffmpeg AVX2 build 1 thread                16     77.56   -0.32%    166.4    190.7    16/16         14/16
+dcxa v2 ffmpeg AVX2 build 1 thread                16     77.81   +0.00%    121.7    123.2    16/16          0/16
+FLAC -5                                           16     97.11  +24.80%    700.3   1013.7    16/16          0/16
+FLAC -8                                           16     96.13  +23.54%    309.7    989.2    16/16          0/16
+WavPack default                                   16    107.66  +38.35%    469.3    986.9    16/16          0/16
+WavPack -h                                        16    107.29  +37.89%    316.0    690.5    16/16          0/16
+WavPack -hh                                       16    107.32  +37.92%    237.3    531.6    16/16          0/16
+Monkey's Audio high (-c3000)                      16     91.93  +18.14%    285.1    265.4    16/16          0/16
+Monkey's Audio extra high (-c4000)                16     93.96  +20.75%    194.1    181.9    16/16          0/16
+Monkey's Audio insane (-c5000)                    16     97.26  +25.00%     87.8     89.4    16/16          0/16
+
+==== STEM drums (size vs dcxa version 2 in ffmpeg on the same files; speed = seconds of audio per second) ====
+codec                                          files        MB  vs dcxa    enc x    dec x lossless smaller than dcxa on
+dcxa v2 ffmpeg 1 thread                           16    272.21   +0.00%    113.9    118.8    16/16          0/16
+dcxa v3 ffmpeg 1 thread                           16    272.03   -0.07%    138.2    168.0    16/16         16/16
+dcxa v3 refresh 256 ffmpeg 1 thread               16    273.17   +0.35%    150.6    186.3    16/16          0/16
+dcxa v2 ffmpeg all threads                        16    272.21   +0.00%    245.2    254.1    16/16          0/16
+dcxa v3 ffmpeg all threads                        16    272.03   -0.07%    303.2    331.8    16/16         16/16
+dcxa v3 repeat ffmpeg 1 thread                    16    257.27   -5.49%      9.9    150.7    16/16         16/16
+dcxa v3 repeat ffmpeg all threads                 16    257.27   -5.49%     24.4    288.3    16/16         16/16
+dcxa v3 2^20 packets ffmpeg 1 thread              16    271.70   -0.19%    127.8    154.2    16/16         16/16
+dcxa v3 ffmpeg AVX2 build 1 thread                16    272.03   -0.07%    150.5    186.0    16/16         16/16
+dcxa v2 ffmpeg AVX2 build 1 thread                16    272.21   +0.00%    118.0    123.8    16/16          0/16
+FLAC -5                                           16    285.30   +4.81%    646.3    853.2    16/16          0/16
+FLAC -8                                           16    282.20   +3.67%    258.0    805.6    16/16          0/16
+WavPack default                                   16    283.98   +4.32%    424.9    888.8    16/16          0/16
+WavPack -h                                        16    280.77   +3.14%    289.4    665.8    16/16          0/16
+WavPack -hh                                       16    278.78   +2.41%    219.8    503.9    16/16          0/16
+Monkey's Audio high (-c3000)                      16    276.79   +1.68%    247.7    237.7    16/16          0/16
+Monkey's Audio extra high (-c4000)                16    274.96   +1.01%    176.3    170.9    16/16          7/16
+Monkey's Audio insane (-c5000)                    16    276.98   +1.75%     83.0     84.2    16/16          5/16
+
+==== STEM other (size vs dcxa version 2 in ffmpeg on the same files; speed = seconds of audio per second) ====
+codec                                          files        MB  vs dcxa    enc x    dec x lossless smaller than dcxa on
+dcxa v2 ffmpeg 1 thread                           16    228.90   +0.00%    119.5    125.7    16/16          0/16
+dcxa v3 ffmpeg 1 thread                           16    228.74   -0.07%    139.2    167.8    16/16         16/16
+dcxa v3 refresh 256 ffmpeg 1 thread               16    229.36   +0.20%    151.4    187.1    16/16          1/16
+dcxa v2 ffmpeg all threads                        16    228.90   +0.00%    256.5    267.7    16/16          0/16
+dcxa v3 ffmpeg all threads                        16    228.74   -0.07%    307.5    331.3    16/16         16/16
+dcxa v3 repeat ffmpeg 1 thread                    16    220.94   -3.48%     10.0    160.3    16/16         16/16
+dcxa v3 repeat ffmpeg all threads                 16    220.94   -3.48%     24.1    321.5    16/16         16/16
+dcxa v3 2^20 packets ffmpeg 1 thread              16    228.17   -0.32%    136.2    164.8    16/16         16/16
+dcxa v3 ffmpeg AVX2 build 1 thread                16    228.74   -0.07%    150.9    184.2    16/16         16/16
+dcxa v2 ffmpeg AVX2 build 1 thread                16    228.90   +0.00%    124.1    131.5    16/16          0/16
+FLAC -5                                           16    239.44   +4.60%    635.9    837.6    16/16          0/16
+FLAC -8                                           16    237.65   +3.82%    251.8    804.4    16/16          0/16
+WavPack default                                   16    243.77   +6.50%    405.4    858.0    16/16          0/16
+WavPack -h                                        16    239.10   +4.46%    275.6    631.4    16/16          0/16
+WavPack -hh                                       16    237.97   +3.96%    207.1    470.8    16/16          0/16
+Monkey's Audio high (-c3000)                      16    231.30   +1.05%    240.6    231.2    16/16          3/16
+Monkey's Audio extra high (-c4000)                16    227.07   -0.80%    171.5    169.0    16/16          7/16
+Monkey's Audio insane (-c5000)                    16    224.97   -1.72%     81.2     83.1    16/16          9/16
+
+==== STEM vocals (size vs dcxa version 2 in ffmpeg on the same files; speed = seconds of audio per second) ====
+codec                                          files        MB  vs dcxa    enc x    dec x lossless smaller than dcxa on
+dcxa v2 ffmpeg 1 thread                           16    189.28   +0.00%    100.6    105.8    16/16          0/16
+dcxa v3 ffmpeg 1 thread                           16    189.21   -0.04%    142.3    167.6    16/16         14/16
+dcxa v3 refresh 256 ffmpeg 1 thread               16    189.59   +0.16%    157.6    189.8    16/16          1/16
+dcxa v2 ffmpeg all threads                        16    189.28   +0.00%    233.6    238.2    16/16          0/16
+dcxa v3 ffmpeg all threads                        16    189.21   -0.04%    310.8    337.9    16/16         14/16
+dcxa v3 repeat ffmpeg 1 thread                    16    188.42   -0.45%      9.6    111.5    16/16         16/16
+dcxa v3 repeat ffmpeg all threads                 16    188.42   -0.45%     23.6    200.3    16/16         16/16
+dcxa v3 2^20 packets ffmpeg 1 thread              16    188.75   -0.28%    100.3    113.2    16/16         16/16
+dcxa v3 ffmpeg AVX2 build 1 thread                16    189.21   -0.04%    156.6    187.5    16/16         14/16
+dcxa v2 ffmpeg AVX2 build 1 thread                16    189.28   +0.00%    107.0    110.3    16/16          0/16
+FLAC -5                                           16    199.43   +5.37%    695.4    944.3    16/16          0/16
+FLAC -8                                           16    197.60   +4.40%    294.9    892.4    16/16          0/16
+WavPack default                                   16    201.86   +6.65%    487.5   1024.2    16/16          0/16
+WavPack -h                                        16    199.54   +5.42%    335.7    759.8    16/16          0/16
+WavPack -hh                                       16    197.76   +4.48%    254.7    583.9    16/16          0/16
+Monkey's Audio high (-c3000)                      16    193.33   +2.14%    295.5    279.7    16/16          0/16
+Monkey's Audio extra high (-c4000)                16    193.66   +2.32%    205.0    199.0    16/16          2/16
+Monkey's Audio insane (-c5000)                    16    200.64   +6.00%     89.2     91.2    16/16          0/16
+
+==== ALL STEMS (size vs dcxa version 2 in ffmpeg on the same files; speed = seconds of audio per second) ====
+codec                                          files        MB  vs dcxa    enc x    dec x lossless smaller than dcxa on
+dcxa v2 ffmpeg 1 thread                           64    768.20   +0.00%    112.6    117.3    64/64          0/64
+dcxa v3 ffmpeg 1 thread                           64    767.54   -0.09%    143.2    169.1    64/64         60/64
+dcxa v3 refresh 256 ffmpeg 1 thread               64    770.10   +0.25%    157.0    189.1    64/64          7/64
+dcxa v2 ffmpeg all threads                        64    768.20   +0.00%    247.0    253.7    64/64          0/64
+dcxa v3 ffmpeg all threads                        64    767.54   -0.09%    310.7    333.3    64/64         60/64
+dcxa v3 repeat ffmpeg 1 thread                    64    742.98   -3.28%      9.9    139.3    64/64         64/64
+dcxa v3 repeat ffmpeg all threads                 64    742.98   -3.28%     24.0    262.9    64/64         64/64
+dcxa v3 2^20 packets ffmpeg 1 thread              64    765.44   -0.36%    122.5    142.0    64/64         64/64
+dcxa v3 ffmpeg AVX2 build 1 thread                64    767.54   -0.09%    155.8    187.1    64/64         60/64
+dcxa v2 ffmpeg AVX2 build 1 thread                64    768.20   +0.00%    117.3    121.7    64/64          0/64
+FLAC -5                                           64    821.28   +6.91%    668.2    906.7    64/64          0/64
+FLAC -8                                           64    813.58   +5.91%    276.5    866.5    64/64          0/64
+WavPack default                                   64    837.26   +8.99%    444.3    934.5    64/64          0/64
+WavPack -h                                        64    826.71   +7.62%    302.4    683.8    64/64          0/64
+WavPack -hh                                       64    821.84   +6.98%    228.3    519.3    64/64          0/64
+Monkey's Audio high (-c3000)                      64    793.36   +3.27%    265.2    252.0    64/64          3/64
+Monkey's Audio extra high (-c4000)                64    789.65   +2.79%    185.8    179.4    64/64         16/64
+Monkey's Audio insane (-c5000)                    64    799.85   +4.12%     85.1     86.8    64/64         14/64
+
+==== MIXES (repeat) (size vs dcxa version 2 in ffmpeg on the same files; speed = seconds of audio per second) ====
+codec                                          files        MB  vs dcxa    enc x    dec x lossless smaller than dcxa on
+dcxa shipped K12 short32 long0                    16    340.46   -0.01%    128.4    132.0    16/16         16/16
+dcxa v3 stepF K12 short32 long0                   16    340.46   -0.01%    197.4    256.1    16/16         16/16
+dcxa lab dxa4 (in memory, 1 thread)               16    342.09   +0.47%    257.8    324.0    16/16          1/16
+dcxa v2 ffmpeg 1 thread                           16    340.48   +0.00%    117.4    123.5    16/16          0/16
+dcxa v3 ffmpeg 1 thread                           16    340.45   -0.01%    133.6    166.8    16/16         16/16
+dcxa v3 refresh 256 ffmpeg 1 thread               16    341.50   +0.30%    146.4    185.7    16/16          0/16
+dcxa v2 ffmpeg all threads                        16    340.48   +0.00%    247.7    260.4    16/16          0/16
+dcxa v3 ffmpeg all threads                        16    340.45   -0.01%    296.9    334.2    16/16         16/16
+dcxa v3 repeat ffmpeg 1 thread                    16    338.46   -0.59%     10.2    161.2    16/16         16/16
+dcxa v3 repeat ffmpeg all threads                 16    338.46   -0.59%     24.7    324.0    16/16         16/16
+dcxa v3 2^20 packets ffmpeg 1 thread              16    340.10   -0.11%    132.1    166.1    16/16         16/16
+dcxa v3 ffmpeg AVX2 build 1 thread                16    340.45   -0.01%    146.0    185.8    16/16         16/16
+dcxa v2 ffmpeg AVX2 build 1 thread                16    340.48   +0.00%    122.5    131.0    16/16          0/16
+dcxa v3 order 32 long 256 ffmpeg 1 thread         16    338.73   -0.51%     38.6     40.3    16/16         16/16
+FLAC -5                                           16    353.46   +3.81%    622.9    800.9    16/16          0/16
+FLAC -8                                           16    350.57   +2.97%    245.7    760.0    16/16          0/16
+WavPack default                                   16    350.82   +3.04%    395.6    847.4    16/16          0/16
+WavPack -h                                        16    347.44   +2.04%    270.1    626.3    16/16          0/16
+WavPack -hh                                       16    345.63   +1.51%    204.1    477.4    16/16          0/16
+WavPack -hhx4                                     16    344.52   +1.19%     16.9    489.8    16/16          0/16
+Monkey's Audio normal (-c2000)                    16    342.42   +0.57%    217.2    211.2    16/16          0/16
+Monkey's Audio high (-c3000)                      16    340.70   +0.07%    230.0    222.7    16/16          7/16
+Monkey's Audio extra high (-c4000)                16    337.84   -0.77%    164.6    161.4    16/16         14/16
+Monkey's Audio insane (-c5000)                    16    337.10   -0.99%     80.0     81.2    16/16         15/16
+done in 10622 s

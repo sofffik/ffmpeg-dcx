@@ -21,7 +21,7 @@ def edit(rel, anchor, new, where):
 
 for f in ("dcx_core.h", "dcx_formats.h", "dcxdec.c", "dcxenc.c", "dcxv_core.h", "dcxv_template.h", "dcxvdec.c", "dcxvenc.c",
           "dcxv3.h", "dcxv3_template.h", "dcxv3_avx2.h", "dcxv3_drv.h",
-          "dcxaudio_core.h", "dcxaudio_tables.h", "dcxaudio_mt.h", "dcxadec.c", "dcxaenc.c"):
+          "dcxaudio_core.h", "dcxaudio3_core.h", "dcxaudio3_pred.h", "dcxaudio3_repeat.h", "dcxaudio_tables.h", "dcxaudio_mt.h", "dcxadec.c", "dcxaenc.c"):
     shutil.copy(here / f, src / "libavcodec" / f)
 
 edit("libavcodec/codec_id.h", '    /* various PCM "codecs" */\n    AV_CODEC_ID_FIRST_AUDIO = 0x10000,',
