@@ -74,6 +74,28 @@ if [ -z "${SKIP_CI:-}" ]; then
   grep -E "^(PASS|FAIL)" ci_test.log; echo "ci_test: $(grep -c '^PASS' ci_test.log) pass, $(grep -c '^FAIL' ci_test.log) fail"; tail -2 ci_test.log
 fi
 
+if [ -n "${GOPTEST:-}" ]; then   # size of version 3 against version 2 as the clip gets longer (one keyframe, -g 250)
+  echo "== version 3 size against version 2 by clip length"
+  fpn() { "$DCX" -hide_banner -loglevel error -threads 4 -i "$1" -frames:v $2 -f framemd5 - | grep -v '^#' | awk -F, '{print $NF}' | md5sum | cut -d' ' -f1; }
+  echo "clip,frames,v2_bytes,v3_bytes,v3_vs_v2_percent,v2_bitexact,v3_bitexact" > gop.csv
+  for c in $GOPTEST; do
+    case $c in OldTown*|*10bit*) u=https://media.xiph.org/video/aomctc/test_set/a2_2k;; *hdr10*) u=https://media.xiph.org/video/aomctc/test_set/hdr2_2k;; *) u=https://media.xiph.org/video/derf/y4m;; esac
+    $GET $u/$c.y4m $c.y4m 250
+    have=$("$DCX" -hide_banner -loglevel error -i $c.y4m -f framemd5 - | grep -vc '^#')
+    for n in ${GOPN:-30 60 120 250}; do
+      [ $n -le $have ] || continue
+      ref=$(fpn $c.y4m $n)
+      "$DCX" -hide_banner -loglevel error -y -i $c.y4m -frames:v $n -c:v dcxv -g 250 -workers 64 a.mp4
+      "$DCX" -hide_banner -loglevel error -y -i $c.y4m -frames:v $n -c:v dcxv -dcxv_version 3 -g 250 -workers 64 b.mp4
+      a=$(wc -c < a.mp4 | tr -d ' '); b=$(wc -c < b.mp4 | tr -d ' ')
+      oa=no; [ "$(fpn a.mp4 $n)" = "$ref" ] && oa=yes; ob=no; [ "$(fpn b.mp4 $n)" = "$ref" ] && ob=yes
+      echo "$c,$n,$a,$b,$("$PY" -c "print('%+.2f' % (100.0*$b/$a-100))"),$oa,$ob" | tee -a gop.csv
+    done
+    rm -f $c.y4m a.mp4 b.mp4
+  done
+  echo "== done $(date +%T)"; exit 0
+fi
+
 echo "== clips (first $NF frames)"
 X=https://media.xiph.org/video
 CLIPS8=${CLIPS8-"crowd_run_1080p50 park_joy_1080p50 pedestrian_area_1080p25 riverbed_1080p25 OldTownCross_1920x1080p50"}
