@@ -19,15 +19,15 @@ of all on separated stems.
 ## Use
 
 ```
-ffmpeg -i in.wav -c:a dcxa out.mp4                          # bitstream version 2, read by every dcxa decoder
-ffmpeg -i in.wav -c:a dcxa -dcxa_version 3 out.mp4          # version 3: same size, faster to decode
-ffmpeg -i stem.wav -c:a dcxa -dcxa_version 3 -repeat 1 out.mp4   # stems and loops: the repeat stage
+ffmpeg -i in.wav -c:a dcxa out.mp4                          # bitstream version 3 (the default since 2026-12-03)
+ffmpeg -i in.wav -c:a dcxa -dcxa_version 2 out.mp4          # version 2: also read by dcxa decoders built before version 3
+ffmpeg -i stem.wav -c:a dcxa -repeat 1 out.mp4              # stems and loops: the repeat stage
 ffmpeg -i out.mp4 back.wav                                  # decode; add -c:a pcm_s24le for 24-bit
 ```
 
 | option | default | meaning |
 |---|---|---|
-| `-dcxa_version` | 2 | bitstream version: 2 or 3 |
+| `-dcxa_version` | 3 | bitstream version: 3, or 2 for decoders built before version 3 |
 | `-order` | 12 | predictor order (24 or 32: smaller files, slower) |
 | `-short_taps` | 32 | taps of the short adaptive filter |
 | `-long_taps` | 0 | taps of the long adaptive filter (256: smallest files, much slower) |
@@ -55,8 +55,8 @@ seek point.
 
 ## Bitstream version 3
 
-Version 2 stays the default. Version 3 is selected by `-dcxa_version 3`; a decoder built before it rejects such
-files. What changed:
+Version 3 is the default since 2026-12-03 (decided by the author). A decoder built before it rejects version-3
+files; `-dcxa_version 2` writes the old format, and every version-2 file still decodes. What changed:
 
 1. **Coder.** 64-bit rANS instead of a range coder: the decoder has no division. Scale and context are integers.
    Same model, so the size is the same within 0.01 %.
