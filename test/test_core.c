@@ -1,4 +1,4 @@
-/* Checks the C port against the C++ dcx: same bytes per frame, and bit-exact decode.
+/* Checks the C port against a reference file: same bytes per frame, and bit-exact decode.
  * usage: test_core frames.raw W H reference.mp4 samples.csv */
 #include <stdio.h>
 #include "../dcx/dcx_core.h"

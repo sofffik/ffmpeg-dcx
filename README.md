@@ -5,7 +5,7 @@ Dual-licensed: GPL-2.0-or-later (`COPYING.GPLv2`) **or** a commercial license fr
 
 ## Results at a glance
 
-All numbers are bit-exact lossless round trips measured on public test material (video: Xiph and AOM test sets; audio: MUSDB18-HQ) and, for depth, on real capture frames:
+All numbers are bit-exact lossless round trips measured on public test material (video: Xiph and AOM test sets; audio: MUSDB18-HQ); depth (dcx) results were measured on private capture data and are not listed here:
 
 | codec | compared with | result |
 | --- | --- | --- |
@@ -14,14 +14,12 @@ All numbers are bit-exact lossless round trips measured on public test material 
 | **dcxv** decoding, version 2 (the default) | x264, x265 and FFV1 decoders, one thread, three servers | dcxv decodes **slower**: x264 veryslow / medium files 1.1-1.7x faster, x265 1.6-1.9x, FFV1 1.4-1.6x, x264 ultrafast files 5.4-6.9x; 1080p at 14-24 frames/s on 4 server threads (not real-time 60) |
 | **dcxv** decoding, version 3 (`-dcxv_version 3`) | same | Intel: 4.1-9.4x faster than x265 and FFV1, faster than x264 ultrafast on 14 of 14 clips. AMD Zen 4: 2.8-6.3x faster than x265 and FFV1, about level with x264 ultrafast (faster on 9 of 14). ARM: **half the speed** of x264 ultrafast (no vector decoder yet). Files +0.5 % against version 2 at 60 frames, +0.8..+1.9 % at 250 |
 | **dcxv** | the noise floor of noisy camera footage | within 1-2.5 % of what any lossless coder can reach |
-| **dcx** (32-bit float depth) | OpenEXR, the film/VFX standard | OpenEXR files are 2.5x to 3.7x bigger |
-| **dcx** | TIFF float, LERC, Blosc2, production coder | 15 % to 272 % bigger; dcx runs in real time |
 | **dcxa** (16/24-bit audio) | FLAC 1.5.0 `-8`, WavPack 5.9.0 `-hhx6` (official tools), 16 full songs | FLAC +2.97 %, WavPack +1.15 % bigger than dcxa; dcxa smaller on 16 of 16 songs |
 | **dcxa** | Monkey's Audio 13.50 extra high, same songs | Monkey's Audio is **0.77 % smaller** than dcxa, and faster |
 | **dcxa** decoding | FLAC and WavPack decoders | dcxa decodes **slower**: 127-156x real time against 610-1220x |
 
 Details: `research/headroom/RESULTS.md`, `research/tenbit/RESULTS.md`, `research/floor/RESULTS.md`,
-`research/dcxv-v3/BENCH_2026-12-03.md`, `research/depth/RESULTS.md`.
+`research/dcxv-v3/BENCH_2026-12-03.md`.
 
 Lossless codecs for FFmpeg 7.1, added to the official source by a small patch:
 
@@ -79,8 +77,6 @@ speed (45 frames/s, 60 % load). Details: `research/speed/RESULTS.md`.
 
 | other tests | result |
 | --- | --- |
-| dcx depth vs original C++ coder, 20 real frames | byte-identical, bit-exact; 7 % smaller than the production coder |
-| dcx depth vs float formats, same 20 frames (2026-11-20) | OpenEXR ZIP / PIZ 2.5x / 2.8x bigger, TIFF float + zstd +15 %, LERC +272 %; JPEG-XL effort 9 +0.8 % at 6.4 s per frame |
 | dcxv vs AV1 and VP9 lossless, 10 clips (2026-11-20) | libaom +16.6 %, SVT-AV1 +9.6 %, VP9 +13.0 % bigger than dcxv in total; AV1 was not bit-exact on one clip |
 | how much room is left (2026-11-20) | on noisy camera footage dcxv is within 1-2.5 % of the noise floor; every idea tested is in `research/headroom/RESULTS.md` |
 | Big Buck Bunny 1080p, full film | bit-exact, 14,315/14,315 frames |
@@ -139,7 +135,7 @@ for fast decoding. Version 2 stays the default; the decoder reads both.
   (library + `dcx.h`). Built and tested by `.github/workflows/release.yml` on every version tag.
 
 Packets from both are byte-identical to the FFmpeg encoders (`python python/tests/test_dcx.py` checks this against
-the FFmpeg build: depth on 20 real frames, video in 8-bit 4:2:0 and 10-bit 4:2:0 / 4:2:2 / 4:4:4 / grey).
+the FFmpeg build: depth on 20 synthetic frames (`test/make_synth20.py`), video in 8-bit 4:2:0 and 10-bit 4:2:0 / 4:2:2 / 4:4:4 / grey).
 
 ## Build
 
