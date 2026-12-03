@@ -13,6 +13,7 @@
 # A10-A11 long digital silence followed by signal: both versions exact; version 3 not bigger
 # A12-A14 repeat stage: round trip, threads, smaller than without it, packets identical on every machine
 # A15     damaged version-3 packets are refused or decoded without a crash
+# A16     32-bit samples at full scale (residuals wider than 32 bits; fallback of the repeat-stage encoder)
 set -u
 T="$(cd "$(dirname "$0")" && pwd)"
 B="${1:-}"
@@ -90,6 +91,17 @@ for off in 60 100 200 1000 5000 20000 70000 150000; do
   [ "$rc" -lt 126 ] || { bad=1; echo "   damaged byte at $off: exit status $rc"; }
 done
 check "A15 damaged version-3 files are refused or decoded without a crash (8 places)" "$bad" "0"
+
+# ---- 32-bit samples at full scale ----
+# 2000 samples jumping between the smallest and the largest 32-bit value, then file bytes read as 32-bit samples.
+# The first jump leaves a residual that needs 33 bits; with -repeat 1 the encoder must then fall back to a plain packet.
+{ i=0; while [ $i -lt 1000 ]; do printf '\000\000\000\200\000\000\000\200\377\377\377\177\377\377\377\177'; i=$((i + 1)); done; head -c 800000 "$T/bbb12.y4m"; } > "$W/a32.raw"
+h32=$(hsh < "$W/a32.raw"); got=""
+for o in "" "-repeat 1"; do
+  ff -f s32le -ar 48000 -ac 2 -i "$W/a32.raw" -c:a dcxa -dcxa_version 3 $o "$W/v3_32.mov" 2>/dev/null
+  got="$got$(pcm "$W/v3_32.mov" s32le) "
+done
+check "A16 version 3: 32-bit samples with jumps over the whole range, without and with -repeat 1, bit-exact" "$got" "$h32 $h32 "
 
 echo "   sizes on 8 s of 16-bit stereo (raw 1411200 bytes): version 2 $(fsz "$W/v2.mp4"), version 3 $(fsz "$W/v3.mp4") bytes; repeat test $r0 -> $r1 bytes"
 if [ -n "${DCXA_PRINT_HASHES:-}" ]; then        # for whoever updates the reference files after a wanted format change
