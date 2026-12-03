@@ -122,7 +122,10 @@ decoding. It is the default since 2026-12-03 (libdcx 1.4.0); `-dcxv_version 2` s
 - **Threads:** on 4 threads of a 2-core machine version 3 gains 2.2-2.8x where x264 gains 3.0-3.1x, so on all threads
   it is ahead of x264 ultrafast on 9 of 14 clips (Intel) and 4 of 14 (AMD).
 - **Encode:** 1.2-1.75x the frames per second of version 2, for 0.54-0.80x its CPU time.
-- **Size:** +0.46 % (10-bit) and +0.55 % (8-bit) against version 2 at 60 frames, per clip -0.33..+1.70 %. The cost
+- **Size:** +0.46 % (10-bit) and +0.55 % (8-bit) against version 2 at 60 frames, per clip -0.33..+1.70 % (encoder of
+  2026-12-03 morning; since libdcx 1.4.0 the encoder renews the context map when that pays: whole clips of 130-250
+  frames +0.99 % (8-bit) and +0.59 % (10-bit) against version 2 instead of +1.13 % and +0.76 %, bit-exact,
+  `research/dcxv-v3/mapfix/RESULTS.md`). The cost
   grows with the distance from the keyframe: on three clips -0.15..+0.82 % at 30 frames, +0.31..+1.25 % at 60,
   +0.78..+1.92 % at 250. Small or very easy clips grow more (360p +9.2 %, an easy 10-bit 1080p clip +3.8 %): the
   tables stored with every frame are a fixed cost.

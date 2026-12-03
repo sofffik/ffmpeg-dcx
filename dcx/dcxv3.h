@@ -11,7 +11,7 @@
  *                          [8 x varint raw bytes of lane k][side info][words, u16le][raw bits of lanes 0..7]]
  * Context map: version-2 context -> one of 16 clusters, learned by the encoder; sent on keyframes and on the frame
  *   after (learned on both frames); kept until the next map. Any later frame may carry a new map for any plane (map
- *   flags); since libdcx 1.3.1 the encoder checks every 16 frames whether a map learned on all frames since the
+ *   flags); since libdcx 1.4.0 the encoder checks every 16 frames whether a map learned on all frames since the
  *   keyframe saves more than its own bytes, and sends it only then.
  * Tables, per plane and cluster: (not on keyframes) 1 bit "same table as the previous frame"; else 5 bits = the symbol
  *   with the largest frequency, then per other symbol 4 bits l and l - 1 bits b (frequency 0 if l = 0, else
