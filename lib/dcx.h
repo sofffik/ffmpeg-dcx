@@ -37,7 +37,7 @@ extern "C" {
 #endif
 
 #define DCX_VERSION_MAJOR 1
-#define DCX_VERSION_MINOR 3
+#define DCX_VERSION_MINOR 4
 #define DCX_VERSION_PATCH 0
 
 #define DCX_E_ARG     (-1)    /* invalid argument */
@@ -72,8 +72,8 @@ DCX_API DcxvEncoder *dcxv_encoder_create(int width, int height, int format, int 
 DCX_API int dcxv_encode(DcxvEncoder *e, const void *const planes[3], const ptrdiff_t strides[3],
                         uint8_t **packet, size_t *packet_size, int *keyframe);
 DCX_API void dcxv_encoder_free(DcxvEncoder *e);
-/* bitstream version of the packets: 2 (the default) or 3 (decodes 5-13x faster on x86-64 with AVX2, about the same
- * size). Only before the first frame. Every decoder of libdcx >= 1.3 reads both. */
+/* bitstream version of the packets: 3 (the default since 1.4; decodes 5-14x faster than 2 on x86-64 with AVX2, about
+ * +0.5 % size) or 2. Only before the first frame. Every decoder of libdcx >= 1.3 reads both. */
 DCX_API int dcxv_encoder_set_version(DcxvEncoder *e, int version);
 
 DCX_API DcxvDecoder *dcxv_decoder_create(int width, int height);

@@ -166,10 +166,10 @@ def _plane_shapes(w, h, fmt):
 
 class VideoEncoder:
     """dcxv encoder. format: one of FORMATS. Planes: uint8 for 8-bit formats, uint16 (0..1023) for 10-bit ones.
-    version: bitstream version, 2 (default) or 3 (decodes 5-13x faster on x86-64 with AVX2, about the same size;
-    needs libdcx 1.3 or later to decode)."""
+    version: bitstream version, 3 (default since 1.4; decodes 5-14x faster than 2 on x86-64 with AVX2, about +0.5 %
+    size; needs libdcx 1.3 or later to decode) or 2."""
 
-    def __init__(self, width, height, format='yuv420p', gop=12, slices=12, exhaustive=False, version=2):
+    def __init__(self, width, height, format='yuv420p', gop=12, slices=12, exhaustive=False, version=3):
         self.fmt = FORMATS[format] if isinstance(format, str) else int(format)
         self.width, self.height = width, height
         self.dtype = np.uint16 if self.fmt >= 5 else np.uint8

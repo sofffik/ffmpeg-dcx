@@ -99,7 +99,9 @@ if ff:
 
 # ---- video
 def video_case(name, fmt, w, h, frames, gop, slices, ff_input, version=2):
-    enc = dcx.VideoEncoder(w, h, fmt, gop=gop, slices=slices, version=version)
+    # version None: the defaults of both encoders (no version passed to either)
+    kw = {} if version is None else {'version': version}
+    enc = dcx.VideoEncoder(w, h, fmt, gop=gop, slices=slices, **kw)
     pk = [enc.encode(*f) for f in frames]
     dec = dcx.VideoDecoder(w, h)
     ok = all(all(np.array_equal(a, b) for a, b in zip(dec.decode(p), f)) for (p, k), f in zip(pk, frames))
@@ -113,7 +115,7 @@ def video_case(name, fmt, w, h, frames, gop, slices, ff_input, version=2):
         with tempfile.TemporaryDirectory() as td:
             out = os.path.join(td, 'v.mp4')
             subprocess.run([ff, '-v', 'error', '-y'] + ff_input + ['-frames:v', str(len(frames)), '-c:v', 'dcxv', '-g', str(gop),
-                            '-slices', str(slices), '-dcxv_version', str(version), out], check=True)
+                            '-slices', str(slices)] + ([] if version is None else ['-dcxv_version', str(version)]) + [out], check=True)
             check('%s: packets byte-identical to ffmpeg -c:v dcxv' % name,
                   [hashlib.md5(p).hexdigest() for p, k in pk] == ff_packet_md5(ff, ['-i', out]))
     return pk
@@ -129,6 +131,8 @@ for fmt, ffpf, size, gop, sl in (('yuv420p10', 'yuv420p10le', (320, 180), 4, 3),
     for ver in (2, 3):
         video_case('10-bit %s, g%d s%d, version %d' % (fmt, gop, sl, ver), fmt, size[0], size[1], frames, gop, sl,
                    ['-f', 'rawvideo', '-pix_fmt', ffpf, '-s', '%dx%d' % size, '-r', '24', '-i', yuv], version=ver)
+pkd = video_case('8-bit 4:2:0, g5 s3, default version', 'yuv420p', w, h, fr8, 5, 3, ['-i', os.path.join(T, 'bbb12.y4m')], version=None)
+check('the default encoder writes bitstream version 3', all(p[1] == 3 for p, k in pkd))
 for gop, sl in ((5, 3), (1, 4), (250, 2)):
     video_case('8-bit 4:2:0, g%d s%d, version 3' % (gop, sl), 'yuv420p', w, h, fr8, gop, sl, ['-i', os.path.join(T, 'bbb12.y4m')], version=3)
 

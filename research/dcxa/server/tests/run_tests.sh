@@ -42,6 +42,12 @@ case "$MODE" in
     cc -O2 -ffp-contract=off -Isrc/dcx src/research/dcxa/dxa3_check.c -o chk -lm && cc -O2 -ffp-contract=off -DDXA3_SCALAR -Isrc/dcx src/research/dcxa/dxa3_check.c -o chk_s -lm
     ./chk a.i32 352800 2 | tee v.txt; ./chk_s a.i32 352800 2 | tee s.txt
     [ "$(grep -o 'hash [0-9a-f]*' v.txt)" = "$(grep -o 'hash [0-9a-f]*' s.txt)" ] && echo "CORE CHECK PASS" || echo "CORE CHECK FAIL"
+    echo "== libdcx and the Python package (packets compared with this FFmpeg build), as in build.yml"
+    ( make -C src/lib > lib.log 2>&1 || { tail -20 lib.log; exit 1; }
+      python3 -m venv pv > /dev/null 2>&1 && pv/bin/pip install --quiet numpy > pip.log 2>&1 || { echo "venv/pip failed"; tail -5 pip.log; exit 1; }
+      cd src && pv=../pv/bin/python && $pv python/build_lib.py > ../buildlib.log 2>&1 || { tail -20 ../buildlib.log; exit 1; }
+      DCX_FFMPEG="$W/ff/ffmpeg" $pv python/tests/test_dcx.py ) > py.txt 2>&1
+    rp=$?; grep -iE "fail|error|ffmpeg for packet|tests? (pass|ok)|^all" py.txt | head -20; echo "PYTHON TESTS exit $rp"
     ;;
   wincross)
     getff

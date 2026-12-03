@@ -24,7 +24,7 @@
 
 #define MAXS 16
 
-const char *dcx_version(void) { return "1.3.0"; }
+const char *dcx_version(void) { return "1.4.0"; }
 void dcx_free(void *p) { free(p); }
 
 /* ------------------------------------------------------------------ depth */
@@ -212,7 +212,8 @@ DcxvEncoder *dcxv_encoder_create(int width, int height, int format, int gop, int
     e->gop = gop > 0 ? gop : 12;
     e->full = exhaustive ? 1 : 0;
     e->version = 2;
-    if (slices_alloc(e->s, &e->L) < 0 || frames_alloc(e->cur, &e->L) < 0 || frames_alloc(e->prev, &e->L) < 0) {
+    if (slices_alloc(e->s, &e->L) < 0 || frames_alloc(e->cur, &e->L) < 0 || frames_alloc(e->prev, &e->L) < 0
+        || dcxv_encoder_set_version(e, 3) < 0) {          /* version 3 is the default since 1.4 */
         dcxv_encoder_free(e);
         return NULL;
     }
@@ -228,6 +229,7 @@ int dcxv_encoder_set_version(DcxvEncoder *e, int version)
         layout_geom(&e->L, &g);
         if (!(e->v3 = malloc(sizeof(*e->v3)))) return DCX_E_MEM;
         if (dcxv3_enc_init(e->v3, &g) < 0) { dcxv3_enc_free(e->v3); free(e->v3); e->v3 = NULL; return DCX_E_MEM; }
+        e->v3->gop = e->gop;
     }
     e->version = version;
     return 0;
