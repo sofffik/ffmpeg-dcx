@@ -13,8 +13,6 @@ All numbers are bit-exact lossless round trips measured on standard test sequenc
 | **dcxv** | x264 veryslow / x265, 9-clip benchmark | about 8x / 10x less CPU for smaller files |
 | **dcxv** decoding | x264 / x265 decoders | dcxv decodes **slower**: 1.1-2.6x; 1080p at 22-45 frames/s on a laptop (not real-time 60) |
 | **dcxv** | the noise floor of noisy camera footage | within 1-2.5 % of what any lossless coder can reach |
-| **dcx** (32-bit float depth) | OpenEXR, the film/VFX standard | OpenEXR files are 2.5x to 3.7x bigger |
-| **dcx** | TIFF float, LERC, Blosc2, production coder | 15 % to 272 % bigger; dcx runs in real time |
 
 Details: `research/headroom/RESULTS.md`, `research/tenbit/RESULTS.md`, `research/floor/RESULTS.md`.
 
@@ -59,8 +57,6 @@ speed (45 frames/s, 60 % load). Details: `research/speed/RESULTS.md`.
 
 | other tests | result |
 | --- | --- |
-| dcx depth vs original C++ coder, 20 real frames | byte-identical, bit-exact; 7 % smaller than the production coder |
-| dcx depth vs float formats, same 20 frames (2026-11-20) | OpenEXR ZIP / PIZ 2.5x / 2.8x bigger, TIFF float + zstd +15 %, LERC +272 %; JPEG-XL effort 9 +0.8 % at 6.4 s per frame |
 | dcxv vs AV1 and VP9 lossless, 10 clips (2026-11-20) | libaom +16.6 %, SVT-AV1 +9.6 %, VP9 +13.0 % bigger than dcxv in total; AV1 was not bit-exact on one clip |
 | how much room is left (2026-11-20) | on noisy camera footage dcxv is within 1-2.5 % of the noise floor; every idea tested is in `research/headroom/RESULTS.md` |
 | Big Buck Bunny 1080p, full film | bit-exact, 14,315/14,315 frames |
@@ -78,7 +74,7 @@ speed (45 frames/s, 60 % load). Details: `research/speed/RESULTS.md`.
   (library + `dcx.h`). Built and tested by `.github/workflows/release.yml` on every version tag.
 
 Packets from both are byte-identical to the FFmpeg encoders (`python python/tests/test_dcx.py` checks this against
-the FFmpeg build: depth on 20 real frames, video in 8-bit 4:2:0 and 10-bit 4:2:0 / 4:2:2 / 4:4:4 / grey).
+the FFmpeg build: depth on 20 synthetic frames (`test/make_synth20.py`), video in 8-bit 4:2:0 and 10-bit 4:2:0 / 4:2:2 / 4:4:4 / grey).
 
 ## Build
 

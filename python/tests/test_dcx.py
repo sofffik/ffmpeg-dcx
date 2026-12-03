@@ -81,16 +81,16 @@ d[0, 0], d[1, 1], d[2, 2], d[3, 3] = np.nan, -0.0, np.inf, -np.inf
 back = dcx.decode_depth(dcx.encode_depth(d), 53, 37)
 check('depth round trip bit-exact incl. NaN, -0.0, +-inf', np.array_equal(back.view(np.uint32), d.view(np.uint32)))
 
-# ---- depth: real frames, packets identical to the FFmpeg/C++ dcx coder
+# ---- depth: 20 synthetic frames (test/make_synth20.py), packets identical to the FFmpeg dcx coder
 if ff:
     with tempfile.TemporaryDirectory() as td:
         raw = os.path.join(td, 'd.raw')
-        subprocess.run([ff, '-v', 'error', '-y', '-i', os.path.join(T, 'all20.mp4'), '-f', 'rawvideo', '-pix_fmt', 'grayf32le', raw], check=True)
+        subprocess.run([ff, '-v', 'error', '-y', '-i', os.path.join(T, 'synth20.mp4'), '-f', 'rawvideo', '-pix_fmt', 'grayf32le', raw], check=True)
         fr = np.fromfile(raw, dtype=np.float32).reshape(-1, 540, 960)
         ours = [dcx.encode_depth(f) for f in fr]
         check('depth packets identical to the dcx coder (%d frames)' % len(fr),
-              [hashlib.md5(b).hexdigest() for b in ours] == ff_packet_md5(ff, ['-i', os.path.join(T, 'all20.mp4')]))
-        check('depth decode of real frames bit-exact',
+              [hashlib.md5(b).hexdigest() for b in ours] == ff_packet_md5(ff, ['-i', os.path.join(T, 'synth20.mp4')]))
+        check('depth decode of the synthetic frames bit-exact',
               all(np.array_equal(dcx.decode_depth(b, 960, 540).view(np.uint32), f.view(np.uint32)) for b, f in zip(ours, fr)))
         p = os.path.join(td, 'x.dcx')
         dcx.save_depth(p, fr[:5])
