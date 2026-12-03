@@ -634,6 +634,8 @@ static inline int dcxv3_use_pairs(int ns, int threads)
 typedef struct Dcxv3Enc {
     Dcxv3Geom g;
     int since_key;
+    int map_period;                                      /* > 0: also a new map every map_period frames (encoder only) */
+    int map_decay;                                       /* map statistics shifted right by this after each new map */
     Dcxv3Side side[DCXV3_MAXS][3];
     DcxBuf sideb[DCXV3_MAXS][3];
     uint16_t *ctx[DCXV3_MAXS][3], *raw[DCXV3_MAXS][3];
@@ -712,21 +714,26 @@ static inline int dcxv3_enc_frame(Dcxv3Enc *e, int key, DcxBuf *hdr)
     int p, i, c, s, mflags = 0;
     DcxBuf tb[3];
     e->since_key = key ? 0 : e->since_key + 1;
-    if (key || e->since_key == 1) mflags = (1 << g->planes) - 1;
+    if (key || e->since_key == 1 || (e->map_period > 0 && e->since_key % e->map_period == 0)) mflags = (1 << g->planes) - 1;
     dcx_put(hdr, (uint8_t)mflags);
     memset(tb, 0, sizeof(tb));
     for (p = 0; p < g->planes; p++) {
         uint32_t h[DCXV3_NCL * DCXV3_NS];
         Dcxv3BitW bw;
-        if (mflags) {                                    /* new map, learned on the frames since the keyframe */
-            DcxBuf mb;
-            if (key) memset(e->hist[p], 0, sizeof(uint32_t) * DCXV_NCTX * DCXV3_NS);
+        if (key) memset(e->hist[p], 0, sizeof(uint32_t) * DCXV_NCTX * DCXV3_NS);
+        if (mflags || e->map_period > 0)                 /* statistics for the next map */
             for (i = 0; i < g->ns; i++) {
                 size_t n = (size_t)g->pw[p] * (g->y1[i][p] - g->y0[i][p]), q;
                 const uint16_t *cx = e->ctx[i][p]; const uint8_t *sy = e->sym[i][p];
                 for (q = 0; q < n; q++) e->hist[p][(size_t)cx[q] * DCXV3_NS + sy[q]]++;
             }
+        if (mflags) {                                    /* new map, learned on the frames since the keyframe */
+            DcxBuf mb;
             if (dcxv3_learn_map(e->map[p], e->hist[p]) < 0) return -1;
+            if (!key && e->map_decay > 0) {
+                size_t q;
+                for (q = 0; q < (size_t)DCXV_NCTX * DCXV3_NS; q++) e->hist[p][q] >>= e->map_decay;
+            }
             memset(&mb, 0, sizeof(mb));
             if (dcxv3_map_write(&mb, e->map[p]) < 0 || mb.err) { free(mb.d); return -1; }
             dcxv3_putv(hdr, (uint32_t)mb.n);
