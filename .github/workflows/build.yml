@@ -35,7 +35,7 @@ jobs:
       - name: C tool
         run: |
           cc -O2 -std=c11 -Wall -ffp-contract=off -o dcxcli cli/dcx.c -pthread
-          ffmpeg/ffmpeg -hide_banner -loglevel error -i test/all20.mp4 -f rawvideo -pix_fmt grayf32le /tmp/a.raw
+          ffmpeg/ffmpeg -hide_banner -loglevel error -i test/synth20.mp4 -f rawvideo -pix_fmt grayf32le /tmp/a.raw
           ./dcxcli encode /tmp/a.raw 960 540 /tmp/a.dcx -j 4
           ./dcxcli verify /tmp/a.raw /tmp/a.dcx
           ./dcxcli info /tmp/a.dcx

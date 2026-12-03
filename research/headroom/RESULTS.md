@@ -102,19 +102,6 @@ libaom at cpu-used 6 is +18.1 % in total. On Boat both AV1 encoders returned fra
 "lossless" mode (5 of 8 and 3 of 8 frames identical; not investigated); their Boat sizes are still in the totals.
 Eight-frame clips have one keyframe in eight, which favours FFV1. libvvenc (H.266) has no lossless mode in this build.
 
-Depth, dcx against float formats on the 20 real float32 frames (`depth_industry.py`, all bit-exact):
-
-| format | vs dcx |
-|---|---|
-| JPEG-XL lossless effort 9 (6.4 s per frame) | +0.8 % |
-| TIFF float predictor + zstd-19 / deflate-9 | +14.9 % / +21.4 % |
-| JPEG-XL lossless effort 7 | +22.7 % |
-| Blosc2 shuffle + zstd-9 | +55.4 % |
-| OpenEXR ZIP / PIZ / ZIPS / RLE | +154 % / +184 % / +241 % / +269 % |
-| LERC lossless | +272 % |
-
-(pcodec failed the bit-exact check in this run; ZFP reversible could not be run with this imagecodecs version.)
-
 ## 4. Decision
 
 The measured, speed-free items add up to about 1-2 % on long clips; with OBMC and 3 references about 3-5 % at
