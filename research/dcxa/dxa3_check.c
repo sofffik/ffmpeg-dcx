@@ -4,7 +4,7 @@
      repeat  0 off, 1 repeat stage with the search of dcxaudio3_repeat.h
    Encodes in packets as the FFmpeg encoder does, decodes from the bytes, compares every sample. Prints the size in
    bytes (streams + the packet overhead of the FFmpeg layout), an FNV-1a hash of all stream bytes (to compare builds
-   and machines), and best-of-reps times. Also runs the version-2 core on the same data for the size reference.
+   and machines), and best-of-reps times. With DXA3_DIAG=1 in the environment it also lists residuals above 2^22. Also runs the version-2 core on the same data for the size reference.
    build: cc -O3 -ffp-contract=off -I../../dcx dxa3_check.c -lm
    Copyright (c) 2026 Sofia Budman. GPL-2.0-or-later or commercial license (see LICENSE.md). */
 #include <stdio.h>
@@ -86,6 +86,20 @@ int main(int argc, char **argv)
                 }
                 if (!rep_on) dxa3_code_block(ch, &p, rc, x[c] + o, e[c] + o, n, xn, en, 0, 0, 1);
                 dxa3_chan_free(ch); dxa3_enc_finish(rc);
+                if (getenv("DXA3_DIAG") && rep == 0) {                  /* where does a residual get large? */
+                    int tt, z, shown = 0, big = 0; int64_t worst = 0;
+                    for (tt = 0; tt < n; tt++) {
+                        const int64_t ev = e[c][o + tt], av = ev < 0 ? -ev : ev;
+                        if (av <= (1 << 22)) continue;
+                        big++; if (av > worst) worst = av;
+                        if (shown++ >= 2) continue;
+                        for (z = 0; tt - 1 - z >= 0 && x[c][o + tt - 1 - z] == 0; z++);
+                        printf("DIAG packet %d channel %d sample %d: residual %lld, %d zero samples just before, samples %d %d %d %d | other channel %d %d\n",
+                               i, c, tt, (long long)ev, z, x[c][o + tt], tt + 1 < n ? x[c][o + tt + 1] : 0, tt + 2 < n ? x[c][o + tt + 2] : 0,
+                               tt + 3 < n ? x[c][o + tt + 3] : 0, C > 1 ? x[1 - c][o + tt] : 0, C > 1 && tt ? x[1 - c][o + tt - 1] : 0);
+                    }
+                    if (big) printf("DIAG packet %d channel %d: %d residuals above 2^22, largest %lld\n", i, c, big, (long long)worst);
+                }
                 for (k8 = 0; k8 < 8; k8++) { dxa_put(r, 0); dxa_put(b, 0); } r->n -= 8; b->n -= 8;   /* 8 readable bytes after the end */
                 rflag[i * C + c] = rep_on;
                 if (rc->err || r->err || b->err) ok = 0;

@@ -1,0 +1,72 @@
+# dcxa (lossless audio): build FFmpeg 7.1 with the dcx codecs and the audio parts enabled, run the audio tests.
+# Kept apart from build.yml so that video and audio work do not edit the same file.
+# Copyright (c) 2026 Sofia Budman. GPL-2.0-or-later or commercial license (LICENSE.md).
+name: build ffmpeg with dcxa (audio)
+
+on:
+  push:
+    paths: ['dcx/dcxa*', 'dcx/dcxaudio*', 'test/ci_test_audio.sh', 'test/dcxa_*', 'apply.py', '.github/workflows/build-audio.yml']
+  workflow_dispatch:
+
+env:
+  CODECS: >-
+    --enable-decoder=dcx,dcxv,dcxa,rawvideo,pcm_s16le,pcm_s24le,pcm_s32le
+    --enable-encoder=dcx,dcxv,dcxa,rawvideo,wrapped_avframe,pcm_s16le,pcm_s24le,pcm_s32le
+    --enable-demuxer=mov,rawvideo,yuv4mpegpipe,wav,pcm_s16le,pcm_s24le,pcm_s32le
+    --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe,wav,pcm_s16le,pcm_s24le,pcm_s32le
+    --enable-filter=aformat,anull,aresample --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]      # x86-64 and ARM64: the packet hashes in test/ must match on both
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get official FFmpeg 7.1
+        run: git clone --depth 1 --branch n7.1 https://github.com/FFmpeg/FFmpeg.git ffmpeg
+      - name: Add dcx
+        run: python3 apply.py ffmpeg
+      - name: Configure
+        working-directory: ffmpeg
+        run: ./configure --enable-gpl --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-pthreads $CODECS
+      - name: Build
+        working-directory: ffmpeg
+        run: make -j"$(nproc)" ffmpeg ffprobe
+      - name: Audio tests
+        run: bash test/ci_test_audio.sh ffmpeg
+      - name: Core check without FFmpeg (vector and scalar builds must give one hash)
+        run: |
+          head -c 1411200 test/bbb12.y4m > a16.raw
+          python3 -c "import array,sys; a=array.array('h'); a.frombytes(open('a16.raw','rb').read()); b=array.array('i',a); sys.byteorder=='little' or b.byteswap(); open('a.i32','wb').write(b.tobytes())"
+          cc -O2 -ffp-contract=off -Idcx research/dcxa/dxa3_check.c -o chk -lm
+          cc -O2 -ffp-contract=off -DDXA3_SCALAR -Idcx research/dcxa/dxa3_check.c -o chk_scalar -lm
+          ./chk a.i32 352800 2 | tee v.txt; ./chk_scalar a.i32 352800 2 | tee s.txt
+          test "$(grep -o 'hash [0-9a-f]*' v.txt)" = "$(grep -o 'hash [0-9a-f]*' s.txt)"
+
+  windows:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cross-compiler
+        run: sudo apt-get update && sudo apt-get install -y mingw-w64
+      - name: Get official FFmpeg 7.1
+        run: git clone --depth 1 --branch n7.1 https://github.com/FFmpeg/FFmpeg.git ffmpeg
+      - name: Add dcx
+        run: python3 apply.py ffmpeg
+      - name: Configure for Windows
+        working-directory: ffmpeg
+        run: |
+          ./configure --enable-gpl --enable-cross-compile --target-os=mingw32 --arch=x86_64 --cross-prefix=x86_64-w64-mingw32- \
+            --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-w32threads $CODECS --extra-ldflags=-static
+      - name: Build
+        working-directory: ffmpeg
+        run: make -j"$(nproc)" ffmpeg.exe ffprobe.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-dcxa-windows
+          path: |
+            ffmpeg/ffmpeg.exe
+            ffmpeg/ffprobe.exe
