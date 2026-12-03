@@ -41,7 +41,11 @@ BENCH_LOCAL="smoke=$MIX;stem.drums=$MIX" bash "$TMP/unpacked/run.sh" > "$TMP/smo
 n=$(grep -c '^RES' "$TMP/smoke.txt" || true); badn=$(grep -ciE 'RUNFAIL|MISMATCH|Traceback|unparsed|No such file|command not found' "$TMP/smoke.txt" || true)
 echo "check run: $n result rows, $badn problem lines, $(grep -c 'lossless' "$TMP/smoke.txt" || true) lossless"
 grep -q '^done in' "$TMP/smoke.txt" || { echo "check run did not reach its end"; tail -5 "$TMP/smoke.txt"; exit 1; }
-[ "$n" -ge 20 ] && [ "$badn" = 0 ] || { grep -iE 'RUNFAIL|MISMATCH|Traceback|unparsed|No such file|command not found' "$TMP/smoke.txt" | head; exit 1; }
+# a timing job (BENCH_MODE avx2 in run.sh) must print its decision table; a full benchmark must not
+if grep -q "BENCH_MODE:-avx2" "$TMP/unpacked/run.sh"; then grep -q "==== AVX2 decision" "$TMP/smoke.txt" || { echo "run.sh asks for the AVX2 job but the check run did not do it"; exit 1; }
+else grep -q "==== AVX2 decision" "$TMP/smoke.txt" && { echo "check run did the AVX2 job, run.sh does not ask for it"; exit 1; }; fi
+echo "job type: $(grep -q "BENCH_MODE:-avx2" "$TMP/unpacked/run.sh" && echo AVX2 timing || echo full benchmark)"
+[ "$n" -ge "${MIN_ROWS:-20}" ] && [ "$badn" = 0 ] || { grep -iE 'RUNFAIL|MISMATCH|Traceback|unparsed|No such file|command not found' "$TMP/smoke.txt" | head; exit 1; }
 [ "$mode" = push ] || { echo "CHECK OK (nothing sent)"; exit 0; }
 
 cp "$TMP/payload.enc" "$L/repo/payload.enc"

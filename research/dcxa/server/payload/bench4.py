@@ -492,5 +492,45 @@ def main4():
     summary2("ALL STEMS", lambda g: g.startswith("stem."))
     summary2("MIXES (repeat)", lambda g: g == "mix")
 
-main4()
+def main5():
+    """AVX2 decision: version-3 decode and encode speed of three builds of the same code, one thread, rounds alternating."""
+    log("machine:", platform.platform(), platform.processor(), "logical cpus", os.cpu_count())
+    try:
+        log("cpu:", subprocess.run(["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_Processor).Name"], capture_output=True, text=True, timeout=60).stdout.strip())
+    except Exception as ex:
+        log("cpu name failed", repr(ex)[:100])
+    exes = [("SSE2 build", FF), ("SSE2 build + AVX2 copy chosen at run time", os.path.join(HERE, "ffmpeg_disp.exe")), ("whole build -mavx2", FFA)]
+    local = os.environ.get("BENCH_LOCAL")
+    if local:
+        mixes = {}
+        for item in local.split(";"):
+            k, p = item.split("=", 1); got = pcm_md5(p); mixes[k] = (p, got[1], got[0])
+    else:
+        url, ents = open_archive(); mixes = {}
+        for name in ("moos", "amc", "pts", "metal_timboz", "pop_zeno", "indie_aljames"):
+            member, frames, md5 = SONGS[name]
+            f = fetch_one(url, ents, "mix." + name, member, md5)
+            if f: mixes[name] = f
+    best = {}
+    for rnd in range(int(os.environ.get("ROUNDS", "3"))):
+        for name, (wav, frames, md5) in mixes.items():
+            for lab, exe in exes:
+                comp = os.path.join(WORK, "t.mp4"); dec = os.path.join(WORK, "t.wav")
+                te, rc, msg = run([exe, "-hide_banner", "-loglevel", "error", "-y", "-i", wav, "-c:a", "dcxa", "-dcxa_version", "3", "-threads", "1", comp])
+                if rc: log("RUNFAIL", lab, name, msg[-200:]); continue
+                td, rc, msg = run([exe, "-hide_banner", "-loglevel", "error", "-y", "-threads", "1", "-i", comp, "-c:a", "pcm_s16le", dec])
+                ok = rc == 0 and pcm_md5(dec)[0] == md5
+                log(f"RES5	{rnd}	{name}	{lab}	{os.path.getsize(comp)}	{te:.3f}	{td:.3f}	{'lossless' if ok else 'MISMATCH'}")
+                k = (name, lab); e, d = best.get(k, (1e9, 1e9)); best[k] = (min(e, te), min(d, td))
+    sec = sum(m[1] for m in mixes.values()) / 44100.0
+    log("\n==== AVX2 decision: best of rounds per file, summed (x real time, one thread, version 3)")
+    base = sum(best[(n, exes[0][0])][1] for n in mixes)
+    for lab, _ in exes:
+        te = sum(best[(n, lab)][0] for n in mixes); td = sum(best[(n, lab)][1] for n in mixes)
+        log(f"{lab:45s} encode {sec / te:6.1f}x  decode {sec / td:6.1f}x  decode speed vs SSE2 build {base / td:5.3f}")
+
+if os.environ.get("BENCH_MODE") == "avx2":
+    main5()
+else:
+    main4()
 log(f"done in {time.time() - T0:.0f} s")
