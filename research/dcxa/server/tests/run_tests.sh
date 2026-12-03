@@ -14,7 +14,7 @@ case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) powershell -NoProfile -Command "(Get
 echo "dcx commit $(cat src/COMMIT)"
 CODECS="--enable-decoder=dcx,dcxv,dcxa,rawvideo,pcm_s16le,pcm_s24le,pcm_s32le --enable-encoder=dcx,dcxv,dcxa,rawvideo,wrapped_avframe,pcm_s16le,pcm_s24le,pcm_s32le
   --enable-demuxer=mov,rawvideo,yuv4mpegpipe,wav,pcm_s16le,pcm_s24le,pcm_s32le --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe,wav,pcm_s16le,pcm_s24le,pcm_s32le
-  --enable-filter=aformat,anull,aresample --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off"
+  --enable-filter=aformat,anull,aresample,null,crop,format,scale --enable-swscale --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off"
 getff() {
   rm -rf ff
   if [ -n "${FFSRC:-}" ]; then cp -r "$FFSRC" ff; else git clone -q --depth 1 --branch n7.1 https://github.com/FFmpeg/FFmpeg.git ff; fi

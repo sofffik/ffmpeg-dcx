@@ -10,7 +10,7 @@ command -v gcc >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1 && command 
   apk add --no-cache build-base python3 git bash coreutils mingw-w64-gcc >/dev/null
 CODECS="--enable-decoder=dcx,dcxv,dcxa,rawvideo,pcm_s16le,pcm_s24le,pcm_s32le --enable-encoder=dcx,dcxv,dcxa,rawvideo,wrapped_avframe,pcm_s16le,pcm_s24le,pcm_s32le \
   --enable-demuxer=mov,rawvideo,yuv4mpegpipe,wav,pcm_s16le,pcm_s24le,pcm_s32le --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe,wav,pcm_s16le,pcm_s24le,pcm_s32le \
-  --enable-filter=aformat,anull,aresample --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off"
+  --enable-filter=aformat,anull,aresample,null,crop,format,scale --enable-swscale --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off"
 get() {   # $1: build folder
   rm -rf "$1"; mkdir -p "$1"; cd "$1"
   if [ -d /cache/ffmpeg ]; then cp -r /cache/ffmpeg ffmpeg; else git clone -q --depth 1 --branch n7.1 https://github.com/FFmpeg/FFmpeg.git ffmpeg; fi
