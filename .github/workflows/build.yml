@@ -19,7 +19,7 @@ jobs:
           ./configure --enable-gpl --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-pthreads \
             --enable-decoder=dcx,dcxv,rawvideo --enable-encoder=dcx,dcxv,rawvideo,wrapped_avframe \
             --enable-demuxer=mov,rawvideo,yuv4mpegpipe --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe \
-            --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off
+            --enable-filter=crop,format,scale --enable-swscale --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off
           grep -E 'define (CONFIG_FFMPEG|CONFIG_FFPROBE|CONFIG_DCX_DECODER|CONFIG_DCX_ENCODER|HAVE_PTHREADS) ' config.h || true
       - name: Build
         working-directory: ffmpeg
@@ -67,7 +67,7 @@ jobs:
             --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-w32threads \
             --enable-decoder=dcx,dcxv,rawvideo --enable-encoder=dcx,dcxv,rawvideo,wrapped_avframe \
             --enable-demuxer=mov,rawvideo,yuv4mpegpipe --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe \
-            --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off --extra-ldflags=-static
+            --enable-filter=crop,format,scale --enable-swscale --enable-protocol=file,pipe,fd --extra-cflags=-ffp-contract=off --extra-ldflags=-static
           grep -E 'define (CONFIG_FFMPEG|CONFIG_FFPROBE|CONFIG_DCX_DECODER|CONFIG_DCX_ENCODER|HAVE_W32THREADS) ' config.h || true
       - name: Build
         working-directory: ffmpeg
