@@ -11,9 +11,10 @@
  * even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
  * General Public License (COPYING.GPLv2) for more details.
  *
- * Packet (version 2, the default): [flags: bit0 keyframe][version 2][format code][slices] then per slice
- * [u32le size][range-coder bytes]. Option dcxv_version 3 writes the fast-decoding layout of dcxv3.h instead (same
- * modes, vectors and contexts; decodes 5-13x faster on x86-64 with AVX2, about the same size).
+ * Packet, version 3 (the default since libdcx 1.4): the fast-decoding layout of dcxv3.h (same modes, vectors and
+ * contexts as version 2; decodes 5-14x faster on x86-64 with AVX2, about +0.5 % size at 60 frames).
+ * Version 2 (option dcxv_version 2): [flags: bit0 keyframe][version 2][format code][slices] then per slice
+ * [u32le size][range-coder bytes].
  * The format code also gives the sample size: codes 5-8 are 10-bit (dcx_formats.h); 8-bit packets are unchanged.
  * A keyframe resets all learned state and uses no previous frame. Other frames code, per 16x16 block, either the
  * spatial prediction or the previous frame displaced by a half-pixel motion vector (plus optional spatial change).
@@ -360,8 +361,8 @@ static const AVOption options[] = {
     { "workers", "threads that encode: 0 = a third of the CPU's threads (default, low CPU load), "
       "N = up to N (e.g. 64 for full speed). Output is the same for any value", offsetof(DcxvEncContext, workers),
       AV_OPT_TYPE_INT, { .i64 = 0 }, 0, 1024, VE },
-    { "dcxv_version", "bitstream version: 2 (default) or 3 (decodes 5-13x faster on x86-64 with AVX2, about the same "
-      "size; needs a decoder from 2026-12 or later)", offsetof(DcxvEncContext, version), AV_OPT_TYPE_INT, { .i64 = 2 }, 2, 3, VE },
+    { "dcxv_version", "bitstream version: 3 (default; decodes 5-14x faster than 2 on x86-64 with AVX2, about +0.5 % "
+      "size, needs a decoder from 2026-12 or later) or 2", offsetof(DcxvEncContext, version), AV_OPT_TYPE_INT, { .i64 = 3 }, 2, 3, VE },
     { NULL }
 };
 static const AVClass dcxv_class = {

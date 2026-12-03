@@ -4,11 +4,12 @@
 # usage: bash test/ci_test.sh [ffmpeg build folder]   (default: the ffmpeg folder next to test/, or the current folder)
 # T1-T7  dcx 32-bit depth: decode, packets identical to the reference file, round trip, threads, ffprobe, .mp4, pipes
 # T8-T9  dcx 8-bit colour
-# T10-T15 dcxv colour video (motion-compensated): decode, threads, keyframes, version-1 files, exhaustive search,
+# T10-T15 dcxv colour video, bitstream version 2 (-dcxv_version 2): decode, threads, keyframes, version-1 files, exhaustive search,
 #         packets byte-identical to the reference encoder
-# T16-T20 dcxv 10-bit: 4:2:0 round trip, threads, exhaustive search, 4:2:2 / 4:4:4 / grey, packets identical to the reference
+# T16-T20 dcxv 10-bit, version 2: 4:2:0 round trip, threads, exhaustive search, 4:2:2 / 4:4:4 / grey, packets identical to the reference
 # T21-T27 dcxv bitstream version 3 (-dcxv_version 3): round trip, threads, keyframe intervals, every format, odd and
 #         narrow sizes, 10-bit, packets identical to the reference encoder (libdcx)
+# T28    the default encoder writes version 3 (packets equal to -dcxv_version 3)
 set -u
 T="$(cd "$(dirname "$0")" && pwd)"
 B="${1:-}"
@@ -61,13 +62,13 @@ check "T8 colour yuv420p y4m -> dcx mp4 -> decode bit-exact (12 frames)" "$dec" 
 check "T9 decoded colour pixel format" "$("$B/ffprobe" -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 "$W/col.mp4" | tr -d '\r')" "yuv420p"
 
 # dcxv: colour video with previous-frame prediction (keyframe every 5 frames here, 3 slices)
-ff -i "$T/bbb12.y4m" -c:v dcxv -g 5 -slices 3 "$W/v.mp4"
+ff -i "$T/bbb12.y4m" -c:v dcxv -dcxv_version 2 -g 5 -slices 3 "$W/v.mp4"
 check "T10 dcxv colour video -> decode bit-exact (12 frames)" "$(ff -i "$W/v.mp4" -f framemd5 - | frames)" "$ref"
 check "T11 dcxv 8-thread decode bit-exact" "$(ff -threads 8 -i "$W/v.mp4" -f framemd5 - | frames)" "$ref"
 k=$("$B/ffprobe" -v error -select_streams v:0 -show_entries packet=flags -of csv=p=0 "$W/v.mp4" | grep -c K)
 check "T12 dcxv keyframes every 5 frames (12 frames -> 3 keyframes)" "$k" "3"
 check "T13 old dcxv version-1 file still decodes bit-exact" "$(ff -i "$T/bbb12_dcxv_v1.mp4" -f framemd5 - | frames)" "$ref"
-ff -i "$T/bbb12.y4m" -c:v dcxv -me 1 -g 5 -slices 3 "$W/vfull.mp4"
+ff -i "$T/bbb12.y4m" -c:v dcxv -dcxv_version 2 -me 1 -g 5 -slices 3 "$W/vfull.mp4"
 check "T14 dcxv exhaustive motion search (-me 1) bit-exact" "$(ff -i "$W/vfull.mp4" -f framemd5 - | frames)" "$ref"
 pk=$(ff -i "$W/v.mp4" -c copy -f framemd5 - | grep -v '^#' | awk -F, '{print $NF}' | tr -d '\r' | hsh)
 check "T15 dcxv packets byte-identical to the reference encoder (speed-ups must not change the bitstream)" "$pk" "$(tr -d '\r\n' < "$T/bbb12_dcxv_v2.pkt.sha256")"
@@ -77,17 +78,17 @@ echo "   sizes on 12 colour frames: dcx $(fsz "$W/col.mp4"), dcxv v1 $(fsz "$T/b
 S10=320x180
 t10() { ff -f rawvideo -pix_fmt "$1" -s "$S10" -r 24 -i "$T/bbb6_10bit.yuv" "${@:2}"; }
 ref10=$(t10 yuv420p10le -f framemd5 - | frames)
-t10 yuv420p10le -c:v dcxv -g 4 -slices 3 "$W/v10.mp4"
+t10 yuv420p10le -c:v dcxv -dcxv_version 2 -g 4 -slices 3 "$W/v10.mp4"
 nfr() { grep -vc '^#'; }                          # number of frames in a framemd5 listing
 check "T16 dcxv 10-bit 4:2:0 -> decode bit-exact (6 frames)" "$(ff -i "$W/v10.mp4" -f framemd5 - | frames) $(ff -i "$W/v10.mp4" -f framemd5 - | nfr) frames" "$ref10 6 frames"
 pf10=$("$B/ffprobe" -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 "$W/v10.mp4" | tr -d '\r')
 check "T17 dcxv 10-bit 8-thread decode bit-exact, pixel format $pf10" "$(ff -threads 8 -i "$W/v10.mp4" -f framemd5 - | frames)$pf10" "${ref10}yuv420p10le"
-t10 yuv420p10le -c:v dcxv -me 1 -g 4 -slices 3 "$W/v10full.mp4"
+t10 yuv420p10le -c:v dcxv -dcxv_version 2 -me 1 -g 4 -slices 3 "$W/v10full.mp4"
 check "T18 dcxv 10-bit exhaustive motion search (-me 1) bit-exact" "$(ff -i "$W/v10full.mp4" -f framemd5 - | frames)" "$ref10"
 got10=""; want10=""
 for pfn in yuv422p10le:9:320x90 yuv444p10le:3:320x180 gray10le:9:320x180; do   # the same samples read in the other 10-bit
   pf=${pfn%%:*}; n=${pfn#*:}; S10=${n#*:}; n=${n%:*}                           # layouts, sized so the file is whole frames
-  t10 $pf -frames:v $n -c:v dcxv -g 4 -slices 2 "$W/v10_$pf.mp4"
+  t10 $pf -frames:v $n -c:v dcxv -dcxv_version 2 -g 4 -slices 2 "$W/v10_$pf.mp4"
   got10="$got10$(ff -i "$W/v10_$pf.mp4" -f framemd5 - | frames) $(ff -i "$W/v10_$pf.mp4" -f framemd5 - | nfr) "
   want10="$want10$(t10 $pf -frames:v $n -f framemd5 - | frames) $n "
 done
@@ -130,6 +131,9 @@ check "T26 dcxv version 3, 10-bit 4:2:2, 4:4:4 and grey bit-exact" "$got10" "$wa
 check "T27 dcxv version 3 packets byte-identical to the reference encoder (8-bit and 10-bit)" \
   "$(pkh "$W/v3.mp4") $(pkh "$W/v3_10.mp4")" "$(tr -d '\r\n' < "$T/bbb12_dcxv_v3.pkt.sha256") $(tr -d '\r\n' < "$T/bbb6_10bit_dcxv_v3.pkt.sha256")"
 echo "   sizes on 12 colour frames: dcxv v2 $(fsz "$W/v.mp4"), v3 $(fsz "$W/v3.mp4") bytes; 6 10-bit frames: v2 $(fsz "$W/v10.mp4"), v3 $(fsz "$W/v3_10.mp4") bytes"
+
+ff -i "$T/bbb12.y4m" -c:v dcxv -g 5 -slices 3 "$W/vdef.mp4"
+check "T28 the default dcxv encoder writes version 3 (packets equal to -dcxv_version 3)" "$(pkh "$W/vdef.mp4")" "$(pkh "$W/v3.mp4")"
 
 echo "--- info (not gated)"
 "$B/ffprobe" -v error -show_entries stream=codec_name,codec_tag_string,width,height,pix_fmt,r_frame_rate -of default=nw=1 "$T/synth20.mp4"
