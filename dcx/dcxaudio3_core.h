@@ -38,8 +38,6 @@
 #elif defined(__GNUC__)
 #pragma GCC push_options
 #pragma GCC optimize("fp-contract=off")
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wpsabi"
 #elif defined(_MSC_VER)
 #pragma fp_contract(off)
 #endif
@@ -47,11 +45,13 @@
 #if defined(__GNUC__)
 #define DXA3_INLINE static inline __attribute__((always_inline))
 #define DXA3_NOINLINE static __attribute__((noinline))
+#define DXA3_UNUSED __attribute__((unused))          /* used by the encoder only or by the decoder only */
 #define DXA3_UNLIKELY(x) __builtin_expect(!!(x), 0)
 static inline int dxa3_log2(uint64_t v) { return 63 - __builtin_clzll(v); }       /* v > 0 */
 #else
 #define DXA3_INLINE static inline
 #define DXA3_NOINLINE static
+#define DXA3_UNUSED
 #define DXA3_UNLIKELY(x) (x)
 static inline int dxa3_log2(uint64_t v) { int n = 0; while (v >>= 1) n++; return n; }
 #endif
@@ -133,7 +133,7 @@ static inline void dxa3_wbits(Dxa3RC *c, uint64_t v, int nb)
     if (nb > 0) dxa3_wbits32(c, (uint32_t)(v & (((uint64_t)1 << nb) - 1)), nb);
 }
 /* end of packet: the rANS stream (8-byte state, then 32-bit words in the order the decoder reads them) and the bit tail */
-static void dxa3_enc_finish(Dxa3RC *c)
+DXA3_UNUSED static void dxa3_enc_finish(Dxa3RC *c)
 {
     uint64_t x = DXA3_L; size_t i, nw = 0; uint32_t *wv = (uint32_t *)malloc((c->ns + 4) * 4);
     int k;
@@ -264,9 +264,11 @@ typedef struct Dxa3Par { int K, B, L2, L3, ridge, flags; double lam, mu2, mu3; }
    sixteen partial sums in both forms, so the results are identical bit for bit. */
 #if DXA3_VEC
 typedef double dxa3_v4 __attribute__((vector_size(32), aligned(8), may_alias));
-static inline dxa3_v4 dxa3_ld(const double *p) { return *(const dxa3_v4 *)p; }
-static inline void dxa3_st(double *p, dxa3_v4 v) { *(dxa3_v4 *)p = v; }
-static inline dxa3_v4 dxa3_set1(double v) { dxa3_v4 r = { v, v, v, v }; return r; }
+/* macros, not functions: a function that takes or returns a 32-byte vector makes gcc warn about the calling
+   convention when AVX is off */
+#define dxa3_ld(p) (*(const dxa3_v4 *)(p))
+#define dxa3_st(p, v) (*(dxa3_v4 *)(p) = (v))
+#define dxa3_set1(v) ((dxa3_v4){ (v), (v), (v), (v) })
 static inline double dxa3_dot(const double *a, const double *b, int n)
 {
     int i = 0; double s0;
@@ -410,13 +412,13 @@ typedef struct Dxa3Chan {
     Dxa3Table tab[DXA_NCTX];
 } Dxa3Chan;
 
-static void dxa3_chan_free(Dxa3Chan *s)
+DXA3_UNUSED static void dxa3_chan_free(Dxa3Chan *s)
 {
     free(s->hx.b); free(s->ring); free(s->cy[0]); free(s->cy[1]); free(s->ce[0]); free(s->ce[1]);
     free(s->f2.w); free(s->f2.x.b); free(s->f3.w); free(s->f3.x.b);
     memset(s, 0, sizeof(*s));
 }
-static int dxa3_chan_init(Dxa3Chan *s, const Dxa3Par *p, int c)
+DXA3_UNUSED static int dxa3_chan_init(Dxa3Chan *s, const Dxa3Par *p, int c)
 {
     int KP = p->K + 1;
     memset(s, 0, sizeof(*s));
@@ -650,7 +652,7 @@ static inline int dxa3_code_block(Dxa3Chan *s, const Dxa3Par *p, Dxa3RC *rc, int
 /* Second pass of a repeat-stage encode: code the n residuals e of a whole packet (from dxa3_predict_block) with the
    block parameters par (4 values per block: lag, g0, g1, g2). s must be freshly initialised or come from the first
    pass (only its coder state is used). en: channel c-1's residuals (NULL for channel 0). */
-static void dxa3_code_residuals(Dxa3Chan *s, Dxa3RC *rc, const int32_t *e, const int32_t *en, int n, const int32_t *par)
+DXA3_UNUSED static void dxa3_code_residuals(Dxa3Chan *s, Dxa3RC *rc, const int32_t *e, const int32_t *en, int n, const int32_t *par)
 {
     int64_t sfi = s->sfi, s8i = s->s8i, eprev = s->eprev; const int32_t *pr = par; int t;
     for (t = 0; t < n; t++) {
@@ -670,7 +672,7 @@ static void dxa3_code_residuals(Dxa3Chan *s, Dxa3RC *rc, const int32_t *e, const
 /* keyframe header: 'D' 'X' 'A' 3 | bits | shift | K | L3 | B u16 | L2 u16 | lam*1e6 u32 | mu2*1e6 u32 | mu3*1e6 u32 |
    ridge u16 | flags u8 | 0 */
 #define DXA3_HDR 28
-static void dxa3_write_header(uint8_t *h, int bits, int shift, const Dxa3Par *p)
+DXA3_UNUSED static void dxa3_write_header(uint8_t *h, int bits, int shift, const Dxa3Par *p)
 {
     uint32_t v[3]; int i;
     h[0] = 'D'; h[1] = 'X'; h[2] = 'A'; h[3] = 3; h[4] = (uint8_t)bits; h[5] = (uint8_t)shift; h[6] = (uint8_t)p->K; h[7] = (uint8_t)p->L3;
@@ -679,7 +681,7 @@ static void dxa3_write_header(uint8_t *h, int bits, int shift, const Dxa3Par *p)
     for (i = 0; i < 3; i++) { h[12 + 4 * i] = (uint8_t)v[i]; h[13 + 4 * i] = (uint8_t)(v[i] >> 8); h[14 + 4 * i] = (uint8_t)(v[i] >> 16); h[15 + 4 * i] = (uint8_t)(v[i] >> 24); }
     h[24] = (uint8_t)p->ridge; h[25] = (uint8_t)(p->ridge >> 8); h[26] = (uint8_t)p->flags; h[27] = 0;
 }
-static int dxa3_read_header(const uint8_t *h, int *bits, int *shift, Dxa3Par *p)
+DXA3_UNUSED static int dxa3_read_header(const uint8_t *h, int *bits, int *shift, Dxa3Par *p)
 {
     uint32_t v[3]; int i;
     if (h[0] != 'D' || h[1] != 'X' || h[2] != 'A' || h[3] != 3) return -1;
@@ -695,7 +697,6 @@ static int dxa3_read_header(const uint8_t *h, int *bits, int *shift, Dxa3Par *p)
 #if defined(__clang__)
 #pragma float_control(pop)
 #elif defined(__GNUC__)
-#pragma GCC diagnostic pop
 #pragma GCC pop_options
 #endif
 
