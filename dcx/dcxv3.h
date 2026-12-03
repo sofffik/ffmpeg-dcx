@@ -10,7 +10,9 @@
  *   per slice:            [u32le n][n bytes: per plane: [varint side bytes (not on keyframes)][varint words]
  *                          [8 x varint raw bytes of lane k][side info][words, u16le][raw bits of lanes 0..7]]
  * Context map: version-2 context -> one of 16 clusters, learned by the encoder; sent on keyframes and on the frame
- *   after (learned on both frames); kept until the next map.
+ *   after (learned on both frames); kept until the next map. Any later frame may carry a new map for any plane (map
+ *   flags); since libdcx 1.3.1 the encoder checks every 16 frames whether a map learned on all frames since the
+ *   keyframe saves more than its own bytes, and sends it only then.
  * Tables, per plane and cluster: (not on keyframes) 1 bit "same table as the previous frame"; else 5 bits = the symbol
  *   with the largest frequency, then per other symbol 4 bits l and l - 1 bits b (frequency 0 if l = 0, else
  *   2^(l-1) + b); the largest is 4096 minus the others. Frequencies sum to 4096 (12-bit rANS).
@@ -634,6 +636,10 @@ static inline int dcxv3_use_pairs(int ns, int threads)
 typedef struct Dcxv3Enc {
     Dcxv3Geom g;
     int since_key;
+    int map_period;                                      /* > 1: every map_period frames, a new map if it pays (encoder only) */
+    int map_decay;                                       /* map statistics shifted right by this after each new map */
+    uint32_t histn[3];                                   /* samples counted in hist (halved before it can overflow) */
+    int gop;                                             /* frames per group, 0 = unknown (set by the caller) */
     Dcxv3Side side[DCXV3_MAXS][3];
     DcxBuf sideb[DCXV3_MAXS][3];
     uint16_t *ctx[DCXV3_MAXS][3], *raw[DCXV3_MAXS][3];
@@ -662,6 +668,7 @@ static inline int dcxv3_enc_init(Dcxv3Enc *e, const Dcxv3Geom *g)
     int i, p, f, bps = g->bits == 10 ? 2 : 1;
     memset(e, 0, sizeof(*e));
     e->g = *g;
+    e->map_period = 16;
     for (f = 1; f <= 4096; f++) e->lqt[f] = dcxv3_lq((uint64_t)f);
     for (p = 0; p < g->planes; p++) {
         if (!(e->map[p] = (uint8_t *)calloc(DCXV_NCTX + 8, 1))) return -1;
@@ -706,33 +713,81 @@ static inline void dcxv3_enc_analyse(Dcxv3Enc *e, int i, int key, const void *co
 }
 /* step 2, once per frame after every slice's step 1: maps and tables; appends the frame header (after the 4 packet
  * bytes) to hdr. Returns 0 or -1 (out of memory) */
+/* bits x 65536 of plane p of the current frame under map mp, with the frame's own quantised tables (integer only) */
+static inline uint64_t dcxv3_frame_cost(const Dcxv3Enc *e, int p, const uint8_t *mp)
+{
+    const Dcxv3Geom *g = &e->g;
+    uint32_t h[DCXV3_NCL * DCXV3_NS];
+    uint64_t b = 0;
+    int i, c, s;
+    memset(h, 0, sizeof(h));
+    for (i = 0; i < g->ns; i++) {
+        size_t n = (size_t)g->pw[p] * (g->y1[i][p] - g->y0[i][p]), q;
+        const uint16_t *cx = e->ctx[i][p]; const uint8_t *sy = e->sym[i][p];
+        for (q = 0; q < n; q++) h[mp[cx[q]] * DCXV3_NS + sy[q]]++;
+    }
+    for (c = 0; c < DCXV3_NCL; c++) {
+        uint16_t fq[DCXV3_NS];
+        dcxv3_quantise(h + c * DCXV3_NS, DCXV3_NS, fq);
+        for (s = 0; s < DCXV3_NS; s++)
+            if (h[c * DCXV3_NS + s]) b += (uint64_t)h[c * DCXV3_NS + s] * (e->lqt[4096] - e->lqt[fq[s]]);
+    }
+    return b;
+}
 static inline int dcxv3_enc_frame(Dcxv3Enc *e, int key, DcxBuf *hdr)
 {
     const Dcxv3Geom *g = &e->g;
     int p, i, c, s, mflags = 0;
-    DcxBuf tb[3];
+    DcxBuf tb[3], mbuf[3];
     e->since_key = key ? 0 : e->since_key + 1;
     if (key || e->since_key == 1) mflags = (1 << g->planes) - 1;
-    dcx_put(hdr, (uint8_t)mflags);
     memset(tb, 0, sizeof(tb));
+    memset(mbuf, 0, sizeof(mbuf));
+    for (p = 0; p < g->planes; p++) {                    /* maps: learned on the frames since the keyframe */
+        size_t q, nh = (size_t)DCXV_NCTX * DCXV3_NS;
+        if (key) { memset(e->hist[p], 0, sizeof(uint32_t) * nh); e->histn[p] = 0; }
+        if (mflags || e->map_period > 0) {               /* statistics for the next map */
+            for (i = 0; i < g->ns; i++) {
+                size_t n = (size_t)g->pw[p] * (g->y1[i][p] - g->y0[i][p]);
+                const uint16_t *cx = e->ctx[i][p]; const uint8_t *sy = e->sym[i][p];
+                for (q = 0; q < n; q++) e->hist[p][(size_t)cx[q] * DCXV3_NS + sy[q]]++;
+                e->histn[p] += n;
+            }
+            if (e->histn[p] > (1u << 30)) { for (q = 0; q < nh; q++) e->hist[p][q] >>= 1; e->histn[p] >>= 1; }
+        }
+        if (mflags >> p & 1) {
+            if (dcxv3_learn_map(e->map[p], e->hist[p]) < 0) return -1;
+            if (dcxv3_map_write(&mbuf[p], e->map[p]) < 0 || mbuf[p].err) return -1;
+        } else if (e->map_period > 1 && e->since_key > 1 && e->since_key % e->map_period == 1) {
+            /* a new map only when it pays: this frame's gain, counted for the frames it will serve (map_period, or
+               fewer before the next keyframe), must exceed the map's own bytes */
+            uint8_t *cand = (uint8_t *)calloc(DCXV_NCTX + 8, 1);
+            uint64_t old, nw;
+            DcxBuf mb;
+            if (!cand || dcxv3_learn_map(cand, e->hist[p]) < 0) { free(cand); return -1; }
+            old = dcxv3_frame_cost(e, p, e->map[p]);
+            nw = dcxv3_frame_cost(e, p, cand);
+            memset(&mb, 0, sizeof(mb));
+            if (dcxv3_map_write(&mb, cand) < 0 || mb.err) { free(cand); free(mb.d); return -1; }
+            int left = e->gop > 0 && e->gop - e->since_key < e->map_period ? e->gop - e->since_key : e->map_period;
+            if (old > nw && (old - nw) * (uint64_t)left > ((uint64_t)mb.n * 8) << 16) {
+                memcpy(e->map[p], cand, DCXV_NCTX);
+                mbuf[p] = mb;
+                mflags |= 1 << p;
+            } else free(mb.d);
+            free(cand);
+        }
+        if (!key && (mflags >> p & 1) && e->map_decay > 0) {
+            for (q = 0; q < nh; q++) e->hist[p][q] >>= e->map_decay;
+            e->histn[p] >>= e->map_decay;
+        }
+    }
+    dcx_put(hdr, (uint8_t)mflags);
+    for (p = 0; p < g->planes; p++)
+        if (mflags >> p & 1) { dcxv3_putv(hdr, (uint32_t)mbuf[p].n); dcxv3_putb(hdr, mbuf[p].d, mbuf[p].n); free(mbuf[p].d); }
     for (p = 0; p < g->planes; p++) {
         uint32_t h[DCXV3_NCL * DCXV3_NS];
         Dcxv3BitW bw;
-        if (mflags) {                                    /* new map, learned on the frames since the keyframe */
-            DcxBuf mb;
-            if (key) memset(e->hist[p], 0, sizeof(uint32_t) * DCXV_NCTX * DCXV3_NS);
-            for (i = 0; i < g->ns; i++) {
-                size_t n = (size_t)g->pw[p] * (g->y1[i][p] - g->y0[i][p]), q;
-                const uint16_t *cx = e->ctx[i][p]; const uint8_t *sy = e->sym[i][p];
-                for (q = 0; q < n; q++) e->hist[p][(size_t)cx[q] * DCXV3_NS + sy[q]]++;
-            }
-            if (dcxv3_learn_map(e->map[p], e->hist[p]) < 0) return -1;
-            memset(&mb, 0, sizeof(mb));
-            if (dcxv3_map_write(&mb, e->map[p]) < 0 || mb.err) { free(mb.d); return -1; }
-            dcxv3_putv(hdr, (uint32_t)mb.n);
-            dcxv3_putb(hdr, mb.d, mb.n);
-            free(mb.d);
-        }
         memset(h, 0, sizeof(h));
         for (i = 0; i < g->ns; i++) {
             size_t n = (size_t)g->pw[p] * (g->y1[i][p] - g->y0[i][p]), q;

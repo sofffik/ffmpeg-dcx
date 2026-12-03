@@ -229,6 +229,7 @@ int dcxv_encoder_set_version(DcxvEncoder *e, int version)
         layout_geom(&e->L, &g);
         if (!(e->v3 = malloc(sizeof(*e->v3)))) return DCX_E_MEM;
         if (dcxv3_enc_init(e->v3, &g) < 0) { dcxv3_enc_free(e->v3); free(e->v3); e->v3 = NULL; return DCX_E_MEM; }
+        e->v3->gop = e->gop;
     }
     e->version = version;
     return 0;

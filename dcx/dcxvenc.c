@@ -153,6 +153,7 @@ static av_cold int dcxv_encode_init(AVCodecContext *avctx)
             for (p = 0; p < s->planes; p++) { g.y0[i][p] = s->sl[i].y0[p]; g.y1[i][p] = s->sl[i].y1[p]; }
         if (!(s->v3 = av_malloc(sizeof(*s->v3))) || dcxv3_enc_init(s->v3, &g) < 0)
             return AVERROR(ENOMEM);
+        s->v3->gop = s->gop;
     }
     return 0;
 }
