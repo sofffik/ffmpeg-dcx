@@ -7,7 +7,7 @@
 # No audio is stored in the repository: the test signals are the bytes of the video test files read as PCM
 # (neighbouring pixels are alike, so the "audio" is predictable and its two channels are related), plus digital
 # silence and repeated sections made from them.
-# A1-A4   bitstream version 2 (the default): round trip, threads, packets identical to the reference encoder,
+# A1-A4   bitstream version 2 (-dcxa_version 2): round trip, threads, packets identical to the reference encoder,
 #         a stored version-2 file still decodes
 # A5-A9   bitstream version 3: round trip, threads, packets identical on every machine, 24-bit, 1 and 6 channels
 # A10-A11 long digital silence followed by signal: both versions exact; version 3 not bigger
@@ -15,6 +15,7 @@
 # A15     damaged version-3 packets are refused or decoded without a crash
 # A16     32-bit samples at full scale (residuals wider than 32 bits; fallback of the repeat-stage encoder)
 # A17     version 3 with the AVX2 copy of the predictor switched off: same bytes
+# A18     the encoder's default is version 3
 set -u
 T="$(cd "$(dirname "$0")" && pwd)"
 B="${1:-}"
@@ -43,9 +44,9 @@ head -c 1036800 "$T/bbb6_10bit.yuv" > "$W/a24.raw"               # 3.6 s of 24-b
 in16() { echo -f s16le -ar 44100 -ac 2 -i "$1"; }
 h16=$(hsh < "$W/a16.raw"); h24=$(hsh < "$W/a24.raw"); hsil=$(hsh < "$W/sil.raw"); hrep=$(hsh < "$W/rep.raw")
 
-# ---- version 2 (default) ----
-ff $(in16 "$W/a16.raw") -c:a dcxa "$W/v2.mp4"
-check "A1 version 2 (default): encode, decode bit-exact" "$(pcm "$W/v2.mp4" s16le -threads 1)" "$h16"
+# ---- version 2 ----
+ff $(in16 "$W/a16.raw") -c:a dcxa -dcxa_version 2 "$W/v2.mp4"
+check "A1 version 2: encode, decode bit-exact" "$(pcm "$W/v2.mp4" s16le -threads 1)" "$h16"
 check "A2 version 2: 8-thread decode bit-exact" "$(pcm "$W/v2.mp4" s16le -threads 8)" "$h16"
 check "A3 version 2 packets byte-identical to the reference encoder (this work must not change version 2)" "$(pkts "$W/v2.mp4")" "$(ref dcxa_v2.pkt.sha256)"
 check "A4 stored version-2 file (written before version 3 existed) decodes bit-exact" "$(pcm "$T/dcxa_v2.mp4" s16le)" "$(ref dcxa_v2.pcm.sha256)"
@@ -70,11 +71,14 @@ CF="-cpuflags -avx2"; "$B/ffmpeg" -hide_banner -loglevel quiet $CF -version >/de
 ff $CF $(in16 "$W/a16.raw") -c:a dcxa -dcxa_version 3 "$W/v3n.mp4"
 check "A17 version 3 with AVX2 switched off (-cpuflags -avx2, x86 only): same packets, decode bit-exact"       "$(pkts "$W/v3n.mp4") $(pcm "$W/v3.mp4" s16le $CF -threads 1)" "$(ref dcxa_v3.pkt.sha256) $h16"
 
+ff $(in16 "$W/a16.raw") -c:a dcxa "$W/vdef.mp4"
+check "A18 the default (no -dcxa_version) writes version 3: same packets as -dcxa_version 3" "$(pkts "$W/vdef.mp4")" "$(ref dcxa_v3.pkt.sha256)"
+
 # ---- digital silence, then signal ----
-ff $(in16 "$W/sil.raw") -c:a dcxa "$W/sil2.mp4"; ff $(in16 "$W/sil.raw") -c:a dcxa -dcxa_version 3 "$W/sil3.mp4"
+ff $(in16 "$W/sil.raw") -c:a dcxa -dcxa_version 2 "$W/sil2.mp4"; ff $(in16 "$W/sil.raw") -c:a dcxa -dcxa_version 3 "$W/sil3.mp4"
 check "A10 10 s of digital silence inside the signal: versions 2 and 3 bit-exact" "$(pcm "$W/sil2.mp4" s16le) $(pcm "$W/sil3.mp4" s16le)" "$hsil $hsil"
 ff $(in16 "$W/sil.raw") -c:a dcxa -dcxa_version 3 -order 32 -long_taps 256 "$W/sil3h.mp4"
-ff $(in16 "$W/sil.raw") -c:a dcxa -order 32 -long_taps 256 "$W/sil2h.mp4"
+ff $(in16 "$W/sil.raw") -c:a dcxa -dcxa_version 2 -order 32 -long_taps 256 "$W/sil2h.mp4"
 s2=$(fsz "$W/sil2h.mp4"); s3=$(fsz "$W/sil3h.mp4")
 check "A11 the same at the heaviest setting: version 3 bit-exact and not bigger than version 2 ($s3 <= $s2 bytes + 100)" \
       "$(pcm "$W/sil3h.mp4" s16le) $([ "$s3" -le "$((s2 + 100))" ] && echo ok || echo bigger)" "$hsil ok"

@@ -391,17 +391,18 @@ def ffcfg(label, eopts, threads, exe=None):
 
 V3 = ["-dcxa_version", "3"]
 def dcxa_cfgs(stems):
-    c = [ffcfg(BASE, [], 1),
+    V2 = ["-dcxa_version", "2"]
+    c = [ffcfg(BASE, V2, 1),
          ffcfg("dcxa v3 ffmpeg 1 thread", V3, 1),
          ffcfg("dcxa v3 refresh 256 ffmpeg 1 thread", V3 + ["-refresh", "256"], 1),
-         ffcfg("dcxa v2 ffmpeg all threads", [], 0),
+         ffcfg("dcxa v2 ffmpeg all threads", V2, 0),
          ffcfg("dcxa v3 ffmpeg all threads", V3, 0),
          ffcfg("dcxa v3 repeat ffmpeg 1 thread", V3 + ["-repeat", "1"], 1),
          ffcfg("dcxa v3 repeat ffmpeg all threads", V3 + ["-repeat", "1"], 0),
          ffcfg("dcxa v3 2^20 packets ffmpeg 1 thread", V3 + ["-frame_size", "1048576"], 1)]
     if os.path.exists(FFA):
         c.append(ffcfg("dcxa v3 ffmpeg AVX2 build 1 thread", V3, 1, FFA))
-        c.append(ffcfg("dcxa v2 ffmpeg AVX2 build 1 thread", [], 1, FFA))
+        c.append(ffcfg("dcxa v2 ffmpeg AVX2 build 1 thread", V2, 1, FFA))
     if not stems:
         c.append(ffcfg("dcxa v3 order 32 long 256 ffmpeg 1 thread", V3 + ["-order", "32", "-long_taps", "256"], 1))
     return c

@@ -14,7 +14,8 @@
  * Packet: u8 flags (bit 0 = keyframe, always set; bit 1 = stereo coded as mid/side) | header |
  *         u32 samples per channel | per channel: u32 length + coder bytes, u32 length + bypass bits.
  * The header says which bitstream version the packet uses: version 2 (24 bytes, range coder, dcxaudio_core.h) or
- * version 3 (28 bytes, rANS coder, ridge floor, optional repeat stage, dcxaudio3_core.h). -dcxa_version selects it.
+ * version 3 (28 bytes, rANS coder, ridge floor, optional repeat stage, dcxaudio3_core.h). -dcxa_version selects it;
+ * version 3 is the default since 2026-12-03 (-dcxa_version 2 writes files that dcxa decoders built before it read).
  * Every packet is self-contained (default 131072 samples, ~3 s at 44.1 kHz; +0.1% size against one endless
  * stream), so packets encode and decode on separate cores (frame threads) and every packet is a seek point.
  */
@@ -269,7 +270,7 @@ static const AVOption options[] = {
     { "refresh",   "samples between predictor solves",                            OFFSET(refresh),   AV_OPT_TYPE_INT, { .i64 = 64 }, 1, 65535, AE },
     { "long_taps", "long adaptive filter taps (0 balanced, 256 max)",             OFFSET(long_taps), AV_OPT_TYPE_INT, { .i64 = 0 },  0, 4096, AE },
     { "mid_side",  "code stereo as mid/side (16/24-bit stereo only)",             OFFSET(mid_side),  AV_OPT_TYPE_BOOL, { .i64 = 1 }, 0, 1, AE },
-    { "dcxa_version", "bitstream version (2: read by every dcxa decoder; 3: same size, decodes about twice as fast)", OFFSET(version), AV_OPT_TYPE_INT, { .i64 = 2 }, 2, 3, AE },
+    { "dcxa_version", "bitstream version (3: default; 2: also read by dcxa decoders built before version 3)", OFFSET(version), AV_OPT_TYPE_INT, { .i64 = 3 }, 2, 3, AE },
     { "ridge",     "version 3: absolute floor added to the diagonal of the predictor solve", OFFSET(ridge),  AV_OPT_TYPE_INT, { .i64 = 100 }, 0, 65535, AE },
     { "repeat",    "version 3: repeat stage for stems and loops (searches each packet for repeats; slower encode; packets of 2^20 samples unless -frame_size is given)", OFFSET(repeat), AV_OPT_TYPE_BOOL, { .i64 = 0 }, 0, 1, AE },
     { NULL },
