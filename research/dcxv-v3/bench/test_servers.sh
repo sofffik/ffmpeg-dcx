@@ -17,7 +17,7 @@ case "$(uname -s)" in
     cp -r "$W/src/dcx" "$W/src/apply.py" . && "$PY" apply.py ffsrc > apply.log
     ( cd ffsrc && ./configure --enable-gpl --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-pthreads \
       --enable-decoder=dcx,dcxv,dcxa,rawvideo,pcm_s16le,pcm_s24le,pcm_s32le --enable-encoder=dcx,dcxv,dcxa,rawvideo,wrapped_avframe,pcm_s16le,pcm_s24le,pcm_s32le \
-      --enable-demuxer=mov,rawvideo,yuv4mpegpipe,wav,pcm_s16le,pcm_s24le --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe,wav,pcm_s16le,pcm_s24le \
+      --enable-demuxer=mov,rawvideo,yuv4mpegpipe,wav,pcm_s16le,pcm_s24le,pcm_s32le --enable-muxer=mov,mp4,rawvideo,framemd5,null,yuv4mpegpipe,wav,pcm_s16le,pcm_s24le,pcm_s32le \
       --enable-filter=aformat,anull,aresample,crop,format,scale --enable-swscale --enable-protocol=file,pipe,fd \
       --extra-cflags=-ffp-contract=off > ../configure.log 2>&1 && make -j"$(nproc)" ffmpeg ffprobe > ../make.log 2>&1 ) || { echo "FFmpeg build failed"; tail -20 configure.log make.log; }
     FF="$PWD/ffsrc/ffmpeg"; FDIR="$PWD/ffsrc" ;;
