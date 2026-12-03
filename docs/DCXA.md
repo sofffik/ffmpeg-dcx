@@ -5,7 +5,7 @@ encoder and decoder (codec name `dcxa`, tag `dcxa` in MP4 and MOV, sample-exact 
 Sofia Budman; licence as for the rest of this repository (`LICENSE.md`).
 
 This page says what it is, how to use it, what was measured, and where it loses. Numbers carry the machine and
-the file they come from. NUMBERS-PENDING marks the tables that wait for the server run "audio bench 4".
+the file they come from.
 
 ## In one paragraph
 
@@ -72,7 +72,7 @@ files; `-dcxa_version 2` writes the old format, and every version-2 file still d
    with three gains. A block uses the stage only when the coded-size estimate, with the side information, comes
    out smaller. The encoder becomes several times slower; the decoder barely changes.
 6. On x86-64 the build holds two copies of the predictor (SSE2 and AVX2) and picks one at run time; both give the
-   same bytes. (NUMBERS-PENDING: kept only if the server run shows 5 % or more.)
+   same bytes. AVX2-PENDING
 
 Packet layout: 1 byte flags (bit 0 keyframe, always set; bit 1 mid/side), the header, 4 bytes samples per
 channel, then per channel two length-prefixed streams (coder bytes, raw bits). Version-3 header, 28 bytes:
@@ -81,11 +81,88 @@ channel, then per channel two length-prefixed streams (coder bytes, raw bits). V
 
 ## Measured
 
-NUMBERS-PENDING
+Machine: GitHub Windows runner, Intel Xeon Platinum 8573C, 4 logical CPUs, Windows Server 2025, 2026-12-03 ("audio
+bench 4"; raw output `research/dcxa/results/bench4.txt`, per-file comparisons `bench4_summary.txt`). Data: the 16
+MUSDB18-HQ songs used before (3,471 s of 16-bit stereo at 44.1 kHz, fetched from the public archive, identical to the
+earlier copies) and their 64 separated stems (bass, drums, other, vocals). Every encoder and decoder runs as a whole
+command-line process that reads and writes files: `ffmpeg` for dcxa, the official tools for the others (FLAC 1.5.0,
+WavPack 5.9.0, Monkey's Audio installer from monkeysaudio.com). Every decode was compared with the source samples:
+0 mismatches in 1,536 runs. Speed is seconds of audio per second, summed over the files; dcxa on one thread unless
+stated. One run on one shared cloud machine: speeds can move by about 10 % between runs; sizes are exact.
+
+### 16 mixes
+
+| coder | size vs dcxa v3 | smaller than dcxa v3 on | encode | decode |
+|---|---|---|---|---|
+| **dcxa v3** (default) | 340.45 MB | - | 134x | 167x |
+| dcxa v3, all 4 threads | same | - | 297x | 334x |
+| dcxa v3 `-repeat 1` | -0.58 % | - | 10x | 161x |
+| dcxa v3 `-order 32 -long_taps 256` | -0.50 % | - | 39x | 40x |
+| dcxa v2 (old format) | +0.01 % | 0 / 16 | 117x | 124x |
+| FLAC -5 | +3.82 % | 0 / 16 | 623x | 801x |
+| FLAC -8 | +2.97 % | 0 / 16 | 246x | 760x |
+| WavPack default | +3.05 % | 0 / 16 | 396x | 848x |
+| WavPack -hh | +1.52 % | 0 / 16 | 204x | 477x |
+| WavPack -hhx4 | +1.20 % | 0 / 16 | 17x | 490x |
+| Monkey's Audio normal | +0.58 % | 0 / 16 | 217x | 211x |
+| Monkey's Audio high | +0.08 % | 6 / 16 | 230x | 223x |
+| **Monkey's Audio extra high** | **-0.77 %** | **14 / 16** | 165x | 161x |
+| **Monkey's Audio insane** | **-0.98 %** | **15 / 16** | 80x | 81x |
+
+### 64 stems
+
+| coder | all stems vs dcxa v3 | bass | drums | other | vocals | smaller than dcxa v3 on | encode | decode |
+|---|---|---|---|---|---|---|---|---|
+| **dcxa v3** (default) | 767.54 MB | 77.56 MB | 272.03 MB | 228.74 MB | 189.21 MB | - | 143x | 169x |
+| **dcxa v3 `-repeat 1`** | **-3.20 %** | -1.57 % | **-5.43 %** | -3.41 % | -0.42 % | - | 10x | 139x |
+| FLAC -8 | +6.00 % | +23.94 % | +3.74 % | +3.90 % | +4.44 % | 0 / 64 | 276x | 866x |
+| WavPack -hh | +7.07 % | +38.37 % | +2.48 % | +4.04 % | +4.52 % | 0 / 64 | 228x | 519x |
+| Monkey's Audio high | +3.36 % | +18.52 % | +1.75 % | +1.12 % | +2.18 % | 3 / 64 | 265x | 252x |
+| Monkey's Audio extra high | +2.88 % | +21.14 % | +1.08 % | -0.73 % | +2.36 % | 15 / 64 | 186x | 179x |
+| Monkey's Audio insane | +4.21 % | +25.40 % | +1.82 % | -1.65 % | +6.04 % | 14 / 64 | 85x | 87x |
+
+With `-repeat 1` dcxa is smaller than FLAC -8 by 8.68 % and than WavPack -hh by 9.60 % over all 64 stems, and
+smaller than both on every stem. Against Monkey's Audio extra high it is 5.91 % smaller and loses on 8 of 64 stems.
+
+### Version 3 against version 2 (same machine)
+
+| | mixes | stems |
+|---|---|---|
+| size | -0.01 % | -0.09 % (bass -0.32 %: the ridge floor) |
+| decode, one thread | 124x -> 167x (1.35x) | 117x -> 169x (1.44x) |
+| encode, one thread | 117x -> 134x | 113x -> 143x |
+| decode, all 4 threads | 260x -> 334x | 254x -> 333x |
+
+### Decisions made with these numbers
+
+- **The faster design was not built.** The bar was 1.3x the decode speed of version 3 inside FFmpeg for at most
+  +0.5 % size. The lab version of that design ("dxa4": solve every 256 samples, contexts frozen per block of 8)
+  decoded 324x against 256x for the lab version-3 core on this machine, both in memory: 1.27x for +0.48 %, under
+  the bar before FFmpeg's own costs are added. Its largest part alone inside FFmpeg (`-refresh 256`) gave 1.11x
+  for +0.31 % (mixes).
+- **AVX2.** A build compiled entirely with `-mavx2` decoded version 3 at 186x against 167x (+11 %). AVX2-DECISION
+- **Ridge floor 100.** On the three stems where version 2 blew up after silence it saves 0.26-0.38 % at the default
+  setting and 2.0-8.2 % at the heaviest; on an air-quality sensor series (13 channels with sentinel values) the
+  heaviest setting goes from 28.2 to 9.7 bits per value (laptop, `research/dcxa/dxa3_check.c`; sizes are exact).
 
 ## Where dcxa loses, or is unproven
 
-NUMBERS-PENDING
+- **Finished mixes: Monkey's Audio extra high is 0.77 % smaller** and insane 0.98 % smaller, on 14 and 15 of 16
+  songs. Extra high also decodes about as fast as dcxa (161x against 167x). No dcxa setting measured closes this:
+  `-repeat 1` leaves dcxa 0.18 % behind extra high, and order 32 with a 256-tap filter 0.26 % behind at a quarter of
+  the speed.
+- **Decode is 4.5-5x slower than FLAC and WavPack** on one thread (167x against 760-850x). On all four cores dcxa
+  reaches 334x. The design re-learns the predictor in the decoder; the faster lab design did not reach its bar.
+- **Encode with `-repeat 1` is slow**: 10x real time on one thread, 24x on four.
+- **"Other" stems without `-repeat 1`**: Monkey's Audio extra high and insane are 0.73 % and 1.65 % smaller in total.
+- **The repeat stage saves less than the lab figure on most songs.** On the four stems of the one song the lab used,
+  the C stage reproduces the lab's size within 0.2 % (drums 7.894 against 7.884 bits per sample, laptop, exact).
+  Over 16 songs it saves 5.4 % on drums, not 8-9 %: the lab number came from one song with strong loops.
+- **On a perfectly periodic, very quiet synthetic signal** the ridge floor makes the heaviest setting up to 19 %
+  larger than version 2 (a few kilobytes on test files; not seen on real audio).
+- **Not measured**: OptimFROG (its site timed out from the runner and fails certificate checks from the laptop) and
+  TAK (its https site fails the TLS handshake; the checks were not bypassed). MPEG-4 ALS. Size on 24-bit or
+  high-sample-rate music (24-bit is tested for exactness only). Speed on any machine other than this runner.
 
 ## Files
 
