@@ -72,7 +72,7 @@ files; `-dcxa_version 2` writes the old format, and every version-2 file still d
    with three gains. A block uses the stage only when the coded-size estimate, with the side information, comes
    out smaller. The encoder becomes several times slower; the decoder barely changes.
 6. On x86-64 the build holds two copies of the predictor (SSE2 and AVX2) and picks one at run time; both give the
-   same bytes. AVX2-PENDING
+   same bytes. On a server the AVX2 copy decodes 9 % faster (below).
 
 Packet layout: 1 byte flags (bit 0 keyframe, always set; bit 1 mid/side), the header, 4 bytes samples per
 channel, then per channel two length-prefixed streams (coder bytes, raw bits). Version-3 header, 28 bytes:
@@ -140,7 +140,11 @@ smaller than both on every stem. Against Monkey's Audio extra high it is 5.91 % 
   decoded 324x against 256x for the lab version-3 core on this machine, both in memory: 1.27x for +0.48 %, under
   the bar before FFmpeg's own costs are added. Its largest part alone inside FFmpeg (`-refresh 256`) gave 1.11x
   for +0.31 % (mixes).
-- **AVX2.** A build compiled entirely with `-mavx2` decoded version 3 at 186x against 167x (+11 %). AVX2-DECISION
+- **AVX2.** A build compiled entirely with `-mavx2` decoded version 3 at 186x against 167x (+11 %). The
+  usual build with the AVX2 copy of the predictor chosen at run time (what FFmpeg now ships) was then measured
+  against the plain SSE2 build on 6 songs, 3 alternating rounds, on another runner (AMD EPYC 7763, "audio bench 5",
+  `research/dcxa/results/bench5.txt`): decode +9.0 % (148x -> 161x; faster in 17 of 18 song-rounds), encode +13 %;
+  the whole `-mavx2` build +12.9 %. Prediction before that run: +7 to +11 %; bar: 5 %. Kept.
 - **Ridge floor 100.** On the three stems where version 2 blew up after silence it saves 0.26-0.38 % at the default
   setting and 2.0-8.2 % at the heaviest; on an air-quality sensor series (13 channels with sentinel values) the
   heaviest setting goes from 28.2 to 9.7 bits per value (laptop, `research/dcxa/dxa3_check.c`; sizes are exact).
