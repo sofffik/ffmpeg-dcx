@@ -18,6 +18,8 @@ get() {   # $1: build folder
   sed -i 's/\r$//' "$1"/apply.py "$1"/test/*.sh "$1"/test/*.sha256 "$1"/dcx/*
   python3 apply.py ffmpeg > /dev/null
   cd ffmpeg
+  # DCXA_EXTRA: extra compiler flags for the two dcxa files only (for measurements, e.g. -mavx2)
+  if [ -n "${DCXA_EXTRA:-}" ]; then echo '$(SUBDIR)dcxadec.o $(SUBDIR)dcxaenc.o: CFLAGS += '"$DCXA_EXTRA" >> libavcodec/Makefile; fi
 }
 get /b
 ./configure --enable-gpl --disable-everything --disable-doc --disable-autodetect --disable-x86asm --enable-pthreads $CODECS \

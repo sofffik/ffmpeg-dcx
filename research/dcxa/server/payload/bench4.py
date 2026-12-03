@@ -438,17 +438,23 @@ def main4():
         log("cpu name failed", repr(ex)[:100])
     r = subprocess.run([FF, "-hide_banner", "-h", "encoder=dcxa"], capture_output=True, text=True)
     log("ffmpeg dcxa options:", " ".join(re.findall(r"-(dcxa_version|ridge|repeat)\b", r.stdout)))
-    smoke = bool(os.environ.get("BENCH_SMOKE"))
-    url, ents = open_archive()
+    local = os.environ.get("BENCH_LOCAL")          # plumbing test: "name=path.wav[;stem.<type>=path.wav]", no downloads, no tools
     names = list(SONGS)
-    if smoke: names = ["reggae_delta"]
-    mixes = {}
-    for name in names:
-        member, frames, md5 = SONGS[name]
-        f = fetch_one(url, ents, "mix." + name, member, md5)
-        if f: mixes[name] = f
-    log(f"mixes ready: {len(mixes)}/{len(names)}, t={time.time() - T0:.0f}s")
-    tools = get_tools()
+    mixes = {}; local_stems = {}
+    if local:
+        for item in local.split(";"):
+            k, p = item.split("=", 1); got = pcm_md5(p)
+            if k.startswith("stem."): local_stems[k[5:]] = (p, got[1], got[0])
+            else: mixes[k] = (p, got[1], got[0])
+        tools = {}; url = ents = None
+    else:
+        url, ents = open_archive()
+        for name in names:
+            member, frames, md5 = SONGS[name]
+            f = fetch_one(url, ents, "mix." + name, member, md5)
+            if f: mixes[name] = f
+        log(f"mixes ready: {len(mixes)}/{len(names)}, t={time.time() - T0:.0f}s")
+        tools = get_tools()
     order = sorted(mixes, key=lambda n: mixes[n][1])
     # ---- part A: the mixes
     for name in order:
@@ -467,15 +473,17 @@ def main4():
     for name in order:
         if left() < 0:
             log("SKIP stems (time budget):", name); continue
-        member = SONGS[name][0]
+        member = SONGS[name][0] if name in SONGS else ""
         for st in STEMS:
-            f = fetch_one(url, ents, f"stem.{st}.{name}", member.replace("mixture.wav", st + ".wav"))
+            if local: f = local_stems.get(st)
+            else: f = fetch_one(url, ents, f"stem.{st}.{name}", member.replace("mixture.wav", st + ".wav"))
             if not f: continue
             wav, frames, md5 = f; g = "stem." + st
             for (lab, enc, dec, ext) in dcxa_cfgs(True) + tool_cfgs(tools, True):
                 tool(g, name, wav, frames, md5, lab, enc, dec, ext, dec_reps=2)
-            try: os.remove(wav)
-            except OSError: pass
+            if not local:
+                try: os.remove(wav)
+                except OSError: pass
         done += 1
         log(f"stems done for {done} songs, t={time.time() - T0:.0f}s")
     for st in STEMS:

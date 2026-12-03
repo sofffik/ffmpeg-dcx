@@ -259,20 +259,31 @@ typedef struct Dxa3Par { int K, B, L2, L3, ridge, flags; double lam, mu2, mu3; }
 
 #define DXA3_MAGIC 6755399441055744.0        /* 1.5 * 2^52: (v + M) - M rounds v to the nearest integer for |v| < 2^51 */
 
-/* The four loop shapes of the predictor. Vector form: four doubles at a time (two SSE2/NEON operations or one AVX2
-   operation each); scalar form: the same operations one by one. Element-wise, and the dot product keeps the same
-   sixteen partial sums in both forms, so the results are identical bit for bit. */
+/* The loop shapes of the predictor. Vector form: DXA3_W doubles per operation, 4 when the build has AVX and 2
+   otherwise (SSE2, NEON); a wider vector type than the machine has makes gcc fall back to slow code. Scalar form: the
+   same operations one by one. All of them work element by element, and the dot product keeps the same sixteen
+   partial sums in every form, so the results are identical bit for bit. */
 #if DXA3_VEC
-typedef double dxa3_v4 __attribute__((vector_size(32), aligned(8), may_alias));
-/* macros, not functions: a function that takes or returns a 32-byte vector makes gcc warn about the calling
-   convention when AVX is off */
-#define dxa3_ld(p) (*(const dxa3_v4 *)(p))
-#define dxa3_st(p, v) (*(dxa3_v4 *)(p) = (v))
-#define dxa3_set1(v) ((dxa3_v4){ (v), (v), (v), (v) })
+#if defined(__AVX__)
+#define DXA3_W 4
+#else
+#define DXA3_W 2
+#endif
+typedef double dxa3_vw __attribute__((vector_size(8 * DXA3_W), aligned(8), may_alias));
+/* macros, not functions: a function that takes or returns a vector wider than the build's registers makes gcc warn
+   about the calling convention */
+#define dxa3_ld(p) (*(const dxa3_vw *)(p))
+#define dxa3_st(p, v) (*(dxa3_vw *)(p) = (v))
+#if DXA3_W == 4
+#define dxa3_set1(v) ((dxa3_vw){ (v), (v), (v), (v) })
+#else
+#define dxa3_set1(v) ((dxa3_vw){ (v), (v) })
+#endif
 static inline double dxa3_dot(const double *a, const double *b, int n)
 {
-    int i = 0; double s0;
-    dxa3_v4 a0 = { 0, 0, 0, 0 }, a1 = a0, a2 = a0, a3 = a0, v;
+    int i = 0; double s0, v1, v2, v3;
+#if DXA3_W == 4
+    dxa3_vw a0 = { 0, 0, 0, 0 }, a1 = a0, a2 = a0, a3 = a0, v;
     for (; i + 16 <= n; i += 16) {
         a0 += dxa3_ld(a + i) * dxa3_ld(b + i);           a1 += dxa3_ld(a + i + 4) * dxa3_ld(b + i + 4);
         a2 += dxa3_ld(a + i + 8) * dxa3_ld(b + i + 8);   a3 += dxa3_ld(a + i + 12) * dxa3_ld(b + i + 12);
@@ -281,37 +292,51 @@ static inline double dxa3_dot(const double *a, const double *b, int n)
     if (i + 4 <= n) { a1 += dxa3_ld(a + i) * dxa3_ld(b + i); i += 4; }
     if (i + 4 <= n) { a2 += dxa3_ld(a + i) * dxa3_ld(b + i); i += 4; }
     v = (a0 + a1) + (a2 + a3);
-    s0 = v[0];
+    s0 = v[0]; v1 = v[1]; v2 = v[2]; v3 = v[3];
+#else                                                /* the same sixteen sums in eight pairs */
+    dxa3_vw a0 = { 0, 0 }, b0 = a0, a1 = a0, b1 = a0, a2 = a0, b2 = a0, a3 = a0, b3 = a0, lo, hi;
+    for (; i + 16 <= n; i += 16) {
+        a0 += dxa3_ld(a + i) * dxa3_ld(b + i);           b0 += dxa3_ld(a + i + 2) * dxa3_ld(b + i + 2);
+        a1 += dxa3_ld(a + i + 4) * dxa3_ld(b + i + 4);   b1 += dxa3_ld(a + i + 6) * dxa3_ld(b + i + 6);
+        a2 += dxa3_ld(a + i + 8) * dxa3_ld(b + i + 8);   b2 += dxa3_ld(a + i + 10) * dxa3_ld(b + i + 10);
+        a3 += dxa3_ld(a + i + 12) * dxa3_ld(b + i + 12); b3 += dxa3_ld(a + i + 14) * dxa3_ld(b + i + 14);
+    }
+    if (i + 4 <= n) { a0 += dxa3_ld(a + i) * dxa3_ld(b + i); b0 += dxa3_ld(a + i + 2) * dxa3_ld(b + i + 2); i += 4; }
+    if (i + 4 <= n) { a1 += dxa3_ld(a + i) * dxa3_ld(b + i); b1 += dxa3_ld(a + i + 2) * dxa3_ld(b + i + 2); i += 4; }
+    if (i + 4 <= n) { a2 += dxa3_ld(a + i) * dxa3_ld(b + i); b2 += dxa3_ld(a + i + 2) * dxa3_ld(b + i + 2); i += 4; }
+    lo = (a0 + a1) + (a2 + a3); hi = (b0 + b1) + (b2 + b3);
+    s0 = lo[0]; v1 = lo[1]; v2 = hi[0]; v3 = hi[1];
+#endif
     for (; i < n; i++) s0 += a[i] * b[i];
-    return (s0 + v[1]) + (v[2] + v[3]);
+    return (s0 + v1) + (v2 + v3);
 }
 /* y[i] = lam * yo[i] + c * x[i] for i in [0, n): scalars for i < head, vectors after */
 static inline void dxa3_decay_add(double *y, const double *yo, const double *x, double lam, double c, int head, int n)
 {
-    const dxa3_v4 l4 = dxa3_set1(lam), c4 = dxa3_set1(c); int i;
+    const dxa3_vw l4 = dxa3_set1(lam), c4 = dxa3_set1(c); int i;
     if (head > n) head = n;
     for (i = 0; i < head; i++) y[i] = lam * yo[i] + c * x[i];
-    for (; i + 4 <= n; i += 4) dxa3_st(y + i, l4 * dxa3_ld(yo + i) + c4 * dxa3_ld(x + i));
+    for (; i + DXA3_W <= n; i += DXA3_W) dxa3_st(y + i, l4 * dxa3_ld(yo + i) + c4 * dxa3_ld(x + i));
     for (; i < n; i++) y[i] = lam * yo[i] + c * x[i];
 }
 /* w[i] += g * x[i] for i in [0, n); the first four as scalars (x there may still sit in the store buffer) */
 static inline void dxa3_axpy(double *w, double g, const double *x, int n)
 {
-    const dxa3_v4 g4 = dxa3_set1(g); int i;
+    const dxa3_vw g4 = dxa3_set1(g); int i;
     for (i = 0; i < 4 && i < n; i++) w[i] += g * x[i];
-    for (; i + 4 <= n; i += 4) dxa3_st(w + i, dxa3_ld(w + i) + g4 * dxa3_ld(x + i));
+    for (; i + DXA3_W <= n; i += DXA3_W) dxa3_st(w + i, dxa3_ld(w + i) + g4 * dxa3_ld(x + i));
     for (; i < n; i++) w[i] += g * x[i];
 }
 /* rows of the solve, k in [lo, hi) with lo and hi multiples of 4: f[k] = r[k] * c, and r[k] -= c * p[k] */
 static inline void dxa3_row_scale(double *f, const double *r, double c, int lo, int hi)
 {
-    const dxa3_v4 c4 = dxa3_set1(c); int k;
-    for (k = lo; k < hi; k += 4) dxa3_st(f + k, dxa3_ld(r + k) * c4);
+    const dxa3_vw c4 = dxa3_set1(c); int k;
+    for (k = lo; k < hi; k += DXA3_W) dxa3_st(f + k, dxa3_ld(r + k) * c4);
 }
 static inline void dxa3_row_sub(double *r, const double *p, double c, int lo, int hi)
 {
-    const dxa3_v4 c4 = dxa3_set1(c); int k;
-    for (k = lo; k < hi; k += 4) dxa3_st(r + k, dxa3_ld(r + k) - c4 * dxa3_ld(p + k));
+    const dxa3_vw c4 = dxa3_set1(c); int k;
+    for (k = lo; k < hi; k += DXA3_W) dxa3_st(r + k, dxa3_ld(r + k) - c4 * dxa3_ld(p + k));
 }
 #else
 static inline double dxa3_dot(const double *a, const double *b, int n)
