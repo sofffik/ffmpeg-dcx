@@ -14,6 +14,7 @@
 # A12-A14 repeat stage: round trip, threads, smaller than without it, packets identical on every machine
 # A15     damaged version-3 packets are refused or decoded without a crash
 # A16     32-bit samples at full scale (residuals wider than 32 bits; fallback of the repeat-stage encoder)
+# A17     version 3 with the AVX2 copy of the predictor switched off: same bytes
 set -u
 T="$(cd "$(dirname "$0")" && pwd)"
 B="${1:-}"
@@ -62,6 +63,10 @@ for ac in 1 6; do
   got="$got$(pcm "$W/v3_$ac.mov" s16le -threads 4) "; want="$want$h16 "
 done
 check "A9 version 3: 1 channel and 6 channels (other settings), 4 threads, bit-exact" "$got" "$want"
+
+# x86-64 builds hold two copies of the version-3 predictor (SSE2 and AVX2) and pick one from the machine's features
+ff -cpuflags -avx2 $(in16 "$W/a16.raw") -c:a dcxa -dcxa_version 3 "$W/v3n.mp4"
+check "A17 version 3 with AVX2 switched off (-cpuflags -avx2): same packets, decode bit-exact"       "$(pkts "$W/v3n.mp4") $(pcm "$W/v3.mp4" s16le -cpuflags -avx2 -threads 1)" "$(ref dcxa_v3.pkt.sha256) $h16"
 
 # ---- digital silence, then signal ----
 ff $(in16 "$W/sil.raw") -c:a dcxa "$W/sil2.mp4"; ff $(in16 "$W/sil.raw") -c:a dcxa -dcxa_version 3 "$W/sil3.mp4"

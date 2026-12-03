@@ -15,6 +15,7 @@
 #include "dcxaudio_core.h"
 #include "dcxaudio3_core.h"
 #include "dcxaudio_mt.h"
+#include "libavutil/cpu.h"
 #include "libavutil/intreadwrite.h"
 #include "libavutil/mem.h"
 #include "avcodec.h"
@@ -56,6 +57,7 @@ static av_cold int dcxa_decode_init(AVCodecContext *avctx)
     s->e  = av_calloc(s->nch, sizeof(*s->e));
     if (!s->ch || !s->ch3 || !s->x || !s->e || dxa_mt_init(&s->mt, s->nch) < 0)
         return AVERROR(ENOMEM);
+    s->par3.isa = DXA3_HAVE_AVX2_COPY && (av_get_cpu_flags() & AV_CPU_FLAG_AVX2);       /* same samples either way */
     /* the real format is in each keyframe header; S16 until the first one is seen */
     avctx->sample_fmt = avctx->bits_per_coded_sample > 16 ? AV_SAMPLE_FMT_S32 : AV_SAMPLE_FMT_S16;
     return 0;

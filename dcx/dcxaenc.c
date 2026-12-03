@@ -23,6 +23,7 @@
 #include "dcxaudio3_core.h"
 #include "dcxaudio3_repeat.h"
 #include "dcxaudio_mt.h"
+#include "libavutil/cpu.h"
 #include "libavutil/intreadwrite.h"
 #include "libavutil/mem.h"
 #include "libavutil/opt.h"
@@ -115,6 +116,7 @@ static av_cold int dcxa_encode_init(AVCodecContext *avctx)
         dxa3_write_header(h, s->bits, s->shift, &s->par3);
         if (dxa3_read_header(h, &b, &sh, &s->par3) < 0)
             return AVERROR(EINVAL);
+        s->par3.isa = DXA3_HAVE_AVX2_COPY && (av_get_cpu_flags() & AV_CPU_FLAG_AVX2);   /* same bytes either way */
         s->ch3  = av_calloc(s->nch, sizeof(*s->ch3));
         s->rpar = av_calloc(s->nch, sizeof(*s->rpar));
         s->rused = av_calloc(s->nch, sizeof(*s->rused));

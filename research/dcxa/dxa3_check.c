@@ -1,7 +1,8 @@
 /* Stand-alone check of the dcxa version-3 core (dcx/dcxaudio3_core.h), without FFmpeg.
-   usage: dxa3_check in.i32 T C [K B L3 L2 ridge packet reps repeat]
+   usage: dxa3_check in.i32 T C [K B L3 L2 ridge packet reps repeat avx2]
      in.i32  T x C interleaved little-endian int32 samples (channel 1 is coded with links to channel 0, and so on)
      repeat  0 off, 1 repeat stage with the search of dcxaudio3_repeat.h
+     avx2    x86-64 builds without AVX hold a second copy of the predictor for AVX2: 1 runs it, 0 (default) does not
    Encodes in packets as the FFmpeg encoder does, decodes from the bytes, compares every sample. Prints the size in
    bytes (streams + the packet overhead of the FFmpeg layout), an FNV-1a hash of all stream bytes (to compare builds
    and machines), and best-of-reps times. With DXA3_DIAG=1 in the environment it also lists residuals above 2^22. Also runs the version-2 core on the same data for the size reference.
@@ -39,6 +40,7 @@ int main(int argc, char **argv)
     p.L2 = argc > 7 ? atoi(argv[7]) : 0; p.ridge = argc > 8 ? atoi(argv[8]) : 100;
     PK = argc > 9 ? atoi(argv[9]) : 131072; REPS = argc > 10 ? atoi(argv[10]) : 1; REP = argc > 11 ? atoi(argv[11]) : 0;
     p.lam = 0.997; p.mu2 = 0.004; p.mu3 = 0.008; p.flags = 0;
+    p.isa = DXA3_HAVE_AVX2_COPY && argc > 12 && atoi(argv[12]);
     p2.K = p.K; p2.B = p.B; p2.L2 = p.L2; p2.L3 = p.L3; p2.lam = p.lam; p2.mu2 = p.mu2; p2.mu3 = p.mu3;
     NP = (T + PK - 1) / PK; N = (size_t)T * C;
     X = malloc(N * 4); x = malloc(C * sizeof(*x)); y = malloc(C * sizeof(*y)); e = malloc(C * sizeof(*e)); e2 = malloc(C * sizeof(*e2));
@@ -129,9 +131,9 @@ int main(int argc, char **argv)
         for (q = 0; q < rb[i].n; q++) hsh = (hsh ^ rb[i].d[q]) * 1099511628211ULL;
         for (q = 0; q < bb[i].n; q++) hsh = (hsh ^ bb[i].d[q]) * 1099511628211ULL;
     }
-    printf("K=%d B=%d L3=%d L2=%d ridge=%d packet=%d repeat=%d | v2 %zu bytes, v3 %zu bytes (%+.3f%%), %.4f bits/sample | repeat blocks %d/%d | "
+    printf("K=%d B=%d L3=%d L2=%d ridge=%d packet=%d repeat=%d avx2-copy=%d | v2 %zu bytes, v3 %zu bytes (%+.3f%%), %.4f bits/sample | repeat blocks %d/%d | "
            "enc %.3f s dec %.3f s | hash %016llx | %s\n",
-           p.K, p.B, p.L3, p.L2, p.ridge, PK, REP, tot2, tot3, 100.0 * ((double)tot3 / tot2 - 1), 8.0 * tot3 / N, used, nblk,
+           p.K, p.B, p.L3, p.L2, p.ridge, PK, REP, p.isa, tot2, tot3, 100.0 * ((double)tot3 / tot2 - 1), 8.0 * tot3 / N, used, nblk,
            benc, bdec, hsh, ok ? "BIT-EXACT" : "MISMATCH");
     return ok ? 0 : 3;
 }
