@@ -65,8 +65,10 @@ done
 check "A9 version 3: 1 channel and 6 channels (other settings), 4 threads, bit-exact" "$got" "$want"
 
 # x86-64 builds hold two copies of the version-3 predictor (SSE2 and AVX2) and pick one from the machine's features
-ff -cpuflags -avx2 $(in16 "$W/a16.raw") -c:a dcxa -dcxa_version 3 "$W/v3n.mp4"
-check "A17 version 3 with AVX2 switched off (-cpuflags -avx2): same packets, decode bit-exact"       "$(pkts "$W/v3n.mp4") $(pcm "$W/v3.mp4" s16le -cpuflags -avx2 -threads 1)" "$(ref dcxa_v3.pkt.sha256) $h16"
+# (the flag name exists on x86 only; elsewhere the test runs the one copy there is)
+CF="-cpuflags -avx2"; "$B/ffmpeg" -hide_banner -loglevel quiet $CF -version >/dev/null 2>&1 || CF=""
+ff $CF $(in16 "$W/a16.raw") -c:a dcxa -dcxa_version 3 "$W/v3n.mp4"
+check "A17 version 3 with AVX2 switched off (-cpuflags -avx2, x86 only): same packets, decode bit-exact"       "$(pkts "$W/v3n.mp4") $(pcm "$W/v3.mp4" s16le $CF -threads 1)" "$(ref dcxa_v3.pkt.sha256) $h16"
 
 # ---- digital silence, then signal ----
 ff $(in16 "$W/sil.raw") -c:a dcxa "$W/sil2.mp4"; ff $(in16 "$W/sil.raw") -c:a dcxa -dcxa_version 3 "$W/sil3.mp4"
