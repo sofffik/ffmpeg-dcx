@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Proof run for the encoder-only map refresh: all 14 benchmark clips, v2 / v3 as on main (map_period 0) / v3 new default,
-# per-frame sizes (sizes at 30, 60, 120, 250 frames follow because the encoder is causal), every frame decoded and
+# per-frame sizes (sizes at 30, 60, 120 frames and the whole clip follow because the encoder is causal), every frame decoded and
 # compared, encode and decode time; and test/ci_test.sh T1-T27 on FFmpeg n7.1 + this dcx built here.
 # Linux x64: the 5 8-bit Xiph clips; Linux ARM: the 9 10-bit AOM clips; Windows: nothing (bytes are the same everywhere).
 set -u

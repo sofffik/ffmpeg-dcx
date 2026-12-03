@@ -69,3 +69,52 @@ Measured encoder-only refresh (a new map every 16 frames, learned on every frame
 
 The next measurement that would decide option 1: the same oracle with 32 and 64 clusters whose tables are learned
 from the previous frames (no table bytes), on these six clips; size only, about 10 minutes on the runners.
+
+## Encoder-only fix, built and measured (2026-12-03, runs 47116734415 and 47122770155)
+
+The encoder now checks on frames 17, 33, 49, ... after a keyframe whether a map learned on all frames since the
+keyframe saves more bits, counted over the frames it will serve (16, or fewer before the next keyframe), than the map's
+own bytes; only then it sends the map for that plane. No format change: decoders since libdcx 1.3.0 read maps on any
+frame. `map_period = 0` gives the old bytes exactly.
+
+Prediction (written before the run): never worse than the old encoder by more than 0.01 %, gains about those of a map
+every 16 frames, encode +3-10 %, decode unchanged. Held: worse in 2 of 56 cells, by 0.01 points, both at 30 frames
+(a map on frame 17 that 13 frames could not pay back: the encoder cannot know where a clip ends); encode +0-7 %
+(sequential timing on one clip: +5 % AMD EPYC 7763, +3 % ARM), decode within +-4 % (noise of parallel runs; sequential
+timing 3.60 -> 3.61 s and 2.058 -> 2.062 s).
+
+All 14 benchmark clips, v3 size against v2, as on main -> with the fix (every frame of every variant decoded and
+compared: bit-exact; `test/ci_test.sh` 27/27 on both machines):
+
+| clip | frames | 30 frames | 60 frames | 120 frames | whole clip | bit-exact frames v2/old/new | encode s old -> new | decode s old -> new | new maps after frame 1 |
+|---|---|---|---|---|---|---|---|---|---|
+| OldTownCross | 130 | -0.08 -> -0.09 % | +0.19 -> +0.16 % | +0.33 -> +0.29 % | +0.34 -> +0.30 % | 130/130/130 | 39.4 -> 40.9 | 3.58 -> 3.52 | 1 |
+| crowd | 250 | -0.15 -> -0.15 % | +0.31 -> +0.27 % | +0.60 -> +0.54 % | +0.78 -> +0.69 % | 250/250/250 | 147.5 -> 150.6 | 10.93 -> 10.90 | 2 |
+| park | 250 | -0.11 -> -0.12 % | +0.60 -> +0.57 % | +1.07 -> +1.01 % | +1.36 -> +1.24 % | 250/250/250 | 152.4 -> 158.3 | 9.82 -> 10.12 | 5 |
+| pedestrian | 250 | +0.82 -> +0.80 % | +1.25 -> +1.12 % | +1.57 -> +1.33 % | +1.92 -> +1.54 % | 250/250/250 | 143.0 -> 148.2 | 8.39 -> 8.44 | 9 |
+| riverbed | 250 | +0.26 -> +0.24 % | +0.75 -> +0.66 % | +1.06 -> +0.93 % | +1.20 -> +1.07 % | 250/250/250 | 171.0 -> 173.6 | 7.16 -> 7.11 | 1 |
+| Aerial3200 | 130 | -0.39 -> -0.39 % | -0.08 -> -0.11 % | +0.10 -> +0.04 % | +0.11 -> +0.05 % | 130/130/130 | 42.0 -> 40.3 | 7.68 -> 7.48 | 3 |
+| Boat | 130 | +0.56 -> +0.48 % | +0.91 -> +0.73 % | +1.09 -> +0.86 % | +1.10 -> +0.87 % | 130/130/130 | 39.5 -> 39.4 | 7.60 -> 7.71 | 2 |
+| DinnerSceneCropped | 130 | -0.82 -> -0.81 % | -0.33 -> -0.34 % | -0.03 -> -0.05 % | -0.00 -> -0.02 % | 130/130/130 | 43.9 -> 42.9 | 7.51 -> 7.21 | 2 |
+| FoodMarket | 130 | -0.52 -> -0.52 % | -0.10 -> -0.14 % | +0.16 -> +0.12 % | +0.19 -> +0.15 % | 130/130/130 | 43.7 -> 46.8 | 7.48 -> 6.84 | 2 |
+| MeridianShore | 130 | +0.52 -> +0.52 % | +0.70 -> +0.69 % | +0.83 -> +0.82 % | +0.84 -> +0.83 % | 130/130/130 | 39.4 -> 40.3 | 7.28 -> 7.39 | 2 |
+| RitualDance | 130 | +0.80 -> +0.66 % | +1.18 -> +0.87 % | +1.51 -> +1.05 % | +1.53 -> +1.05 % | 130/130/130 | 38.0 -> 39.3 | 6.60 -> 6.71 | 4 |
+| SolLevanteDragons | 130 | +1.28 -> +1.02 % | +1.70 -> +1.38 % | +2.09 -> +1.61 % | +2.08 -> +1.58 % | 130/130/130 | 28.9 -> 29.6 | 4.18 -> 4.29 | 7 |
+| ToddlerFountain | 130 | -0.61 -> -0.63 % | +0.04 -> -0.03 % | +0.44 -> +0.34 % | +0.47 -> +0.37 % | 130/130/130 | 44.4 -> 43.3 | 7.25 -> 6.99 | 3 |
+| TunnelFlag | 130 | +0.56 -> +0.47 % | +0.97 -> +0.78 % | +1.23 -> +0.96 % | +1.25 -> +0.98 % | 130/130/130 | 42.9 -> 45.1 | 7.32 -> 7.30 | 4 |
+
+8-bit, whole clips: v3 as on main +1.13 %, new +0.99 % against v2
+10-bit, whole clips: v3 as on main +0.76 %, new +0.59 % against v2
+
+The target (version 3 within +0.5 % of version 2 over the whole clip) is met on 5 of 14 clips (OldTownCross, Aerial3200,
+DinnerSceneCropped, FoodMarket, ToddlerFountain); the rest need the format change described above.
+
+Estimate of that format change from the same run (computed, ideal code lengths; not built): tables learned in the
+decoder from past frames, 64 clusters, each context mixing its own counts with its cluster's: v3 against v2 over the
+whole clip crowd +0.28 %, pedestrian +0.67 %, riverbed +0.20 %, SolLevanteDragons +1.24 % (+0.99 % with forgetting),
+Boat +0.16 %, DinnerSceneCropped -0.45 %; 64 learned clusters without the mixing: +0.51, +1.09, +0.57, +1.67, +0.43,
+-0.25 %. Gains over today's v3: 0.4-1.3 points; target met on 4 of these 6. Unmeasured cost: the decoder would count
+every symbol and rebuild tables per frame, and the mixing variant needs a table per context (about 1 MB per plane),
+which on the lab's evidence (table memory = the largest share of the fast decoder's time) could cost a large part of
+version 3's speed. Earlier prediction "at most 0.5 points" failed: the gain is larger on these clips than on the laptop
+clip n1 (none there).

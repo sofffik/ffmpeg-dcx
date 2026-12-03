@@ -25,8 +25,8 @@ else:
 clips = sorted({c for c, v in F}, key=lambda c: (('10bit' in c or 'hdr10' in c), c))
 L = [30, 60, 120, 0]   # 0 = the whole clip (250 frames Xiph, 130 AOM)
 print('\n### v3 size against v2 by length: as on main -> with the new map refresh (maps sent after frame 1)')
-print('| clip | frames | ' + ' | '.join(('%d frames' % n) if n else 'whole clip' for n in L) + ' | bit-exact frames v2/old/new | encode s old -> new | decode s old -> new |')
-print('|---' * (len(L) + 5) + '|')
+print('| clip | frames | ' + ' | '.join(('%d frames' % n) if n else 'whole clip' for n in L) + ' | bit-exact frames v2/old/new | encode s old -> new | decode s old -> new | new maps after frame 1 |')
+print('|---' * (len(L) + 6) + '|')
 worse = 0
 for c in clips:
     n = len(F[(c, 'v2')]); cells = []
@@ -39,7 +39,7 @@ for c in clips:
     maps = sum(1 for j, x in F[(c, 'new')].items() if j > 1 and x[1] > 0)
     ok = '/'.join(str(sum(x[2] for x in F[(c, v)].values())) for v in ('v2', 'old', 'new'))
     to, tn = T.get((c, 'old')), T.get((c, 'new'))
-    print('| %s | %d | %s | %s | %.1f -> %.1f | %.2f -> %.2f | (%d maps)' % (c.split('_')[0], n, ' | '.join(cells), ok, to[3], tn[3], to[4], tn[4], maps))
+    print('| %s | %d | %s | %s | %.1f -> %.1f | %.2f -> %.2f | %d |' % (c.split('_')[0], n, ' | '.join(cells), ok, to[3], tn[3], to[4], tn[4], maps))
 tot = lambda v, sel: sum(sum(x[0] for x in F[(c, v)].values()) for c in clips if sel(c))
 for name, sel in (('8-bit', lambda c: not ('10bit' in c or 'hdr10' in c)), ('10-bit', lambda c: '10bit' in c or 'hdr10' in c)):
     if tot('v2', sel): print('%s, whole clips: v3 as on main %+.2f %%, new %+.2f %% against v2' % (name, 100 * (tot('old', sel) / tot('v2', sel) - 1), 100 * (tot('new', sel) / tot('v2', sel) - 1)))
