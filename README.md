@@ -1,11 +1,11 @@
 # ffmpeg-dcx
 
-**dcx** and **dcxv**: lossless codecs designed and written by **Sofia Budman** (2026).
+**dcx**, **dcxv** and **dcxa**: lossless codecs for depth, video and audio, designed and written by **Sofia Budman** (2026).
 Dual-licensed: GPL-2.0-or-later (`COPYING.GPLv2`) **or** a commercial license from the author; see `LICENSE.md` and `AUTHORS`.
 
 ## Results at a glance
 
-All numbers are bit-exact lossless round trips measured on standard test sequences (Xiph and AOM test sets):
+All numbers are bit-exact lossless round trips measured on public test material (video: Xiph and AOM test sets; audio: MUSDB18-HQ) and, for depth, on real capture frames:
 
 | codec | compared with | result |
 | --- | --- | --- |
@@ -15,6 +15,9 @@ All numbers are bit-exact lossless round trips measured on standard test sequenc
 | **dcxv** | the noise floor of noisy camera footage | within 1-2.5 % of what any lossless coder can reach |
 | **dcx** (32-bit float depth) | OpenEXR, the film/VFX standard | OpenEXR files are 2.5x to 3.7x bigger |
 | **dcx** | TIFF float, LERC, Blosc2, production coder | 15 % to 272 % bigger; dcx runs in real time |
+| **dcxa** (16/24-bit audio) | FLAC 1.5.0 `-8`, WavPack 5.9.0 `-hhx6` (official tools), 16 full songs | FLAC +2.97 %, WavPack +1.15 % bigger than dcxa; dcxa smaller on 16 of 16 songs |
+| **dcxa** | Monkey's Audio 13.50 extra high, same songs | Monkey's Audio is **0.77 % smaller** than dcxa, and faster |
+| **dcxa** decoding | FLAC and WavPack decoders | dcxa decodes **slower**: 127-156x real time against 610-1220x |
 
 Details: `research/headroom/RESULTS.md`, `research/tenbit/RESULTS.md`, `research/floor/RESULTS.md`.
 
@@ -25,7 +28,22 @@ Lossless codecs for FFmpeg 7.1, added to the official source by a small patch:
 | **dcx** | 32-bit float depth (`grayf32le`), also 8-bit planar colour | every frame on its own; value-plane prediction + context-modelled range coder |
 | **dcxv** | 8-bit and 10-bit colour video (`yuv420p`, `yuv422p`, `yuv444p`, `gray`, and the same four with `10le`) | per 16x16 block: own-frame prediction or the previous frame moved by a half-pixel motion vector; keyframe every `-g` frames; slice threads; `-me 1` = exhaustive search |
 
-Both decode back to the exact original bits. ffplay plays both as normal video.
+| **dcxa** | 16-bit and 24-bit PCM audio, multichannel | a linear predictor re-learned from already-decoded samples every 64 samples (no coefficients in the file), a short adaptive filter, mid/side stereo, adaptive entropy coder; packets are self-contained segments of about 3 s |
+
+All three decode back to the exact original bits. ffplay plays dcx and dcxv as normal video and dcxa as normal audio.
+
+## dcxa (audio)
+
+In FFmpeg since 2026-11-21 (`-c:a dcxa`, in MP4 or MOV with sample-exact seeking). Measured on a server against the
+official command-line tools, 16 full songs of MUSDB18-HQ (3,471 s of 16-bit stereo), every decode checked bit-exact:
+FLAC 1.5.0 `-8` files are 2.97 % bigger than dcxa and WavPack 5.9.0 `-hhx6` files 1.15 % bigger; dcxa is smaller than
+FLAC and every WavPack setting on 16 of 16 songs. On separated stems (64 files: bass, drums, vocals, other) the gap is
+wider: Monkey's Audio extra high +2.8 %, FLAC `-8` +5.9 %, WavPack `-hh` +7.0 % bigger than dcxa.
+
+Where dcxa loses: Monkey's Audio 13.50 extra high is 0.77 % **smaller** than dcxa on the 16 songs and faster in both
+directions. dcxa decodes at 127-156x real time, against 610-1220x for FLAC and WavPack, because its decoder repeats
+all the learning the encoder did. OptimFROG and TAK were not measured. Only 16-bit 44.1 kHz stereo music was
+benchmarked for size; 24-bit was checked for exactness only. Details: `docs/DCXA.md`.
 
 ## Measured (2026-11-07)
 
@@ -149,6 +167,10 @@ ffmpeg -i master10.y4m -c:v dcxv -g 250 -slices 12 master10.mp4
 ffmpeg -f rawvideo -pix_fmt grayf32le -s 960x540 -r 60 -i depth.raw -c:v dcx depth.mp4
 ffmpeg -i depth.mp4 -f rawvideo -pix_fmt grayf32le depth_out.raw
 ffplay -vf "format=gray,lutyuv=y=val*16" depth.mp4     # brightened for viewing only
+
+# audio, lossless (16-bit or 24-bit)
+ffmpeg -i song.wav -c:a dcxa song.mp4
+ffmpeg -i song.mp4 song_out.wav
 ```
 
 `-g`: frames per group (keyframe interval, seek points). `-slices`: parallel slices per frame, up to 16; default 12 (4 before 1.3). A file decodes on at most as many threads as it has slices: on a 12-thread laptop 12 slices decode 1.75-2x faster than 4 for +0.2-0.4 % size, and 16 is no faster there (set it near the number of CPU threads that will play the file; `research/speed/RESULTS.md`).
@@ -171,7 +193,8 @@ The file is the same for any `-workers` value.
 | `dcx/dcxv3.h`, `dcx/dcxv3_template.h`, `dcx/dcxv3_avx2.h`, `dcx/dcxv3_drv.h` | dcxv bitstream version 3: format, encoder, scalar and AVX2 decoders |
 | `test/v3_check.c` | libdcx version-3 check: every decoder kind bit-exact against the source, size and speed against version 2 |
 | `dcx/dcxdec.c`, `dcxenc.c`, `dcxvdec.c`, `dcxvenc.c`, `dcx_formats.h` | FFmpeg decoders/encoders |
-| `apply.py` | adds dcx + dcxv to an FFmpeg 7.1 tree (8 new files, 6 edited) |
+| `dcx/dcxaudio_core.h`, `dcx/dcxaudio_tables.h`, `dcx/dcxaudio_mt.h`, `dcx/dcxadec.c`, `dcx/dcxaenc.c` | dcxa audio coder and its FFmpeg decoder/encoder |
+| `apply.py` | adds dcx, dcxv and dcxa to an FFmpeg 7.1 tree |
 | `cli/dcx.c` | stand-alone C tool for depth (`.dcx` files) |
 | `test/` | depth test file, Big Buck Bunny 12-frame clip and a 6-frame 10-bit clip made from it, `ci_test.sh` |
 
