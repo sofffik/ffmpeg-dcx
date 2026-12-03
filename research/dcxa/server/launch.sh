@@ -20,7 +20,7 @@ mode="${1:-check}"
 if [ "$mode" = fetch ]; then
   tag="${2:?tag}"; mkdir -p "$HERE/results" "$TMP"
   GH_TOKEN=$(printf 'protocol=https\nhost=github.com\n\n' | git credential fill 2>/dev/null | sed -n 's/^password=//p'); export GH_TOKEN
-  gh run list --repo sofffik/audio-bench-runner --limit 1 --json databaseId,displayTitle,status,conclusion,createdAt | tee "$TMP/run.json"; echo
+  gh run list --repo sofffik/audio-bench-runner --workflow bench.yml --limit 1 --json databaseId,displayTitle,status,conclusion,createdAt | tee "$TMP/run.json"; echo
   grep -q '"status":"completed"' "$TMP/run.json" || { echo "not finished"; exit 2; }
   rid=$(sed 's/.*"databaseId":\([0-9]*\).*/\1/' "$TMP/run.json")
   gh run download "$rid" --repo sofffik/audio-bench-runner --dir "$TMP/art" 2>&1 | tail -2
