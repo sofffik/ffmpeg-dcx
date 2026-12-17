@@ -69,6 +69,9 @@ build_bench decbench_ctrl "$PWD/dcxctrl" "pad.o"
 "$DCX" -hide_banner -version | head -1
 echo "decoder kinds this build offers (probed on a tiny file later): KINDS=$KINDS"
 
+echo "== quantiser ladders and the width guard, on this machine's own intrinsics"
+gcc -O2 -I "$W/dcxsrc" -o qtest "$W/qtest.c" -lm 2>&1 | head -5 && ./qtest || echo "QTEST BUILD/RUN FAILED"
+
 echo "== FFmpeg tests (test/ci_test.sh) $(date -u +%FT%TZ)"
 if [ -z "${SKIP_CI:-}" ]; then
   bash "$W/dcxsrc/test/ci_test.sh" "$TESTDIR" > ci_test.log 2>&1; echo "ci_test exit code $?"
