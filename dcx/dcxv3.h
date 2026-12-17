@@ -486,8 +486,9 @@ static inline int dcxv3_cpu_simd(void)
 /* ------------------------------------------------------------------ NEON decoder (AArch64; Advanced SIMD is baseline) */
 #ifdef DCXV3_NEON
 /* 8 lanes in two 128-bit registers. Every operation below is the NEON twin of the AVX2 one in dcxv3_avx2.h. */
-typedef struct Dcxv3V { int32x4_t a, b; } Dcxv3V;
-typedef struct Dcxv3St { Dcxv3V O1, O2, R1, R2, R3, X, P; uint32_t off; } Dcxv3St;
+typedef struct Dcxv3V { int32x4_t a, b; } Dcxv3V;   /* 8 lanes, 32-bit: the rANS state, bit positions, indices */
+typedef int16x8_t Dcxv3W;                          /* 8 lanes, 16-bit: everything from neighbours to samples */
+typedef struct Dcxv3St { Dcxv3W O1, O2, R1, R2, R3; Dcxv3V X, P; uint32_t off; } Dcxv3St;
 typedef uint32_t dcxv3n_u32u DCX_UNALIGNED;        /* the raw-bit and patch streams are read at any byte offset */
 
 static inline Dcxv3V dcxv3n_mk(int32x4_t a, int32x4_t b) { Dcxv3V r; r.a = a; r.b = b; return r; }
@@ -626,6 +627,83 @@ static inline Dcxv3V dcxv3n_words(const uint8_t *w, const uint8_t *ix)
     uint8x16_t src = vld1q_u8(w);
     return dcxv3n_mk(vreinterpretq_s32_u8(vqtbl1q_u8(src, vld1q_u8(ix))),
                      vreinterpretq_s32_u8(vqtbl1q_u8(src, vld1q_u8(ix + 16))));
+}
+/* ---- the pixel part of the step: all eight rows in ONE register ----
+ * Samples, predictions, the quantised gradients and the context all fit in 16 bits: the widest spatial context is
+ * (5*11+5)*11+5 = 665, then (665*5+2)*5+2 = 16637, and the widest temporal one is 665 + DCXV_NSP + 666 = 17994,
+ * against int16's 32767. Sample differences are at most +/-1023 and predictions at most 1023 + 767. So everything
+ * from the neighbours to the reconstructed sample is one Dcxv3W instead of a Dcxv3V pair, which halves that work;
+ * only the rANS state, the bit positions and the table indices stay 32 bits. Checked byte-for-byte against the
+ * scalar decoder, so the narrowing is not an approximation anywhere. */
+static inline Dcxv3W dcxv3w_dup(int16_t x) { return vdupq_n_s16(x); }
+static inline Dcxv3W dcxv3w_add(Dcxv3W a, Dcxv3W b) { return vaddq_s16(a, b); }
+static inline Dcxv3W dcxv3w_sub(Dcxv3W a, Dcxv3W b) { return vsubq_s16(a, b); }
+static inline Dcxv3W dcxv3w_and(Dcxv3W a, Dcxv3W b) { return vandq_s16(a, b); }
+static inline Dcxv3W dcxv3w_eor(Dcxv3W a, Dcxv3W b) { return veorq_s16(a, b); }
+static inline Dcxv3W dcxv3w_min(Dcxv3W a, Dcxv3W b) { return vminq_s16(a, b); }
+static inline Dcxv3W dcxv3w_max(Dcxv3W a, Dcxv3W b) { return vmaxq_s16(a, b); }
+static inline Dcxv3W dcxv3w_abs(Dcxv3W a) { return vabsq_s16(a); }
+static inline Dcxv3W dcxv3w_clz(Dcxv3W a) { return vclzq_s16(a); }
+static inline Dcxv3W dcxv3w_mul(Dcxv3W a, int16_t b) { return vmulq_n_s16(a, b); }
+static inline Dcxv3W dcxv3w_gt(Dcxv3W a, Dcxv3W b) { return vreinterpretq_s16_u16(vcgtq_s16(a, b)); }
+static inline Dcxv3W dcxv3w_eq(Dcxv3W a, Dcxv3W b) { return vreinterpretq_s16_u16(vceqq_s16(a, b)); }
+static inline Dcxv3W dcxv3w_bsl(Dcxv3W m, Dcxv3W t, Dcxv3W f) { return vbslq_s16(vreinterpretq_u16_s16(m), t, f); }
+#define dcxv3w_shl(v, n) vshlq_n_s16((v), (n))
+#define dcxv3w_sra(v, n) vshrq_n_s16((v), (n))
+/* lanes moved up by one, scalar s into lane 0 */
+static inline Dcxv3W dcxv3w_sh1(Dcxv3W v, int16_t s) { return vextq_s16(vdupq_n_s16(s), v, 7); }
+static inline Dcxv3W dcxv3w_med(Dcxv3W a, Dcxv3W b, Dcxv3W c)
+{
+    Dcxv3W mn = vminq_s16(a, b), mx = vmaxq_s16(a, b);
+    return vmaxq_s16(mn, vminq_s16(mx, vsubq_s16(vaddq_s16(a, b), c)));
+}
+static inline Dcxv3W dcxv3w_k1(void)
+{
+    static const int16_t a[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
+    return vld1q_s16(a);
+}
+static inline Dcxv3W dcxv3w_k2(void)
+{
+    static const int16_t a[8] = { 0, 2, 4, 6, 8, 10, 12, 14 };
+    return vld1q_s16(a);
+}
+static inline Dcxv3W dcxv3w_lane0(void)
+{
+    static const int16_t a[8] = { -1, 0, 0, 0, 0, 0, 0, 0 };
+    return vld1q_s16(a);
+}
+static inline Dcxv3W dcxv3w_lane01(void)
+{
+    static const int16_t a[8] = { -1, -1, 0, 0, 0, 0, 0, 0 };
+    return vld1q_s16(a);
+}
+static inline int dcxv3w_mask(Dcxv3W v)
+{
+    static const uint16_t w[8] = { 1, 2, 4, 8, 16, 32, 64, 128 };
+    return (int)vaddvq_u16(vandq_u16(vreinterpretq_u16_s16(v), vld1q_u16(w)));
+}
+/* the bridges between the two domains */
+static inline Dcxv3V dcxv3w_wide(Dcxv3W v) { return dcxv3n_mk(vmovl_s16(vget_low_s16(v)), vmovl_s16(vget_high_s16(v))); }
+static inline Dcxv3W dcxv3n_narrow(Dcxv3V v) { return vcombine_s16(vmovn_s32(v.a), vmovn_s32(v.b)); }
+/* bits 16-31 of each 32-bit lane, as 16-bit lanes (the upper sample of a packed pair) */
+static inline Dcxv3W dcxv3n_narrow_hi(Dcxv3V v)
+{
+    return vcombine_s16(vmovn_s32(vreinterpretq_s32_u32(vshrq_n_u32(vreinterpretq_u32_s32(v.a), 16))),
+                        vmovn_s32(vreinterpretq_s32_u32(vshrq_n_u32(vreinterpretq_u32_s32(v.b), 16))));
+}
+static inline void dcxv3w_store(int16_t *p, Dcxv3W v) { vst1q_s16(p, v); }
+/* the context-map lookup, straight from a 16-bit context into a 16-bit cluster */
+static inline Dcxv3W dcxv3w_g8(const uint8_t *b, Dcxv3W i)
+{
+    Dcxv3W r = vdupq_n_s16((int16_t)b[(uint16_t)vgetq_lane_s16(i, 0)]);
+    r = vsetq_lane_s16((int16_t)b[(uint16_t)vgetq_lane_s16(i, 1)], r, 1);
+    r = vsetq_lane_s16((int16_t)b[(uint16_t)vgetq_lane_s16(i, 2)], r, 2);
+    r = vsetq_lane_s16((int16_t)b[(uint16_t)vgetq_lane_s16(i, 3)], r, 3);
+    r = vsetq_lane_s16((int16_t)b[(uint16_t)vgetq_lane_s16(i, 4)], r, 4);
+    r = vsetq_lane_s16((int16_t)b[(uint16_t)vgetq_lane_s16(i, 5)], r, 5);
+    r = vsetq_lane_s16((int16_t)b[(uint16_t)vgetq_lane_s16(i, 6)], r, 6);
+    r = vsetq_lane_s16((int16_t)b[(uint16_t)vgetq_lane_s16(i, 7)], r, 7);
+    return r;
 }
 #define PIX    uint8_t
 #define PMAX   255

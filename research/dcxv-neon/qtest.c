@@ -9,17 +9,29 @@ int main(void)
 {
     static const int t11[5] = { 0, 1, 3, 7, 15 }, t5[2] = { 0, 4 };
     static const int t11a[5] = { 0, 4, 12, 28, 60 }, t5a[2] = { 0, 16 };
-    int d, bad = 0, n = 0;
+    int d, bad = 0, n = 0, k;
+    /* every lane is checked, not just lane 0: a fault confined to one half of the register would otherwise hide.
+     * The lanes are loaded with d in a rotating pattern so neighbouring lanes never hold the same value. */
     for (d = -255; d <= 255; d++) {
-        int32_t o[8]; Dcxv3V v = dcxv3n_dup(d);
-        dcxv3n_store(o, dcxv3x_q11_8(v)); n++; if (o[0] != lev(d, t11, 5)) { bad++; printf("q11 8-bit d=%d got %d want %d\n", d, o[0], lev(d, t11, 5)); }
-        dcxv3n_store(o, dcxv3x_q5_8(v));        if (o[0] != lev(d, t5, 2))  { bad++; printf("q5 8-bit d=%d got %d want %d\n", d, o[0], lev(d, t5, 2)); }
+        int16_t in[8], o[8];
+        Dcxv3W v;
+        for (k = 0; k < 8; k++) in[k] = (int16_t)(k & 1 ? -d : d);
+        v = vld1q_s16(in);
+        dcxv3w_store(o, dcxv3x_q11_8(v)); n++;
+        for (k = 0; k < 8; k++) if (o[k] != lev(in[k], t11, 5)) { bad++; printf("q11 8-bit lane %d d=%d got %d want %d\n", k, in[k], o[k], lev(in[k], t11, 5)); }
+        dcxv3w_store(o, dcxv3x_q5_8(v));
+        for (k = 0; k < 8; k++) if (o[k] != lev(in[k], t5, 2)) { bad++; printf("q5 8-bit lane %d d=%d got %d want %d\n", k, in[k], o[k], lev(in[k], t5, 2)); }
     }
     for (d = -1023; d <= 1023; d++) {
-        int32_t o[8]; Dcxv3V v = dcxv3n_dup(d);
-        dcxv3n_store(o, dcxv3x_q11_10(v)); n++; if (o[0] != lev(d, t11a, 5)) { bad++; printf("q11 10-bit d=%d got %d want %d\n", d, o[0], lev(d, t11a, 5)); }
-        dcxv3n_store(o, dcxv3x_q5_10(v));       if (o[0] != lev(d, t5a, 2))  { bad++; printf("q5 10-bit d=%d got %d want %d\n", d, o[0], lev(d, t5a, 2)); }
+        int16_t in[8], o[8];
+        Dcxv3W v;
+        for (k = 0; k < 8; k++) in[k] = (int16_t)(k & 1 ? -d : d);
+        v = vld1q_s16(in);
+        dcxv3w_store(o, dcxv3x_q11_10(v)); n++;
+        for (k = 0; k < 8; k++) if (o[k] != lev(in[k], t11a, 5)) { bad++; printf("q11 10-bit lane %d d=%d got %d want %d\n", k, in[k], o[k], lev(in[k], t11a, 5)); }
+        dcxv3w_store(o, dcxv3x_q5_10(v));
+        for (k = 0; k < 8; k++) if (o[k] != lev(in[k], t5a, 2)) { bad++; printf("q5 10-bit lane %d d=%d got %d want %d\n", k, in[k], o[k], lev(in[k], t5a, 2)); }
     }
-    printf("QTEST %d differences, %d wrong: %s\n", n, bad, bad ? "FAIL" : "all equal to the threshold form");
+    printf("QTEST %d differences x 8 lanes, %d wrong: %s\n", n, bad, bad ? "FAIL" : "all equal to the threshold form");
     return bad != 0;
 }

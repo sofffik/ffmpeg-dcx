@@ -26,23 +26,23 @@
  *     level = min(LMAX, (32 - SH) - clz(|d| + (1 << SH) - 1)) = K - max(clz(...), K - LMAX),  K = 32 - SH
  * which is 4 instructions instead of 11 per 8 lanes. Checked against the threshold form over every |d| in
  * research/dcxv-neon/qtest.c. d == 0 still gives 0 (threshold A is 0 in both quantisers). */
-#define DCXV3_QK11 (32 - QSH11)
-#define DCXV3_QK5  (32 - QSH5)
-static inline Dcxv3V N(dcxv3x_q11)(Dcxv3V d)
+#define DCXV3_QK11 (16 - QSH11)
+#define DCXV3_QK5  (16 - QSH5)
+static inline Dcxv3W N(dcxv3x_q11)(Dcxv3W d)
 {
-    Dcxv3V a = dcxv3n_abs(d), l, m;
-    l = dcxv3n_sub(dcxv3n_dup(DCXV3_QK11),
-                   dcxv3n_max(dcxv3n_clz(dcxv3n_add(a, dcxv3n_dup((1 << QSH11) - 1))), dcxv3n_dup(DCXV3_QK11 - 5)));
-    m = dcxv3n_sra(d, 31);
-    return dcxv3n_sub(dcxv3n_eor(l, m), m);
+    Dcxv3W a = dcxv3w_abs(d), l, m;
+    l = dcxv3w_sub(dcxv3w_dup(DCXV3_QK11),
+                   dcxv3w_max(dcxv3w_clz(dcxv3w_add(a, dcxv3w_dup((1 << QSH11) - 1))), dcxv3w_dup(DCXV3_QK11 - 5)));
+    m = dcxv3w_sra(d, 15);
+    return dcxv3w_sub(dcxv3w_eor(l, m), m);
 }
-static inline Dcxv3V N(dcxv3x_q5)(Dcxv3V d)
+static inline Dcxv3W N(dcxv3x_q5)(Dcxv3W d)
 {
-    Dcxv3V a = dcxv3n_abs(d), l, m;
-    l = dcxv3n_sub(dcxv3n_dup(DCXV3_QK5),
-                   dcxv3n_max(dcxv3n_clz(dcxv3n_add(a, dcxv3n_dup((1 << QSH5) - 1))), dcxv3n_dup(DCXV3_QK5 - 2)));
-    m = dcxv3n_sra(d, 31);
-    return dcxv3n_sub(dcxv3n_eor(l, m), m);
+    Dcxv3W a = dcxv3w_abs(d), l, m;
+    l = dcxv3w_sub(dcxv3w_dup(DCXV3_QK5),
+                   dcxv3w_max(dcxv3w_clz(dcxv3w_add(a, dcxv3w_dup((1 << QSH5) - 1))), dcxv3w_dup(DCXV3_QK5 - 2)));
+    m = dcxv3w_sra(d, 15);
+    return dcxv3w_sub(dcxv3w_eor(l, m), m);
 }
 
 /* the five patch samples of each lane (q0, qL, qT, qTL, qTR); qL q0 and qTL qT qTR are adjacent in memory, so one
@@ -51,18 +51,19 @@ static inline Dcxv3V N(dcxv3x_q5)(Dcxv3V d)
 #define DCXV3_PATCH5(pt, idx, q0, qL, qT, qTL, qTR) do {                                                            \
         Dcxv3V g0_ = dcxv3n_gw((const uint8_t *)(const void *)(pt), dcxv3n_sub(idx, dcxv3n_dup(1)), 0);             \
         Dcxv3V g1_ = dcxv3n_gw((const uint8_t *)(const void *)(pt), dcxv3n_sub(idx, dcxv3n_dup(DCXV_PS + 1)), 0);   \
-        qL = dcxv3n_and(g0_, dcxv3n_dup(255)); q0 = dcxv3n_and(dcxv3n_srl(g0_, 8), dcxv3n_dup(255));                \
-        qTL = dcxv3n_and(g1_, dcxv3n_dup(255)); qT = dcxv3n_and(dcxv3n_srl(g1_, 8), dcxv3n_dup(255));               \
-        qTR = dcxv3n_and(dcxv3n_srl(g1_, 16), dcxv3n_dup(255));                                                     \
+        Dcxv3W w0_ = dcxv3n_narrow(g0_), w1_ = dcxv3n_narrow(g1_), w2_ = dcxv3n_narrow_hi(g1_);                     \
+        qL = dcxv3w_and(w0_, dcxv3w_dup(255)); q0 = dcxv3w_and(dcxv3w_sra(w0_, 8), dcxv3w_dup(255));                \
+        qTL = dcxv3w_and(w1_, dcxv3w_dup(255)); qT = dcxv3w_and(dcxv3w_sra(w1_, 8), dcxv3w_dup(255));               \
+        qTR = dcxv3w_and(w2_, dcxv3w_dup(255));                                                                     \
     } while (0)
 #else
 #define DCXV3_PATCH5(pt, idx, q0, qL, qT, qTL, qTR) do {                                                            \
         Dcxv3V g0_ = dcxv3n_gw((const uint8_t *)(const void *)(pt), dcxv3n_sub(idx, dcxv3n_dup(1)), 1);             \
         Dcxv3V g1_ = dcxv3n_gw((const uint8_t *)(const void *)(pt), dcxv3n_sub(idx, dcxv3n_dup(DCXV_PS + 1)), 1);   \
         Dcxv3V g2_ = dcxv3n_gw((const uint8_t *)(const void *)(pt), dcxv3n_sub(idx, dcxv3n_dup(DCXV_PS - 1)), 1);   \
-        qL = dcxv3n_and(g0_, dcxv3n_dup(0xffff)); q0 = dcxv3n_srl(g0_, 16);                                         \
-        qTL = dcxv3n_and(g1_, dcxv3n_dup(0xffff)); qT = dcxv3n_srl(g1_, 16);                                        \
-        qTR = dcxv3n_and(g2_, dcxv3n_dup(0xffff));                                                                  \
+        qL = dcxv3n_narrow(g0_); q0 = dcxv3n_narrow_hi(g0_);                                                        \
+        qTL = dcxv3n_narrow(g1_); qT = dcxv3n_narrow_hi(g1_);                                                       \
+        qTR = dcxv3n_narrow(g2_);                                                                                   \
     } while (0)
 #endif
 
@@ -80,83 +81,85 @@ DCX_INLINE void N(dcxv3x_step)(const int EDGE, Dcxv3St *s, int t, int w, int fir
                                Dcxv3V RP, const uint8_t *cmap, const int32_t *lut, const uint8_t *w3, const uint8_t *r3,
                                const uint8_t (*nbx)[32])
 {
-    Dcxv3V X = dcxv3n_sub(dcxv3n_dup(t), dcxv3n_k2());
-    Dcxv3V TRr = dcxv3n_sh1(s->O1, up[t + 1]);
-    Dcxv3V L = s->O1, LL = s->O2, T = s->R1, TL = s->R2, TR = TRr, TT = dcxv3n_sh1(s->R3, up2[t]);
-    Dcxv3V pred, c, m, v, O, on;
+    Dcxv3W X = dcxv3w_sub(dcxv3w_dup((int16_t)t), dcxv3w_k2());
+    Dcxv3W TRr = dcxv3w_sh1(s->O1, (int16_t)up[t + 1]);
+    Dcxv3W L = s->O1, LL = s->O2, T = s->R1, TL = s->R2, TR = TRr, TT = dcxv3w_sh1(s->R3, (int16_t)up2[t]);
+    Dcxv3W pred, c, m, O, on;
+    Dcxv3V v;
     int act = 0xff, k;
-    on = dcxv3n_dup(-1);
+    on = dcxv3w_dup(-1);
     if (EDGE) {
-        Dcxv3V x0 = dcxv3n_eq(X, dcxv3n_dup(0)), x01 = dcxv3n_gt(dcxv3n_dup(2), X), xr = dcxv3n_eq(X, dcxv3n_dup(w - 1));
-        on = dcxv3n_and(dcxv3n_gt(X, dcxv3n_dup(-1)), dcxv3n_gt(dcxv3n_dup(w), X));
-        on = dcxv3n_and(on, dcxv3n_gt(dcxv3n_dup(nk), dcxv3n_k1()));
-        act = dcxv3n_mask(on);
-        L = dcxv3n_bsl(x0, T, L); TL = dcxv3n_bsl(x0, T, TL); TR = dcxv3n_bsl(xr, T, TR);
+        Dcxv3W x0 = dcxv3w_eq(X, dcxv3w_dup(0)), x01 = dcxv3w_gt(dcxv3w_dup(2), X), xr = dcxv3w_eq(X, dcxv3w_dup((int16_t)(w - 1)));
+        on = dcxv3w_and(dcxv3w_gt(X, dcxv3w_dup(-1)), dcxv3w_gt(dcxv3w_dup((int16_t)w), X));
+        on = dcxv3w_and(on, dcxv3w_gt(dcxv3w_dup((int16_t)nk), dcxv3w_k1()));
+        act = dcxv3w_mask(on);
+        L = dcxv3w_bsl(x0, T, L); TL = dcxv3w_bsl(x0, T, TL); TR = dcxv3w_bsl(xr, T, TR);
         if (first) {
-            Dcxv3V M0 = dcxv3n_lane0(), M01 = dcxv3n_lane01();
-            Dcxv3V Lf = dcxv3n_bsl(x0, dcxv3n_dup(PHALF), s->O1);
-            L = dcxv3n_bsl(M0, Lf, L);
-            T = dcxv3n_bsl(M0, Lf, T); TL = dcxv3n_bsl(M0, Lf, TL); TR = dcxv3n_bsl(M0, Lf, TR);
-            LL = dcxv3n_bsl(x01, L, LL);
-            TT = dcxv3n_bsl(M01, T, TT);
+            Dcxv3W M0 = dcxv3w_lane0(), M01 = dcxv3w_lane01();
+            Dcxv3W Lf = dcxv3w_bsl(x0, dcxv3w_dup(PHALF), s->O1);
+            L = dcxv3w_bsl(M0, Lf, L);
+            T = dcxv3w_bsl(M0, Lf, T); TL = dcxv3w_bsl(M0, Lf, TL); TR = dcxv3w_bsl(M0, Lf, TR);
+            LL = dcxv3w_bsl(x01, L, LL);
+            TT = dcxv3w_bsl(M01, T, TT);
         } else
-            LL = dcxv3n_bsl(x01, L, LL);
+            LL = dcxv3w_bsl(x01, L, LL);
     }
     /* Which lanes sit in a temporal block is known before any prediction, so when every lane is temporal (the common
      * case in a moving picture: a group spans at most two 16-wide blocks) the spatial predictor and its five
      * quantised gradients are not computed at all. They used to be computed and then blended away, which measured
      * 18 % of a temporal step on Neoverse-N2 (research/dcxv-neon/RESULTS.md). The values are unchanged. */
-    Dcxv3V Mv = dcxv3n_dup(0), isT = dcxv3n_dup(0), Xc = dcxv3n_dup(0);
+    Dcxv3W Mv = dcxv3w_dup(0), isT = dcxv3w_dup(0), Xc = dcxv3w_dup(0);
     int tm = 0;
     if (mrow) {
-        Xc = dcxv3n_max(dcxv3n_min(X, dcxv3n_dup(w - 1)), dcxv3n_dup(0));
-        if (EDGE) { Mv = dcxv3n_g8(mrow, dcxv3n_srl(Xc, 4)); isT = dcxv3n_gt(Mv, dcxv3n_dup(0)); tm = dcxv3n_mask(isT); }
+        Xc = dcxv3w_max(dcxv3w_min(X, dcxv3w_dup((int16_t)(w - 1))), dcxv3w_dup(0));
+        if (EDGE) { Mv = dcxv3w_g8(mrow, dcxv3w_sra(Xc, 4)); isT = dcxv3w_gt(Mv, dcxv3w_dup(0)); tm = dcxv3w_mask(isT); }
         else {        /* inside the plane the lanes span 15 samples: block t / 16 for x & 15 >= 2k, else the block before */
             int b = t >> 4, ma = mrow[b], mb = mrow[b - 1];
             if (ma == mb) {       /* both blocks the same mode: no vector compare and no mask reduction */
-                Mv = dcxv3n_dup(ma); tm = ma ? 0xff : 0; isT = dcxv3n_dup(ma ? -1 : 0);
+                Mv = dcxv3w_dup((int16_t)ma); tm = ma ? 0xff : 0; isT = dcxv3w_dup(ma ? -1 : 0);
             } else {
-                Mv = dcxv3n_bsl(dcxv3n_gt(dcxv3n_dup((t & 15) + 1), dcxv3n_k2()), dcxv3n_dup(ma), dcxv3n_dup(mb));
-                isT = dcxv3n_gt(Mv, dcxv3n_dup(0));
-                tm = dcxv3n_mask(isT);
+                Mv = dcxv3w_bsl(dcxv3w_gt(dcxv3w_dup((int16_t)((t & 15) + 1)), dcxv3w_k2()), dcxv3w_dup((int16_t)ma), dcxv3w_dup((int16_t)mb));
+                isT = dcxv3w_gt(Mv, dcxv3w_dup(0));
+                tm = dcxv3w_mask(isT);
             }
         }
     }
     if (tm != 0xff) {
-        pred = dcxv3n_med(L, T, TL);
-        c = dcxv3n_add(dcxv3n_m11(dcxv3n_add(dcxv3n_m11(N(dcxv3x_q11)(dcxv3n_sub(L, TL))), N(dcxv3x_q11)(dcxv3n_sub(TL, T)))),
-                       N(dcxv3x_q11)(dcxv3n_sub(T, TR)));
-        c = dcxv3n_add(dcxv3n_m5(dcxv3n_add(dcxv3n_m5(c), N(dcxv3x_q5)(dcxv3n_sub(LL, L)))), N(dcxv3x_q5)(dcxv3n_sub(TT, T)));
-    } else { pred = dcxv3n_dup(0); c = dcxv3n_dup(0); }
+        pred = dcxv3w_med(L, T, TL);
+        c = dcxv3w_add(dcxv3w_mul(dcxv3w_add(dcxv3w_mul(N(dcxv3x_q11)(dcxv3w_sub(L, TL)), 11), N(dcxv3x_q11)(dcxv3w_sub(TL, T))), 11),
+                       N(dcxv3x_q11)(dcxv3w_sub(T, TR)));
+        c = dcxv3w_add(dcxv3w_mul(dcxv3w_add(dcxv3w_mul(c, 5), N(dcxv3x_q5)(dcxv3w_sub(LL, L))), 5), N(dcxv3x_q5)(dcxv3w_sub(TT, T)));
+    } else { pred = dcxv3w_dup(0); c = dcxv3w_dup(0); }
     if (tm) {
-        Dcxv3V idx = dcxv3n_add(dcxv3n_add(dcxv3n_mul(dcxv3n_srl(Xc, 4), dcxv3n_dup(DCXV_PSZ)), RP),
-                                dcxv3n_add(dcxv3n_and(Xc, dcxv3n_dup(15)), dcxv3n_dup(1)));
-        Dcxv3V q0, qL, qT, qTL, qTR, p2, ct;
+        Dcxv3V Xc32 = dcxv3w_wide(Xc);
+        Dcxv3V idx = dcxv3n_add(dcxv3n_add(dcxv3n_mul(dcxv3n_srl(Xc32, 4), dcxv3n_dup(DCXV_PSZ)), RP),
+                                dcxv3n_add(dcxv3n_and(Xc32, dcxv3n_dup(15)), dcxv3n_dup(1)));
+        Dcxv3W q0, qL, qT, qTL, qTR, p2, ct, off;
         DCXV3_PATCH5(pt, idx, q0, qL, qT, qTL, qTR);
-        p2 = dcxv3n_add(q0, dcxv3n_med(dcxv3n_sub(L, qL), dcxv3n_sub(T, qT), dcxv3n_sub(TL, qTL)));
-        ct = dcxv3n_add(dcxv3n_m11(dcxv3n_add(dcxv3n_m11(N(dcxv3x_q11)(dcxv3n_sub(L, qL))), N(dcxv3x_q11)(dcxv3n_sub(T, qT)))),
-                        N(dcxv3x_q11)(dcxv3n_sub(TR, qTR)));
-        p2 = dcxv3n_min(dcxv3n_max(p2, dcxv3n_dup(0)), dcxv3n_dup(PMAX));
-        p2 = dcxv3n_bsl(dcxv3n_eq(Mv, dcxv3n_dup(1)), q0, p2);
-        Dcxv3V off = dcxv3n_add(dcxv3n_dup(DCXV_NSP - 666), dcxv3n_mul(Mv, dcxv3n_dup(666)));
+        p2 = dcxv3w_add(q0, dcxv3w_med(dcxv3w_sub(L, qL), dcxv3w_sub(T, qT), dcxv3w_sub(TL, qTL)));
+        ct = dcxv3w_add(dcxv3w_mul(dcxv3w_add(dcxv3w_mul(N(dcxv3x_q11)(dcxv3w_sub(L, qL)), 11), N(dcxv3x_q11)(dcxv3w_sub(T, qT))), 11),
+                        N(dcxv3x_q11)(dcxv3w_sub(TR, qTR)));
+        p2 = dcxv3w_min(dcxv3w_max(p2, dcxv3w_dup(0)), dcxv3w_dup(PMAX));
+        p2 = dcxv3w_bsl(dcxv3w_eq(Mv, dcxv3w_dup(1)), q0, p2);
+        off = dcxv3w_add(dcxv3w_dup(DCXV_NSP - 666), dcxv3w_mul(Mv, 666));
         if (tm == 0xff) {
-            m = dcxv3n_sra(ct, 31);
-            pred = p2; c = dcxv3n_add(dcxv3n_abs(ct), off);
+            m = dcxv3w_sra(ct, 15);
+            pred = p2; c = dcxv3w_add(dcxv3w_abs(ct), off);
         } else {
-            pred = dcxv3n_bsl(isT, p2, pred); c = dcxv3n_bsl(isT, ct, c);
-            m = dcxv3n_sra(c, 31); c = dcxv3n_add(dcxv3n_abs(c), dcxv3n_and(isT, off));
+            pred = dcxv3w_bsl(isT, p2, pred); c = dcxv3w_bsl(isT, ct, c);
+            m = dcxv3w_sra(c, 15); c = dcxv3w_add(dcxv3w_abs(c), dcxv3w_and(isT, off));
         }
-    } else { m = dcxv3n_sra(c, 31); c = dcxv3n_abs(c); }
+    } else { m = dcxv3w_sra(c, 15); c = dcxv3w_abs(c); }
     {
-        Dcxv3V cl = dcxv3n_g8(cmap, c), slot = dcxv3n_and(s->X, dcxv3n_dup(4095));
+        Dcxv3V cl = dcxv3w_wide(dcxv3w_g8(cmap, c)), slot = dcxv3n_and(s->X, dcxv3n_dup(4095));
         Dcxv3V e = dcxv3n_g32(lut, dcxv3n_add(dcxv3n_shl(cl, 12), slot));
         Dcxv3V sy = dcxv3n_and(e, dcxv3n_dup(31)), st = dcxv3n_and(dcxv3n_srl(e, 5), dcxv3n_dup(4095)), fr = dcxv3n_srl(e, 17);
         Dcxv3V Xn = dcxv3n_add(dcxv3n_mul(fr, dcxv3n_srl(s->X, 12)), dcxv3n_sub(slot, st));
         Dcxv3V rn = dcxv3n_eq(dcxv3n_srl(Xn, 16), dcxv3n_dup(0));
         Dcxv3V nbbs = dcxv3n_g32(dcxv3_nbbs, sy), nb = dcxv3n_and(nbbs, dcxv3n_dup(15)), bs = dcxv3n_srl(nbbs, 8);
-        Dcxv3V wv, rp, word, bits, sm;
+        Dcxv3V wv, rp, word, bits, sm, on32;
         int rm;
-        if (EDGE) { rn = dcxv3n_and(rn, on); nb = dcxv3n_and(nb, on); }
+        if (EDGE) { on32 = dcxv3w_wide(on); rn = dcxv3n_and(rn, on32); nb = dcxv3n_and(nb, on32); }
         rm = dcxv3n_mask(rn);
         wv = dcxv3n_words(w3 + 2 * (size_t)s->off, nbx[rm]);
         rp = s->P;
@@ -167,13 +170,16 @@ DCX_INLINE void N(dcxv3x_step)(const int EDGE, Dcxv3St *s, int t, int w, int fir
         Xn = dcxv3n_bsl(rn, dcxv3n_or(dcxv3n_shl(Xn, 16), wv), Xn);
         v = dcxv3n_add(bs, bits); v = dcxv3n_sub(dcxv3n_eor(v, sm), sm);
         s->off += (uint32_t)dcxv3_popcnt8(rm); s->P = dcxv3n_add(s->P, nb);
-        if (EDGE) { s->X = dcxv3n_bsl(on, Xn, s->X); v = dcxv3n_and(v, on); } else s->X = Xn;
+        if (EDGE) { s->X = dcxv3n_bsl(on32, Xn, s->X); v = dcxv3n_and(v, on32); } else s->X = Xn;
     }
-    v = dcxv3n_sub(dcxv3n_eor(v, m), m);
-    O = dcxv3n_and(dcxv3n_add(pred, v), dcxv3n_dup(PMAX));
     {
-        int32_t o[DCXV3_KL];
-        dcxv3n_store(o, O);
+        Dcxv3W v16 = dcxv3n_narrow(v);
+        v16 = dcxv3w_sub(dcxv3w_eor(v16, m), m);
+        O = dcxv3w_and(dcxv3w_add(pred, v16), dcxv3w_dup(PMAX));
+    }
+    {
+        int16_t o[DCXV3_KL];
+        dcxv3w_store(o, O);
         if (act == 0xff) for (k = 0; k < DCXV3_KL; k++) rows[k][t - 2 * k] = (PIX)o[k];
         else for (k = 0; k < DCXV3_KL; k++) if (act >> k & 1) rows[k][t - 2 * k] = (PIX)o[k];
     }
@@ -196,8 +202,8 @@ static inline void N(dcxv3x_group)(N(Dcxv3Job) *J, int gi)
     }
     J->RP = dcxv3n_load(rp);
     if (J->r && (g - y0) % DCXV_BS == 0) N(dcxv3_patches)(J->r, J->modes, w, y0, y1, g, J->pt);
-    J->s.O1 = J->s.O2 = J->s.R2 = J->s.R3 = dcxv3n_dup(0);
-    J->s.R1 = dcxv3n_and(dcxv3n_dup(J->up[0]), dcxv3n_lane0());
+    J->s.O1 = J->s.O2 = J->s.R2 = J->s.R3 = dcxv3w_dup(0);
+    J->s.R1 = dcxv3w_and(dcxv3w_dup((int16_t)J->up[0]), dcxv3w_lane0());
 }
 static inline void N(dcxv3x_init)(N(Dcxv3Job) *J)
 {
