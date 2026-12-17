@@ -17,6 +17,7 @@ strip_cr "$SRC/research/dcxv-neon/bench/$SCRIPT" "$P/run.sh"
 strip_cr "$SRC/research/dcxv-neon/bench/get_clip.py" "$P/get_clip.py"
 strip_cr "$SRC/research/dcxv-neon/bench/decbench.c" "$P/decbench.c"
 strip_cr "$SRC/research/dcxv-neon/bench/kernbench.c" "$P/kernbench.c"
+strip_cr "$SRC/research/dcxv-neon/bench/gatherbench.c" "$P/gatherbench.c"
 strip_cr "$SRC/research/dcxv-neon/bench/ablate.py" "$P/ablate.py"
 for d in dcx lib test; do
   mkdir -p "$P/dcxsrc/$d"
