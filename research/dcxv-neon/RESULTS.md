@@ -110,7 +110,7 @@ To reach 1.96x the step has to come down about 22 % (*computed*: 20.3 ns/sample 
    apart). Applied to the 42 % lookup share that is ~9 % of the step, ~7 % of decode: *computed* **1.69x -> ~1.81x**.
    It needs a third kind and run-time `HWCAP_SVE2` detection, and it does nothing for Apple silicon, which has no SVE.
 2. **16-bit lanes for the pixel part of the step.** Samples, predictions, gradients and the context all fit in
-   int16 (the widest intermediate is 16 637, and 17 981 with the temporal offset), so all eight lanes would sit in
+   int16 (the widest intermediate is 16 637, and 17 994 with the temporal offset), so all eight lanes would sit in
    one register instead of two and that arithmetic would roughly halve. *Computed* from the measured shares:
    ~15 % of the step, **~1.69x -> ~1.89x**. It also drops the live state from 14 vector registers to 9, which is
    what makes lockstep spill today.

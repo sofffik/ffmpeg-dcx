@@ -28,6 +28,13 @@ gcc -O2 -ffp-contract=off -pthread -I "$W/dcxsrc" -DWITH_LIBDCX -Wall -Wextra \
     -o decbench 2>&1 | head -30
 [ -x decbench ] && echo "decbench built" || echo "DECBENCH BUILD FAILED (needed by the full job)"
 
+echo "== the FFmpeg patch copies every dcx file it needs (the first full bench died here)"
+git clone -q --depth 1 --branch n7.1 https://github.com/FFmpeg/FFmpeg.git ffchk 2>/dev/null \
+  && python3 "$W/dcxsrc/apply.py" ffchk > apply.log 2>&1 \
+  && for f in "$W/dcxsrc"/dcx/*.h "$W/dcxsrc"/dcx/*.c; do
+       [ -f "ffchk/libavcodec/$(basename "$f")" ] || echo "NOT COPIED INTO FFmpeg: $(basename "$f")"
+     done && echo "apply.py copies every file in dcx/"
+
 echo "== the kinds this build offers"
 ./v3_check "$W/dcxsrc/test/bbb12.y4m" 12 3 12 250
 

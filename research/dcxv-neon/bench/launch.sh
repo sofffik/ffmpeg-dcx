@@ -56,7 +56,7 @@ print('matrix:', want.strip())
 PY
 [ "$MODE" = nopush ] && { echo "NOT PUSHED (nopush)"; exit 0; }
 export GH_TOKEN=$(printf 'protocol=https\nhost=github.com\n\n' | git credential fill | sed -n 's/^password=//p')
-git config user.name sofffik; git config user.email sofffik@users.noreply.github.com
+# the identity is whatever that checkout already has; this script never sets user.email
 git add -A; git commit -q -m "$TITLE"
 git -c credential.helper= -c "credential.helper=!f() { echo username=sofffik; echo password=$GH_TOKEN; }; f" push -q origin "$BR"      # a fresh branch per run: never a force-push
 gh workflow run bench.yml --repo sofffik/video-bench-runner --ref "$BR"
