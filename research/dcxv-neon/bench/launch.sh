@@ -27,6 +27,7 @@ strip_cr "$SRC/research/dcxv-neon/bench/get_clip.py" "$P/get_clip.py"
 strip_cr "$SRC/research/dcxv-neon/bench/decbench.c" "$P/decbench.c"
 strip_cr "$SRC/research/dcxv-neon/bench/kernbench.c" "$P/kernbench.c"
 strip_cr "$SRC/research/dcxv-neon/bench/gatherbench.c" "$P/gatherbench.c"
+strip_cr "$SRC/research/dcxv-neon/qtest.c" "$P/qtest.c"
 strip_cr "$SRC/research/dcxv-neon/bench/ablate.py" "$P/ablate.py"
 [ "$SCRIPT" = full.sh ] || strip_cr "$SRC/research/dcxv-neon/bench/full.sh" "$P/full.sh"   # wrappers need it
 for d in dcx lib test; do

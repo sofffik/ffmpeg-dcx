@@ -35,6 +35,9 @@ git clone -q --depth 1 --branch n7.1 https://github.com/FFmpeg/FFmpeg.git ffchk 
        [ -f "ffchk/libavcodec/$(basename "$f")" ] || echo "NOT COPIED INTO FFmpeg: $(basename "$f")"
      done && echo "apply.py copies every file in dcx/"
 
+echo "== the quantiser and width-guard tests, on real intrinsics"
+gcc -O2 -I "$W/dcxsrc" -o qtest "$W/qtest.c" -lm 2>&1 | head -5 && ./qtest
+
 echo "== the kinds this build offers"
 ./v3_check "$W/dcxsrc/test/bbb12.y4m" 12 3 12 250
 
