@@ -8,6 +8,10 @@
 # decoder kind (0 scalar, 3 NEON, 4 NEON lockstep -- kinds this build cannot run report NOKIND and are skipped), the
 # rivals through libavcodec. Every decode is hashed against the source in an untimed pass.
 #
+# dcxv_best is the SAME bitstream as dcxv_v3 (version 3 has been the encoder default since 2026-12-03), decoded by
+# the kind the CPU picks for itself. Its row is therefore the vector-against-scalar figure on the real clips, not a
+# version-2 comparison; it is named dcxv_best so nobody reads it as one.
+#
 # NEUTRAL CONTROL: a second harness, decbench_ctrl, built in the same job from a copy of the source in which two
 # independent statement groups of the NEON step are written in the other order and a never-called function is linked
 # ahead of the library. It is the same algorithm at different addresses, so the two must agree; a gap means the run
@@ -86,7 +90,7 @@ for c in $CLIPS8 $CLIPS10; do
   ref=$(fp "$FULL" "$y")
   nfr=$("$FULL" -hide_banner -loglevel error -i "$y" -f framemd5 - | grep -vc '^#')
   ./decbench hash "$y" | sed "s/^HASH /SRCHASH /" >> harness.txt
-  for cfg in "dcxv_v2|mp4|-c:v dcxv -g 250 -workers 64" \
+  for cfg in "dcxv_best|mp4|-c:v dcxv -g 250 -workers 64" \
              "dcxv_v3|mp4|-c:v dcxv -dcxv_version 3 -g 250 -workers 64" \
              "x264_ultrafast|mkv|-c:v libx264 -qp 0 -preset ultrafast" \
              "x265|mkv|-c:v libx265 -x265-params lossless=1:log-level=error -preset medium" \
@@ -103,7 +107,7 @@ for c in $CLIPS8 $CLIPS10; do
       case $f in
         *__dcxv_v3.*) DCXSIMD="$KINDS" ./decbench time "$f" 1 1 1 0 | awk -v r=$r '$1=="TIME"{$5=r} {print}' >> harness.txt
                       DCXSIMD="$KINDS" ./decbench_ctrl time "$f" 1 1 1 0 | sed 's/ lib/ ctl/' | awk -v r=$r '$1=="TIME"{$5=r} {print}' >> harness.txt ;;
-        *__dcxv_v2.*) ./decbench time "$f" 1 1 1 0 | awk -v r=$r '$1=="TIME"{$5=r} {print}' >> harness.txt ;;
+        *__dcxv_best.*) ./decbench time "$f" 1 1 1 0 | awk -v r=$r '$1=="TIME"{$5=r} {print}' >> harness.txt ;;
         *)            ./decbench time "$f" 1 0 1 0 | awk -v r=$r '$1=="TIME"{$5=r} {print}' >> harness.txt ;;
       esac
     done

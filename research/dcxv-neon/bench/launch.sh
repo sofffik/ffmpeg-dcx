@@ -22,7 +22,7 @@ strip_cr "$SRC/research/dcxv-neon/bench/ablate.py" "$P/ablate.py"
 for d in dcx lib test; do
   mkdir -p "$P/dcxsrc/$d"
   for f in "$SRC/$d"/*; do
-    case "$f" in *.y4m|*.yuv|*.mp4|*.sha256|*.raw) cp "$f" "$P/dcxsrc/$d/" ;;
+    case "$f" in *.y4m|*.yuv|*.mp4|*.raw) cp "$f" "$P/dcxsrc/$d/" ;;
     *) [ -f "$f" ] && strip_cr "$f" "$P/dcxsrc/$d/$(basename "$f")" ;; esac
   done
 done
