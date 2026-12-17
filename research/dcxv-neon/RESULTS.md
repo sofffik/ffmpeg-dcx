@@ -39,7 +39,7 @@ as wide with no gather. The gap that remains is the vector width itself.
 
 What it delivers: the ARM decoder is **88-131 % faster** than it was, bit-for-bit identical output, no bitstream
 change, and the whole x86 side untouched. dcxv went from losing to x264 ultrafast on 14 of 14 clips to winning on
-10 of 14, while staying 2.8-5.5x FFV1 and 2.7-5.4x x265 on 14 of 14.
+10 of 14, while staying **2.81-4.90x** FFV1 and **2.69-4.79x** x265 on 14 of 14.
 
 ### The measured 14-clip bench, Neoverse-N2, one thread
 
@@ -62,11 +62,19 @@ Run 50078079352. Control column is the do-nothing build timed in the same rounds
 | MeridianShore | 15.6 | 31.1 | | 2.00x | | 30.2 | **1.03x** |
 | SolLevanteDragons | 17.2 | 39.9 | | 2.31x | | 31.8 | **1.26x** |
 
-NEON / scalar **1.88-2.31x, median 2.06**. NEON / x264 ultrafast 0.89-1.26x, median 1.04: **10 of 14**, and the four
-losses are the four clips where x264 ultrafast is fastest in absolute terms (pedestrian and RitualDance at 38-40 fps
-against 29-32 for the rest). All threads: **1.84-2.26x, median 2.02**, same **10 of 14**. Control over the 14 clips:
-NEON **-0.5 % to +0.9 %**, scalar -0.3 % to +0.4 %; only crowd (0.99x) sits inside that band of the decision
-boundary, so the honest count is nine clear wins, one clear loss at 0.96x, and crowd a tie.
+NEON / scalar **1.88-2.31x, median 2.06**. NEON / x264 ultrafast 0.89-1.26x, median 1.04: **10 of 14** one thread,
+and **10 of 14** all threads (1.84-2.26x, median 2.02). Also NEON / x265 **2.69-4.79x** and NEON / FFV1
+**2.81-4.90x**, on 14 of 14.
+
+Read against the control (NEON **-0.5 % to +0.9 %** over the 14 clips, scalar -0.3 % to +0.4 %), the decision
+boundary is resolvable to about 1 %: **all ten wins are clear** (the narrowest, Aerial3200, is 2 % clear) and so are
+the four losses — pedestrian 0.894x and RitualDance 0.905x by a wide margin, OldTownCross 0.965x by 3.5 %, and
+crowd 0.987x by 1.3 %, which is narrow but still outside the band. So: ten clear wins, three clear losses, one
+narrow loss. Nothing in this table is a tie.
+
+The two heaviest losses are the two clips where x264 ultrafast is fastest in absolute terms (pedestrian 40.5 fps and
+RitualDance 38.8, against 29-36 for the rest) — but that is not the whole story, since riverbed at 35.7 fps and
+SolLevanteDragons at 31.8 are the third and fourth fastest for x264 and dcxv wins both.
 
 Bit-exactness in the same run: 28 files, **0 disagreements between decoder kinds, 0 encoded files not bit-exact**.
 `ci_test` did not execute in this run through a fault in my launcher (see "Tests"); it passes 28 of 28 on both
@@ -412,8 +420,9 @@ the CPU picks for itself, so it gives the vector-against-scalar figure on the re
 | x86-64 AMD EPYC 9V74 (AVX2) | **2.65-4.15x, median 3.17x** |
 | ARM Neoverse-V3 (NEON) | **1.53-1.81x, median 1.64x** |
 
-On the **final** 16-bit kernel ARM reaches a median 2.06x, so NEON gets **65 %** of the x86 vector gain
-(*computed*, 2.06/3.17) — up from 52 % on the 32-bit kernel.
+On the **final** 16-bit kernel ARM reaches a median 2.06x against the x86 job of that same run's **2.64-4.19x,
+median 3.15x**, so NEON gets **65 %** of the x86 vector gain (*computed*, 2.06/3.15) — up from 52 % on the 32-bit
+kernel. Both halves of that ratio now come from the same bench run, which the 52 % figure could not claim.
 Three caveats, since this is the one figure that compares machines: the x86 kind here is **permutes** on AMD (the
 explicit-kind rows in the same job agree — `lib2`/`lib0` is 2.651-4.146, median 3.208, and permutes beat gathers on
 14 of 14 clips on this AMD part, as `dcxv3_avx2.h` says they should; the gathers kind is 2.569-3.949, median 3.103,
