@@ -14,15 +14,25 @@ is reported, not dropped, in "Repeats and spread".
 
 ## Verdict against the bar
 
-**The bar is not met.** The bar was: dcxv v3 decoding faster than x264 ultrafast on a clear majority of 14 clips on
-ARM, which needs about **1.96x** the scalar v3 decoder (the clip-by-clip scalar/x264-ultrafast ratios recorded in
-`research/dcxv-v3/BENCH_2026-12-03.md` are 0.43-0.54, and the median clip needs 1/0.51). The NEON decoder reaches
-**1.69x** *(measured, two independent runs of the same build: 1.692x and 1.699x)*.
+**The bar is not met.** The bar was: dcxv v3 decoding faster than x264 ultrafast on a clear majority (8) of the 14
+clips on ARM. *Measured* on the 14-clip bench: **6 of 14 on one thread and 6 of 14 on all threads**, on a GitHub
+ARM runner that turned out to be a **Neoverse-V3**. On **Neoverse-N2**, the core the December record used and
+against which the task was framed, the same decoder is *computed* at **0-1 of 14** — x264 ultrafast decodes equally
+fast on both cores while the dcxv scalar decoder is 25 % faster on V3, so the comparison is harsher on N2.
 
-What it does deliver: the ARM decoder is **69 % faster** than it was, bit-for-bit identical output, no bitstream
-change, and the whole x86 side untouched. Where version 3 scalar sat at 0.43-0.54x of x264 ultrafast, NEON sits at
-about 0.73-0.91x *(computed from the two per-clip tables)*. Section "Where the remaining time goes" says, from
-measurements rather than guesses, exactly what the missing ~16 % would cost.
+The speed itself: NEON is **1.53-1.81x the scalar v3 decoder (median 1.64)** across the 14 clips on V3, and
+1.69x on N2 on the one clip measured there repeatedly. A neutral control built in the same job agrees with the real
+build to within **-0.4 % to +0.2 %**, so these are not code-movement artefacts.
+
+The target in the task was 2.5-4x. It is not reached and, on the evidence below, is not reachable on a 128-bit
+vector: on the same 14 clips the x86 AVX2 decoder is 2.65-4.15x scalar, so NEON gets **52 % of the x86 vector gain**
+on a vector half as wide with no gather.
+
+What it does deliver: the ARM decoder is **53-81 % faster** than it was, bit-for-bit identical output, no bitstream
+change, and the whole x86 side untouched. dcxv went from losing to x264 ultrafast on 14 of 14 clips to winning 6 of
+14 on this core, while staying 2.3-4.8x FFV1 and 2.3-4.3x x265 on 14 of 14. And the remaining gap on V3 is **4.2 %**
+— less than the SVE2 gather alone is measured to be worth — so the bar is one change away on that core, which is a
+different situation from the one this work started in.
 
 ### Repeats and spread
 
@@ -178,6 +188,119 @@ To reach 1.96x the step has to come down about **20 %** (*computed*: a 20.3 ns/s
    one-round run of mine suggested, which I have withdrawn. That figure is a different machine class and a
    different clip size from the ARM figures and is quoted only to show the order of the gap, not as a ratio of
    ratios.
+
+## The 14-clip bench
+
+Run 50047660677, `research/dcxv-neon/bench/full.sh`, commit `b0dd53b`. 1080p 4:2:0, first 60 frames of each clip:
+the same 5 Xiph 8-bit and 9 AOM 10-bit clips as `research/dcxv-v3/BENCH_2026-12-03.md`. FFmpeg n7.1 + dcx +
+libx264 + libx265 built in the job; decode timed by `decbench` with the packets already in memory, dcxv through
+libdcx once per decoder kind, the rivals through libavcodec; median of 3 rounds; every decode hashed against the
+source in an untimed pass. **The ARM job landed on Neoverse-V3, not Neoverse-N2** — see "Which ARM core" below.
+
+### Decode frames per second, one thread, ARM Neoverse-V3
+
+| clip | v3 scalar | v3 NEON | NEON/scalar | x264 ultrafast | NEON/x264uf | x265 | FFV1 |
+|---|---|---|---|---|---|---|---|
+| crowd | 18.7 | 29.1 | 1.56x | 31.1 | 0.93x | 10.8 | 7.9 |
+| park | 19.6 | 30.8 | 1.57x | 31.6 | 0.98x | 11.1 | 8.2 |
+| pedestrian | 22.1 | 33.8 | 1.53x | 40.7 | 0.83x | 14.0 | 12.9 |
+| riverbed | 22.2 | 37.0 | 1.66x | 35.8 | **1.03x** | 10.9 | 11.1 |
+| OldTownCross | 19.0 | 29.3 | 1.54x | 31.5 | 0.93x | 11.5 | 8.3 |
+| Aerial3200 | 17.5 | 28.6 | 1.63x | 29.7 | 0.96x | 9.0 | 7.1 |
+| Boat | 17.5 | 29.3 | 1.67x | 30.9 | 0.95x | 9.6 | 7.0 |
+| DinnerSceneCropped | 19.5 | 32.4 | 1.66x | 30.5 | **1.06x** | 8.7 | 7.4 |
+| FoodMarket | 18.8 | 31.3 | 1.67x | 30.4 | **1.03x** | 8.2 | 7.4 |
+| RitualDance | 21.3 | 32.5 | 1.53x | 39.4 | 0.82x | 12.6 | 11.8 |
+| ToddlerFountain | 19.2 | 33.4 | 1.74x | 29.4 | **1.14x** | 7.7 | 7.0 |
+| TunnelFlag | 18.1 | 29.7 | 1.64x | 29.7 | **1.00x** | 8.7 | 7.5 |
+| MeridianShore | 18.5 | 29.4 | 1.58x | 30.8 | 0.96x | 9.7 | 8.8 |
+| SolLevanteDragons | 20.5 | 37.1 | 1.81x | 31.9 | **1.16x** | 10.9 | 10.6 |
+
+NEON / scalar **1.53-1.81x, median 1.64**. NEON / x264 ultrafast 0.82-1.16x, median 0.97: **faster on 6 of 14**
+(lockstep 5 of 14). Against the clips it already beat: NEON / x265 2.3-4.3x, NEON / FFV1 2.3-4.8x, on 14 of 14 both.
+
+### Decode frames per second, all threads (4 vCPU), ARM Neoverse-V3
+
+NEON / scalar **1.50-1.78x, median 1.62**. NEON / x264 ultrafast 0.85-1.18x, median 0.99: **faster on 6 of 14**
+(lockstep 6 of 14). Per clip, NEON fps: crowd 110.8, park 118.2, pedestrian 128.6, riverbed 142.2, OldTownCross
+112.3, Aerial3200 108.6, Boat 112.1, DinnerSceneCropped 123.8, FoodMarket 120.4, RitualDance 123.8,
+ToddlerFountain 121.4, TunnelFlag 114.1, MeridianShore 113.0, SolLevanteDragons 140.6; x264 ultrafast 115.4, 119.5,
+151.1, 129.2, 119.5, 112.3, 113.5, 113.8, 115.4, 146.1, 111.9, 111.1, 113.6, 119.1. **P7 held**: the all-threads
+count equals the one-thread count.
+
+### Neutral control
+
+A second harness built in the same job from a copy of the source in which two independent statement groups of the
+NEON step are written in the other order (the group that rotates `O1`/`O2` and the group that rotates `R1`/`R2`/`R3`
+touch disjoint fields), with a never-called function linked ahead of the library so the hot code lands at different
+addresses. Timed in the same rounds as the real build, so machine noise hits both.
+
+| | spread over the 14 clips | median |
+|---|---|---|
+| control / real, NEON | **-0.4 % to +0.2 %** | +0.0 % |
+| control / real, scalar | **-0.2 % to +0.2 %** | -0.1 % |
+
+**P6 held.** The speed figures are not an artefact of code movement. (What this controls for is code placement and
+statement order, not a compiler loop-shape change caused by a larger edit.)
+
+### Bit-exactness in the bench
+
+| | ARM | x86-64 |
+|---|---|---|
+| files decoded through libdcx by every available kind | 28 | 28 |
+| files where two decoder kinds disagreed | **0** | **0** |
+| encoded files not reproducing their source exactly | **0** | **0** |
+| kinds this build refused, as it should | 1, 2 (AVX2) | 3, 4 (NEON) |
+
+**P5 held**: scalar, NEON and NEON-lockstep agree on every clip on ARM; scalar and both AVX2 kinds agree on every
+clip on x86; every encoded file is bit-exact; and `dcxv_decoder_set_simd` refuses a kind the build cannot run.
+
+### The x86 vector decoder on the same clips
+
+The bench's `dcxv_best` row is the same bitstream as the `dcxv_v3` row (byte-identical, checked) decoded by the kind
+the CPU picks for itself, so it gives the vector-against-scalar figure on the real clips:
+
+| machine | vector / scalar, one thread |
+|---|---|
+| x86-64 AMD EPYC 9V74 (AVX2) | **2.65-4.15x, median 3.17x** |
+| ARM Neoverse-V3 (NEON) | **1.53-1.81x, median 1.64x** |
+
+NEON gets **52 %** of the x86 vector gain (*computed*, 1.64/3.17) on a vector half as wide and with no gather. That
+is the clearest single statement of what the 128-bit register costs, and it replaces the laptop figure above.
+
+### Which ARM core
+
+`ubuntu-24.04-arm` is not one CPU, and the difference changes the answer:
+
+| | Neoverse-N2 (Dec 2026 record) | Neoverse-V3 (this bench) |
+|---|---|---|
+| x264 ultrafast decode | 28.8-40.6 fps | 29.4-40.7 fps |
+| dcxv v3 scalar decode | 14.6-17.5 fps | 17.5-22.2 fps |
+| scalar / x264 ultrafast | 0.43-0.54x | 0.56-0.62x |
+
+x264 ultrafast decodes at the same speed on both cores; the dcxv scalar decoder is ~25 % faster on V3. So the
+comparison against x264 is **harsher on N2**. Carrying the N2 ratios forward at the measured 1.56-1.70x,
+NEON on N2 would be *computed* **0.73-0.95x** of x264 ultrafast — **0 to 1 of 14**, not 6 of 14. The pool gives
+whichever core it likes and no N2 full-bench job was obtained.
+
+**So the honest answer has two halves: 6 of 14 measured on Neoverse-V3, and a computed 0-1 of 14 on Neoverse-N2.**
+Neither is a clear majority.
+
+### How far from the bar
+
+On the V3 table, winning 8 of 14 needs the 8th-best clip (0.96x) above 1.0, so **+4.2 %**. That is less than the
+SVE2 gather alone is worth: at the measured 1.28x on lookups that are 42 % of the step, *computed* +7 % would put
+10 of 14 clips past x264 ultrafast on this core. The bar is a change away, not a redesign away — on V3. On N2 the
+same arithmetic needs +5 % to +37 % depending on the clip and does not come within reach of a majority.
+
+### Tests
+
+`ci_test.sh` reported 23 of 28 on both architectures. All five failures are **a fault in my bench launcher, not in
+the codec**: it copied the `.sha256` reference files verbatim, so they reached the Linux runner with Windows line
+endings, and T1, T3, T4, T6 and T7 — all *dcx* still-image tests, nothing to do with dcxv — compared two identical
+hashes and failed on a trailing carriage return (`e2bebe9c... != e2bebe9c...^M`). The 23 that pass include every
+dcxv test, T21-T28 among them. Fixed in `launch.sh`, and `.github/workflows/build.yml` now runs T1-T28 on
+`ubuntu-24.04-arm` as well, from a clean checkout, which is the right place for this evidence.
 
 ## Predictions against outcomes
 
