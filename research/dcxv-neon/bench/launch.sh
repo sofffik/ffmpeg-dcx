@@ -16,7 +16,10 @@ rm -rf "$P"; mkdir -p "$P/dcxsrc"
 # "strip CR from these extensions". It is now content-based -- a file holding a NUL byte is binary and is copied
 # byte for byte, anything else is text and has CR stripped -- and the result is checked file by file below, so a
 # newly added file cannot slip through on its extension.
-is_binary() { LC_ALL=C grep -qU $'\x00' "$1"; }
+# A shell string cannot hold a NUL, so grep -qU $'\x00' searches for the EMPTY pattern and matches everything --
+# which is how ci_test.sh once reached the runner with CRLF even though this function existed. Removing the NULs
+# and comparing is the test that actually works.
+is_binary() { ! tr -d '\000' < "$1" | cmp -s - "$1"; }
 strip_cr() { sed 's/\r$//' "$1" > "$2"; }
 copy_one() { if is_binary "$1"; then cp "$1" "$2"; else strip_cr "$1" "$2"; fi; }
 strip_cr "$SRC/research/dcxv-neon/bench/$SCRIPT" "$P/run.sh"
@@ -46,8 +49,16 @@ T=$(mktemp -d); KEY=$KEY openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KEY -in p
 bash -n "$T/run.sh"
 [ -s "$T/dcxsrc/COMMIT" ] && [ -s "$T/dcxsrc/dcx/dcxv3_neon.h" ] && [ -s "$T/dcxsrc/test/v3_check.c" ] \
   && [ -s "$T/dcxsrc/test/bbb12.y4m" ] && [ -s "$T/decbench.c" ] || { echo "payload incomplete"; exit 1; }
-# every text file in the unpacked payload must be free of CR, and every binary file byte-identical to its source
+# Two checks that do NOT share a predicate with the classifier above, because the first version of this check used
+# the same broken is_binary and therefore validated itself.
+# (a) by extension: anything a shell, python or C compiler will parse must have no CR, whatever the classifier said.
 bad=0
+while IFS= read -r f; do
+  case "$f" in *.sh|*.py|*.c|*.h|*.md|*.txt|*.yml|*.sha256|run.sh|*/COMMIT)
+    LC_ALL=C grep -qU $'\r' "$f" && { echo "CR IN A FILE THAT MUST NOT HAVE IT: ${f#$T/}"; bad=1; } ;;
+  esac
+done < <(find "$T" -type f)
+# (b) by classification: no CR in anything classed as text, and every binary byte-identical to its source
 while IFS= read -r f; do
   r=${f#$T/}
   if is_binary "$f"; then
