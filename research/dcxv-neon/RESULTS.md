@@ -28,15 +28,20 @@ measurements rather than guesses, exactly what the missing ~16 % would cost.
 
 The same build (`3a64c63`'s kernels), same clip (crowd_run 1080p, 20 frames), one thread, median of 5 rounds:
 
-| job | CPU | scalar v3 | NEON | ratio |
-|---|---|---|---|---|
-| kern4 | Neoverse-N2 | 15.94 fps | 27.08 fps | 1.699x |
-| kern5 | Neoverse-N2 | 15.83 fps | 26.79 fps | 1.692x |
-| kern3 | **Neoverse-V3** | 18.71 fps | 29.16 fps | **1.559x** |
+| job | CPU | slices | scalar v3 | NEON | ratio |
+|---|---|---|---|---|---|
+| kern4 | Neoverse-N2 | 12 | 15.94 fps | 27.08 fps | **1.699x** |
+| kern5 | Neoverse-N2 | 12 | 15.83 fps | 26.79 fps | **1.692x** |
+| kern3 | Neoverse-V3 | 12 | 18.71 fps | 29.16 fps | **1.559x** |
+| smoke2 | Neoverse-V3 | 12 | 18.74 fps | 29.27 fps | **1.562x** |
+| smoke2 | Neoverse-V3 | 1 | 18.84 fps | 31.68 fps | **1.682x** |
 
-The two N2 runs agree to 0.4 %. The V3 run is **not** an outlier to be dropped: it is a different, wider core, and
-on it the gain is 8 % *lower* — which is the same direction the Apple-silicon caveat at the end predicts, and it is
-cited there for that. "1.69x" therefore means "on Neoverse-N2", not "on ARM".
+The two N2 runs agree to 0.4 % and the two V3 runs at 12 slices agree to 0.2 %. The V3 figure was **not** an
+outlier to be dropped: the vector gain really is **8 % smaller on the wider core**, reproducibly, because a wider
+machine helps the scalar decoder more. That is the same direction the Apple-silicon caveat at the end of this file
+argues, and it is cited there for that. So "1.69x" means "on Neoverse-N2 at 12 slices", not "on ARM"; the honest
+range over the two cores is **1.56-1.70x**. The 1-slice figure is higher because fewer wavefront groups fall on the
+heavier picture-edge path.
 
 ## What was built
 
@@ -67,7 +72,8 @@ Three things in the port differ from a literal translation, each for a measured 
 | check | where | result |
 |---|---|---|
 | NEON against scalar, 10 clips x 3 keyframe intervals x 3 slice counts (10-bit, grey, grey 10-bit, 4:2:2, 4:4:4, 317x181, 9x64, 33x35), both kinds, 1 and all threads | ARM runner, real intrinsics, commit `c87ab0e` | *measured*: 90 cases, **0 not bit-exact** — but this is the port **before** the CLZ quantisers and the skip-spatial change |
-| the same matrix on the shipped kernels | ARM runner, real intrinsics, commit `3a64c63` | re-run: see below |
+| **the same matrix on the shipped kernels** | ARM runner, real intrinsics, commit `282c2a6` (Neoverse-V3) | *measured*: 90 cases, **0 not bit-exact** — this is the merge gate, and it passes |
+| every file in `dcx/` reaches the FFmpeg tree (the check the first full bench failed for want of) | ARM runner | *measured*: **all copied** |
 | the same matrix, 9 clips, on this laptop through a plain-C stand-in for the intrinsics (`research/dcxv-neon/shim/`, test only) | *laptop* | *measured*: 81 cases, **0 not bit-exact**, on the shipped kernels |
 | 252 further cases by an independent reviewer through the same shim: odd and 1x1 geometries, randomised widths and heights 1-65, every chroma layout, plus branch counters showing the all-temporal, mixed, no-temporal, edge and partial-store paths are all exercised on 8-bit, 10-bit and 4:4:4 | *laptop* | *measured*: **0 failures** |
 | CLZ quantisers against the threshold form, every difference | both | *measured*: 2558 values, **0 wrong** |
