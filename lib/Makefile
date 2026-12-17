@@ -7,7 +7,7 @@ CFLAGS += -ffp-contract=off -fvisibility=hidden -fPIC -pthread -Wall -Wextra
 LDLIBS += -pthread
 SO ?= libdcx.so
 all: libdcx.a $(SO)
-dcx.o: dcx.c dcx.h ../dcx/dcx_core.h ../dcx/dcxv_core.h ../dcx/dcxv_template.h ../dcx/dcxv3.h ../dcx/dcxv3_template.h ../dcx/dcxv3_avx2.h ../dcx/dcxv3_drv.h
+dcx.o: dcx.c dcx.h ../dcx/dcx_core.h ../dcx/dcxv_core.h ../dcx/dcxv_template.h ../dcx/dcxv3.h ../dcx/dcxv3_template.h ../dcx/dcxv3_avx2.h ../dcx/dcxv3_neon.h ../dcx/dcxv3_drv.h
 	$(CC) $(CFLAGS) -c dcx.c -o dcx.o
 libdcx.a: dcx.o
 	$(AR) rcs $@ dcx.o
