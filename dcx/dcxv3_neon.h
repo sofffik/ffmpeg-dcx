@@ -1,6 +1,6 @@
 /*
  * dcxv bitstream version 3, NEON (AArch64 Advanced SIMD) decoder of one sample size. Included by dcxv3.h once per
- * sample size with PIX, PMAX, PHALF, the quantiser thresholds T11A..T11E, T5A, T5B, REF, PATCH and N(name).
+ * sample size with PIX, PMAX, PHALF, the quantiser threshold shifts QSH11 and QSH5, REF, PATCH and N(name).
  * No include guard.
  *
  * Same layout and same decisions as the AVX2 decoder (dcxv3_avx2.h): the 8 rows of a group sit in the 8 lanes of one
@@ -20,22 +20,27 @@
  * General Public License (COPYING.GPLv2) for more details.
  */
 
-/* quantised gradient, 11 levels: the level count with the sign of d (d == 0 gives 0 because T11A is 0) */
+/* Quantised gradient with the sign of d. The thresholds of both quantisers are (2^k - 1) << SH for k = 0, 1, 2...
+ * (8-bit: 0, 1, 3, 7, 15 with SH = 0 and 0, 4 with SH = 2; 10-bit: 0, 4, 12, 28, 60 with SH = 2 and 0, 16 with
+ * SH = 4), so the level is a count of leading zeros, not a run of comparisons:
+ *     level = min(LMAX, (32 - SH) - clz(|d| + (1 << SH) - 1)) = K - max(clz(...), K - LMAX),  K = 32 - SH
+ * which is 4 instructions instead of 11 per 8 lanes. Checked against the threshold form over every |d| in
+ * research/dcxv-neon/qtest.c. d == 0 still gives 0 (threshold A is 0 in both quantisers). */
+#define DCXV3_QK11 (32 - QSH11)
+#define DCXV3_QK5  (32 - QSH5)
 static inline Dcxv3V N(dcxv3x_q11)(Dcxv3V d)
 {
     Dcxv3V a = dcxv3n_abs(d), l, m;
-    l = dcxv3n_add(dcxv3n_add(dcxv3n_gt(a, dcxv3n_dup(T11A)), dcxv3n_gt(a, dcxv3n_dup(T11B))),
-        dcxv3n_add(dcxv3n_add(dcxv3n_gt(a, dcxv3n_dup(T11C)), dcxv3n_gt(a, dcxv3n_dup(T11D))),
-                   dcxv3n_gt(a, dcxv3n_dup(T11E))));
-    l = dcxv3n_sub(dcxv3n_dup(0), l);            /* gt gives -1 per level, so negate the sum */
+    l = dcxv3n_sub(dcxv3n_dup(DCXV3_QK11),
+                   dcxv3n_max(dcxv3n_clz(dcxv3n_add(a, dcxv3n_dup((1 << QSH11) - 1))), dcxv3n_dup(DCXV3_QK11 - 5)));
     m = dcxv3n_sra(d, 31);
     return dcxv3n_sub(dcxv3n_eor(l, m), m);
 }
 static inline Dcxv3V N(dcxv3x_q5)(Dcxv3V d)
 {
     Dcxv3V a = dcxv3n_abs(d), l, m;
-    l = dcxv3n_add(dcxv3n_gt(a, dcxv3n_dup(T5A)), dcxv3n_gt(a, dcxv3n_dup(T5B)));
-    l = dcxv3n_sub(dcxv3n_dup(0), l);
+    l = dcxv3n_sub(dcxv3n_dup(DCXV3_QK5),
+                   dcxv3n_max(dcxv3n_clz(dcxv3n_add(a, dcxv3n_dup((1 << QSH5) - 1))), dcxv3n_dup(DCXV3_QK5 - 2)));
     m = dcxv3n_sra(d, 31);
     return dcxv3n_sub(dcxv3n_eor(l, m), m);
 }
@@ -232,5 +237,7 @@ DCX_INLINE int N(dcxv3x_run)(N(Dcxv3Job) *A, N(Dcxv3Job) *B)
 }
 #undef DCXV3_JSTEP
 #undef DCXV3_PATCH5
+#undef DCXV3_QK11
+#undef DCXV3_QK5
 static inline int N(dcxv3x_run1)(N(Dcxv3Job) *A) { return N(dcxv3x_run)(A, NULL); }
 static inline int N(dcxv3x_run2)(N(Dcxv3Job) *A, N(Dcxv3Job) *B) { return N(dcxv3x_run)(A, B); }

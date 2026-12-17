@@ -501,6 +501,7 @@ static inline Dcxv3V dcxv3n_eor(Dcxv3V x, Dcxv3V y) { return dcxv3n_mk(veorq_s32
 static inline Dcxv3V dcxv3n_min(Dcxv3V x, Dcxv3V y) { return dcxv3n_mk(vminq_s32(x.a, y.a), vminq_s32(x.b, y.b)); }
 static inline Dcxv3V dcxv3n_max(Dcxv3V x, Dcxv3V y) { return dcxv3n_mk(vmaxq_s32(x.a, y.a), vmaxq_s32(x.b, y.b)); }
 static inline Dcxv3V dcxv3n_abs(Dcxv3V x) { return dcxv3n_mk(vabsq_s32(x.a), vabsq_s32(x.b)); }
+static inline Dcxv3V dcxv3n_clz(Dcxv3V x) { return dcxv3n_mk(vclzq_s32(x.a), vclzq_s32(x.b)); }
 static inline Dcxv3V dcxv3n_gt(Dcxv3V x, Dcxv3V y)
 {
     return dcxv3n_mk(vreinterpretq_s32_u32(vcgtq_s32(x.a, y.a)), vreinterpretq_s32_u32(vcgtq_s32(x.b, y.b)));
@@ -618,51 +619,31 @@ static inline Dcxv3V dcxv3n_words(const uint8_t *w, const uint8_t *ix)
 #define PIX    uint8_t
 #define PMAX   255
 #define PHALF  128
-#define T11A 0
-#define T11B 1
-#define T11C 3
-#define T11D 7
-#define T11E 15
-#define T5A 0
-#define T5B 4
+#define QSH11  0                 /* the 11-level thresholds are (2^k - 1) << QSH11 */
+#define QSH5   2                 /* the 5-level thresholds are (2^k - 1) << QSH5 */
 #define REF    DcxvRef
 #define N(x)   x##_8
 #include "dcxv3_neon.h"
 #undef PIX
 #undef PMAX
 #undef PHALF
-#undef T11A
-#undef T11B
-#undef T11C
-#undef T11D
-#undef T11E
-#undef T5A
-#undef T5B
+#undef QSH11
+#undef QSH5
 #undef REF
 #undef N
 #define PIX    uint16_t
 #define PMAX   1023
 #define PHALF  512
-#define T11A 0
-#define T11B 4
-#define T11C 12
-#define T11D 28
-#define T11E 60
-#define T5A 0
-#define T5B 16
+#define QSH11  2                 /* the 11-level thresholds are (2^k - 1) << QSH11 */
+#define QSH5   4                 /* the 5-level thresholds are (2^k - 1) << QSH5 */
 #define REF    DcxvRef_10
 #define N(x)   x##_10
 #include "dcxv3_neon.h"
 #undef PIX
 #undef PMAX
 #undef PHALF
-#undef T11A
-#undef T11B
-#undef T11C
-#undef T11D
-#undef T11E
-#undef T5A
-#undef T5B
+#undef QSH11
+#undef QSH5
 #undef REF
 #undef N
 /* Advanced SIMD is mandatory in AArch64, so there is nothing to test for; the kind is the faster of the two */

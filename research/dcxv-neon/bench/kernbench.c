@@ -47,7 +47,9 @@ int main(int argc, char **argv)
 {
     long steps = argc > 1 ? atol(argv[1]) : 2000000;
     long i;
-    double t0, tn = 0, ts = 0;
+    double t0, tn = 0, tt = 0, ts = 0;
+    uint8_t modes[WID / DCXV_BS + 4];
+    memset(modes, 2, sizeof(modes));              /* every block temporal, displaced-patch prediction (the heavy branch) */
     setup();
 #ifdef DCXV3_NEON
     {
@@ -81,6 +83,14 @@ int main(int argc, char **argv)
             if (s.off > (NWORD / 2 - 64)) s.off = 16;
         }
         tn = now() - t0;
+        t0 = now();
+        for (i = 0; i < steps; i++) {            /* the same step inside a temporal block: patches, a second context */
+            int t = 64 + (int)(i & 1023);
+            dcxv3x_step_8(0, &s, t, WID - 32, 0, 8, plane, plane + WID, rows, modes + 1, pt, RP, cmap, lut, words, raw, (const uint8_t (*)[32])nbx);
+            if ((uint32_t)dcxv3n_mask(s.X) == 0xdeadu) break;
+            if (s.off > (NWORD / 2 - 64)) s.off = 16;
+        }
+        tt = now() - t0;
     }
 #endif
     {   /* the same work per sample, the way the scalar decoder does it */
@@ -111,13 +121,14 @@ int main(int argc, char **argv)
     }
     printf("STEPS %ld\n", steps);
 #ifdef DCXV3_NEON
-    printf("NEON   %.2f ns/step  %.3f ns/sample\n", tn * 1e9 / (double)steps, tn * 1e9 / (double)(steps * DCXV3_KL));
+    printf("NEON %.3f spatial_ns_per_sample %.3f temporal_ns_per_sample\n",
+           tn * 1e9 / (double)(steps * DCXV3_KL), tt * 1e9 / (double)(steps * DCXV3_KL));
 #else
     printf("NEON   not built\n");
 #endif
-    printf("SCALAR %.3f ns/sample\n", ts * 1e9 / (double)(steps * DCXV3_KL));
+    printf("SCALAR %.3f ns_per_sample\n", ts * 1e9 / (double)(steps * DCXV3_KL));
 #ifdef DCXV3_NEON
-    printf("RATIO  %.3fx\n", ts / (tn > 0 ? tn : 1));
+    printf("RATIO %.3f spatial %.3f temporal\n", ts / (tn > 0 ? tn : 1), ts / (tt > 0 ? tt : 1));
 #endif
     printf("ABLATION %s\n", DCXV3_ABL_NAME);
     return 0;

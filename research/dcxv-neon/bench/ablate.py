@@ -27,6 +27,13 @@ CUTS = {
     'store': [("""        if (act == 0xff) for (k = 0; k < DCXV3_KL; k++) rows[k][t - 2 * k] = (PIX)o[k];
         else for (k = 0; k < DCXV3_KL; k++) if (act >> k & 1) rows[k][t - 2 * k] = (PIX)o[k];""",
                """        if (act) rows[0][t] = (PIX)o[0];""")],
+    # the three quantised gradients of the displaced-patch context (temporal blocks only)
+    'tctx': [("""            ct = dcxv3n_add(dcxv3n_m11(dcxv3n_add(dcxv3n_m11(N(dcxv3x_q11)(dcxv3n_sub(L, qL))), N(dcxv3x_q11)(dcxv3n_sub(T, qT)))),
+                            N(dcxv3x_q11)(dcxv3n_sub(TR, qTR)));""",
+              "            ct = dcxv3n_add(dcxv3n_sub(L, qL), dcxv3n_sub(TR, qTR));")],
+    # the patch sample lookups (temporal blocks only)
+    'patch': [("            DCXV3_PATCH5(pt, idx, q0, qL, qT, qTL, qTR);",
+               "            q0 = qL = qT = qTL = qTR = dcxv3n_and(idx, dcxv3n_dup(255));")],
     # the median predictor
     'med': [("    pred = dcxv3n_med(L, T, TL);", "    pred = dcxv3n_add(L, T);")],
     # the renormalisation word fetch (TBL) and the state update that needs it

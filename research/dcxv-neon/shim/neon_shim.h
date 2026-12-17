@@ -34,6 +34,12 @@ NS_BIN(vmaxq_s32, int32x4_t, a.v[i] > b.v[i] ? a.v[i] : b.v[i])
 NS_BIN(vaddq_u32, uint32x4_t, a.v[i] + b.v[i])
 NS_BIN(vandq_u32, uint32x4_t, a.v[i] & b.v[i])
 NS_ int32x4_t vabsq_s32(int32x4_t a) { int32x4_t r; int i; for (i = 0; i < 4; i++) r.v[i] = a.v[i] < 0 ? (int32_t)(0u - (uint32_t)a.v[i]) : a.v[i]; return r; }
+NS_ int32x4_t vclzq_s32(int32x4_t a)
+{
+    int32x4_t r; int i, k;
+    for (i = 0; i < 4; i++) { uint32_t v = (uint32_t)a.v[i]; for (k = 0; k < 32 && !(v >> (31 - k)); k++) {} r.v[i] = k; }
+    return r;
+}
 NS_ int32x4_t vnegq_s32(int32x4_t a) { int32x4_t r; int i; for (i = 0; i < 4; i++) r.v[i] = (int32_t)(0u - (uint32_t)a.v[i]); return r; }
 NS_ uint32x4_t vcgtq_s32(int32x4_t a, int32x4_t b) { uint32x4_t r; int i; for (i = 0; i < 4; i++) r.v[i] = a.v[i] > b.v[i] ? 0xffffffffu : 0; return r; }
 NS_ uint32x4_t vceqq_s32(int32x4_t a, int32x4_t b) { uint32x4_t r; int i; for (i = 0; i < 4; i++) r.v[i] = a.v[i] == b.v[i] ? 0xffffffffu : 0; return r; }

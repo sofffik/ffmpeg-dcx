@@ -12,17 +12,22 @@ gcc --version | head -1
 awk '/cpu MHz|MHz/{print}' /proc/cpuinfo | head -2
 S=${STEPS:-3000000}
 echo "== steps per build: $S, 3 runs each, median reported"
-printf '%-8s %10s %10s %10s %8s\n' ablation ns/step ns/sample scalar_ns ratio
-for a in none ctx cmap lut raw nbbs store med words; do
+printf '%-8s %12s %12s %10s %9s %9s\n' ablation spatial_ns temporal_ns scalar_ns sp_ratio tm_ratio
+for a in none ctx tctx patch cmap lut raw nbbs store med words; do
   rm -rf t_$a; mkdir -p t_$a; cp -r "$W/dcxsrc/dcx" "$W/dcxsrc/lib" t_$a/
   python3 "$W/ablate.py" t_$a/dcx/dcxv3_neon.h $a > /dev/null || { echo "$a: ablation failed"; continue; }
   gcc -O2 -ffp-contract=off -DDCXV3_ABL_NAME="\"$a\"" -I t_$a -o kb_$a "$W/kernbench.c" -lm 2>kb_$a.log || { echo "$a BUILD FAILED"; head -5 kb_$a.log; continue; }
   for r in 1 2 3; do ./kb_$a $S > out_${a}_$r.txt; done
-  n=$(grep -h '^NEON ' out_${a}_*.txt | awk '{print $2}' | sort -n | sed -n 2p)
-  ns=$(grep -h '^NEON ' out_${a}_*.txt | awk '{print $3}' | sort -n | sed -n 2p)
+  sp=$(grep -h '^NEON ' out_${a}_*.txt | awk '{print $2}' | sort -n | sed -n 2p)
+  tm=$(grep -h '^NEON ' out_${a}_*.txt | awk '{print $4}' | sort -n | sed -n 2p)
   sc=$(grep -h '^SCALAR' out_${a}_*.txt | awk '{print $2}' | sort -n | sed -n 2p)
-  printf '%-8s %10s %10s %10s %8s\n' "$a" "$n" "$ns" "$sc" "$(python3 -c "print('%.3f' % ($sc/$ns))")"
+  printf '%-8s %12s %12s %10s %9s %9s\n' "$a" "$sp" "$tm" "$sc" \
+    "$(python3 -c "print('%.3f' % ($sc/$sp))")" "$(python3 -c "print('%.3f' % ($sc/$tm))")"
 done
+echo "== the real decoder on one clip, for the ratio the bench will see"
+gcc -O2 -ffp-contract=off -pthread -I "$W/dcxsrc" -o v3_check "$W/dcxsrc/test/v3_check.c" "$W/dcxsrc/lib/dcx.c" -lm 2>&1 | head -5
+python3 "$W/get_clip.py" https://media.xiph.org/video/derf/y4m/crowd_run_1080p50.y4m crowd.y4m 20 > /dev/null
+./v3_check crowd.y4m 20 5 12 250 | grep -E 'KIND|bit-exact|RESULT|NOT'
 echo "== instruction count of one inner step (EDGE 0, no motion blocks)"
 cat > probe.c <<'PEOF'
 #include "dcx/dcxv3.h"
