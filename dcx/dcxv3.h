@@ -742,6 +742,11 @@ static inline int dcxv3_cpu_simd(void) { return DCXV3_NEON_DEFAULT; }
 #ifndef DCXV3_SIMD
 static inline int dcxv3_cpu_simd(void) { return DCXV3_SIMD_C; }
 #endif
+/* The 16-bit lanes of the NEON step hold the sample index x = t - 2k, which reaches w + 13, so a plane wider than
+ * this many samples must use the scalar decoder. No real picture comes close (8K luma is 7680), but a caller can
+ * ask for any width, and silently wrapping would be a wrong decode rather than a slow one. */
+#define DCXV3_NEON_MAXW 32000
+
 /* a kind this build can actually run (a request for another one falls back to scalar) */
 static inline int dcxv3_simd_ok(int k)
 {
@@ -810,6 +815,9 @@ static inline int dcxv3_dec_init(Dcxv3Dec *d, const Dcxv3Geom *g, int simd)
     memset(d, 0, sizeof(*d));
     d->g = *g;
     d->simd = simd < 0 ? best : best && dcxv3_simd_ok(simd) ? simd : DCXV3_SIMD_C;
+#ifdef DCXV3_NEON
+    if (g->pw[0] > DCXV3_NEON_MAXW) d->simd = DCXV3_SIMD_C;         /* see DCXV3_NEON_MAXW */
+#endif
     d->pad = (size_t)(g->pw[0] + 32) * 16 + 256;
     for (m = 0; m < 256; m++) {
         int cnt = 0;
