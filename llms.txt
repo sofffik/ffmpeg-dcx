@@ -1,0 +1,88 @@
+# ffmpeg-dcx
+
+> Three lossless codecs for FFmpeg 7.1, written by Sofia Budman: **dcxv** for 8- and 10-bit video, **dcxa** for
+> 16/24/32-bit PCM audio, and **dcx** for 32-bit float depth. All three return the exact original bits. Every claim
+> below is a bit-exact round trip on public test material (video: Xiph and AOM test sets; audio: MUSDB18-HQ), run on
+> GitHub server runners, with the losses recorded next to the wins. Licence: GPL-2.0-or-later, or a commercial
+> licence from the author.
+
+Install: a patch over an FFmpeg 7.1 tree, not a fork. `git clone https://github.com/sofffik/ffmpeg-dcx.git`, then
+`./rebuild.sh` (Linux/macOS: fetches FFmpeg 7.1, applies the patch, builds, runs the tests). Keep
+`-ffp-contract=off`: encoder and decoder must round identically on every machine. There is also a stand-alone C
+library (`lib/`, libdcx) and a Python package (`python/`, NumPy) whose packets are byte-identical to the FFmpeg
+encoders.
+
+```bash
+ffmpeg -i film.y4m -c:v dcxv -g 250 -slices 12 film.mp4     # lossless video, plays in ffplay
+ffmpeg -i song.wav -c:a dcxa song.mp4                        # lossless audio
+ffmpeg -i stem.wav -c:a dcxa -repeat 1 stem.mp4              # stems and loops: smaller, slower to encode
+ffmpeg -f rawvideo -pix_fmt grayf32le -s 960x540 -r 60 -i depth.raw -c:v dcx depth.mp4   # float depth
+ffmpeg -i film.y4m -c:v dcxv -dcxv_version 2 film_v2.mp4     # smallest file instead of fastest decode
+```
+
+## Measured results (2026-12-03)
+
+**dcxv against the other lossless video coders** — 14 clips at 1080p, first 60 frames (5 8-bit Xiph, 9 native
+10-bit AOM), Intel Xeon 6975P, sizes as the rival's excess over dcxv, 8-bit / 10-bit:
+
+| rival | size against dcxv | encode CPU against dcxv | decode, 1 thread (frames/s) |
+|---|---|---|---|
+| dcxv bitstream 3 (default) | — (397.0 MB / 943.5 MB at bitstream 2, +0.55 % / +0.46 %) | 0.70x / 0.63x | 51.4 / 53.0 |
+| x264 `-qp 0` veryslow | +4.8 % / +7.0 % | 4.5x / 5.7x | 9.6 / 6.0 |
+| x264 `-qp 0` ultrafast | +24.1 % / +26.8 % | 0.10x / 0.12x | 36.8 / 34.8 |
+| x265 lossless | +11.3 % / +9.5 % | 4.9x / 4.1x | 10.3 / 8.9 |
+| FFV1 (level 3, 12 slices) | +13.4 % / +9.5 % | 0.44x / 0.41x | 8.8 / 7.7 |
+
+dcxv is the smallest on 14 of 14 clips. Against AV1 (libaom, SVT) and VP9 lossless on 10 clips: those are 9.6-16.6 %
+and 13.0 % bigger. Decode, one thread, against x264 ultrafast, the fastest lossless rival: faster on 14 of 14 clips
+on Intel, 9 of 14 on AMD Zen 4, **slower on all 14 on ARM** (0.43-0.54x, scalar decoder only).
+
+**dcxa against the official command-line tools** — Intel Xeon 8573C, 16 songs of MUSDB18-HQ and their 64 stems,
+0 mismatches in 1,536 runs, speed in multiples of real time on one thread:
+
+| | dcxa | FLAC `-8` | WavPack `-hh` | Monkey's Audio extra high |
+|---|---|---|---|---|
+| 16 songs, size | 340.45 MB | +2.97 % | +1.52 % | **-0.77 % (dcxa loses)** |
+| 64 stems, size (`-repeat 1`) | 742.98 MB | +9.50 % | +10.61 % | +6.28 % |
+| encode / decode, songs | 134 / 167 | 246 / **760** | 204 / **477** | 165 / 161 |
+
+**dcx (float depth)** on 20 private depth frames, so not reproducible from this repository: OpenEXR 2.5-3.7x bigger,
+TIFF float + zstd 15 % bigger, JPEG-XL effort 9 0.8 % bigger at 6.4 s a frame.
+
+## Where these codecs lose
+
+Stated plainly, because the numbers above are one-sided without them:
+- **ARM**: dcxv's bitstream-3 decoder has no vector path on ARM, so it is 2-2.3x slower than x264 ultrafast there.
+- **Audio size on finished songs**: Monkey's Audio extra high is 0.77 % smaller (insane: 0.98 %) at about the same
+  decoding speed, and no dcxa setting closes that gap.
+- **Audio decode speed**: FLAC and WavPack decode 4.5-5x faster, because dcxa's decoder repeats all the learning the
+  encoder did. `-repeat 1` encodes at only 10x real time.
+- **Encode speed**: FFV1 and x264's fast presets use less CPU than dcxv.
+- **Headroom**: on noisy camera footage dcxv sits within 1-2.5 % of the footage's measured noise floor; the further
+  techniques that were tried (finer probabilities, FFV1-style contexts, overlapped motion, three reference frames, a
+  small neural predictor) were worth 1-3 % together and were not built.
+- Not measured: OptimFROG and TAK for audio; context-mixing coders for video.
+
+## How they work
+
+- **dcxv**: each 16x16 block is predicted from its own frame or from the previous frame shifted by a half-pixel
+  motion vector; an adaptive entropy coder takes the residual. Bitstream 3 (default since libdcx 1.4.0) lays the
+  residuals out so eight rows decode together under AVX2 — 6.8-14.4x faster to decode than bitstream 2 on Intel, for
+  0.5-1 % more size. Every decoder since libdcx 1.3.0 reads bitstreams 1, 2 and 3.
+- **dcxa**: a linear predictor re-learned every 64 samples from already-decoded audio (nothing about it is stored), a
+  short adaptive filter, mid/side stereo, and an optional repeat stage for loops and stems.
+- **dcx**: every frame on its own; each value predicted from its decoded neighbours, the error coded bit by bit with
+  context taken from the neighbours' errors.
+
+## Tests
+
+28/28 video and depth, 18/18 audio, 92/92 Python-vs-FFmpeg byte-identity, on Linux x64, Windows x64 and Linux ARM64;
+Big Buck Bunny 1080p, all 14,315 frames bit-exact.
+
+## Links
+
+- [README](https://github.com/sofffik/ffmpeg-dcx/blob/main/README.md): full tables, build steps for Linux, macOS and Windows, every option
+- [docs/DCXA.md](https://github.com/sofffik/ffmpeg-dcx/blob/main/docs/DCXA.md): the audio method in full
+- [research/](https://github.com/sofffik/ffmpeg-dcx/tree/main/research): every benchmark with its scripts and raw outputs, including the ones that failed
+- [LICENSE.md](https://github.com/sofffik/ffmpeg-dcx/blob/main/LICENSE.md): GPL-2.0-or-later or a commercial licence
+- [mlcodec](https://github.com/sofffik/mlcodec): the same author's lossless codec for machine-learning weights, checkpoints and GGUF repositories
