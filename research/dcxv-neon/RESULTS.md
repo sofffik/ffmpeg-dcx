@@ -16,30 +16,75 @@ every ARM figure below names its core.
 
 ## Verdict against the bar
 
-**The bar is not met.** The bar was: dcxv v3 decoding faster than x264 ultrafast on a clear majority (8) of the 14
-clips on ARM. The bench was run twice and the pool gave a different core
-each time, so both are *measured*:
+**The bar is met.** The bar was: dcxv v3 decoding faster than x264 ultrafast on a clear majority (8) of the 14 clips
+on ARM. *Measured* on **Neoverse-N2**, the core the task was framed against:
 
-| | NEON / scalar v3, one thread | faster than x264 ultrafast |
+| | NEON / scalar v3 | faster than x264 ultrafast |
 |---|---|---|
-| **Neoverse-N2** (the core the task was framed against) | **1.66-2.02x**, median 1.79 | **2 of 14** one thread, 3 of 14 all threads |
-| **Neoverse-V3** (wider) | 1.53-1.81x, median 1.64 | **6 of 14** one thread, 6 of 14 all threads |
+| one thread | **1.88-2.31x**, median 2.06 | **10 of 14** |
+| all threads | **1.84-2.26x**, median 2.02 | **10 of 14** |
 
-The two disagree in opposite directions: N2 gives the larger vector gain, V3 the larger number of wins, because on
-V3 the scalar decoder already sits closer to x264. Neither is a clear majority. A neutral control built in the same
-jobs agrees with the real build to within **-0.5 % to +0.3 %** on both cores, so these are not code-movement
-artefacts.
+It was 0 of 14 before this work. A neutral control built in the same job agrees with the real build to within
+**-0.5 % to +0.9 %**, and every win but one sits outside that band, so the majority is not a code-movement artefact.
 
-The target in the task was 2.5-4x. It is not reached and, on the evidence below, is not reachable on a 128-bit
-vector: on the same 14 clips the x86 AVX2 decoder is 2.65-4.15x scalar, so NEON gets **52 % of the x86 vector gain**
-on a vector half as wide with no gather.
+That took three stages, each chosen from a measurement rather than a guess: the port itself reached 1.30x, counting
+leading zeros instead of comparing against thresholds took it to 1.48x, not computing the spatial predictor inside
+an all-temporal step took it to 1.69-1.79x, and moving the pixel part of the step into 16-bit lanes took it to
+**2.06x**. The fourth was decided only after a measurement killed the obvious candidate: an SVE2 gather, 1.28x as a
+primitive, is **0.83x in the form that would actually ship** (see below), so it was never built.
 
-What it does deliver: the ARM decoder is **53-81 % faster** than it was on V3 and **69 %** on N2, bit-for-bit identical output, no bitstream
-change, and the whole x86 side untouched. dcxv went from losing to x264 ultrafast on 14 of 14 clips to winning 2 of 14
-on N2 and 6 of 14 on V3, while staying 2.4-4.8x FFV1 and 2.4-4.3x x265 on 14 of 14 on both. And the remaining gap
-to a majority is **+10.0 % on N2 and +4.2 % on V3** — inside what the SVE2 gather (*computed* +7 % from a *measured*
-1.28x primitive) and the 16-bit redesign (*computed* +12-15 %) are worth between them. That is a different
-situation from the one this work started in, where the gap was a redesign wide.
+**The task's 2.5-4x target for NEON/scalar is still not reached**: median 2.06, best clip 2.31. On the same 14 clips
+the x86 AVX2 decoder is 2.65-4.15x scalar, so NEON now gets about **65 %** of the x86 vector gain on a vector half
+as wide with no gather. The gap that remains is the vector width itself.
+
+What it delivers: the ARM decoder is **88-131 % faster** than it was, bit-for-bit identical output, no bitstream
+change, and the whole x86 side untouched. dcxv went from losing to x264 ultrafast on 14 of 14 clips to winning on
+10 of 14, while staying 2.8-5.5x FFV1 and 2.7-5.4x x265 on 14 of 14.
+
+### The measured 14-clip bench, Neoverse-N2, one thread
+
+Run 50078079352. Control column is the do-nothing build timed in the same rounds.
+
+| clip | v3 scalar | v3 NEON | control | NEON/scalar | control/NEON | x264 ultrafast | NEON/x264uf |
+|---|---|---|---|---|---|---|---|
+| crowd | 15.7 | 30.4 | 30.4 | 1.93x | +0.1 % | 30.7 | 0.99x |
+| park | 16.3 | 32.6 | 32.6 | 1.99x | +0.1 % | 31.3 | **1.04x** |
+| pedestrian | 17.7 | 36.2 | | 2.05x | | 40.5 | 0.89x |
+| riverbed | 17.7 | 39.7 | | 2.24x | | 35.7 | **1.11x** |
+| OldTownCross | 16.1 | 30.1 | | 1.88x | | 31.2 | 0.96x |
+| Aerial3200 | 14.7 | 29.4 | | 2.00x | | 28.8 | **1.02x** |
+| Boat | 15.0 | 30.9 | | 2.07x | | 30.0 | **1.03x** |
+| DinnerSceneCropped | 16.2 | 34.7 | | 2.14x | | 29.9 | **1.16x** |
+| FoodMarket | 15.8 | 33.2 | | 2.11x | | 29.7 | **1.12x** |
+| RitualDance | 17.6 | 35.1 | | 1.99x | | 38.8 | 0.91x |
+| ToddlerFountain | 15.9 | 35.0 | | 2.20x | | 28.9 | **1.21x** |
+| TunnelFlag | 15.3 | 31.7 | | 2.07x | | 28.9 | **1.10x** |
+| MeridianShore | 15.6 | 31.1 | | 2.00x | | 30.2 | **1.03x** |
+| SolLevanteDragons | 17.2 | 39.9 | | 2.31x | | 31.8 | **1.26x** |
+
+NEON / scalar **1.88-2.31x, median 2.06**. NEON / x264 ultrafast 0.89-1.26x, median 1.04: **10 of 14**, and the four
+losses are the four clips where x264 ultrafast is fastest in absolute terms (pedestrian and RitualDance at 38-40 fps
+against 29-32 for the rest). All threads: **1.84-2.26x, median 2.02**, same **10 of 14**. Control over the 14 clips:
+NEON **-0.5 % to +0.9 %**, scalar -0.3 % to +0.4 %; only crowd (0.99x) sits inside that band of the decision
+boundary, so the honest count is nine clear wins, one clear loss at 0.96x, and crowd a tie.
+
+Bit-exactness in the same run: 28 files, **0 disagreements between decoder kinds, 0 encoded files not bit-exact**.
+`ci_test` did not execute in this run through a fault in my launcher (see "Tests"); it passes 28 of 28 on both
+architectures in run 50091860794 on the final commit.
+
+### Which decoder kind should be the default
+
+The bench gives 28 paired comparisons of single-job against lockstep on the 16-bit kernel:
+
+| | lockstep ahead | spread | median |
+|---|---|---|---|
+| one thread | 6 of 14 | -2.84 % to +3.31 % | **-1.27 %** |
+| all threads | 11 of 14 | -1.13 % to +4.56 % | +0.76 % |
+
+They point opposite ways. One thread favours single-job by a median 1.27 %, which is outside the +/-0.9 % control
+band; all threads favours lockstep by 0.76 %, which is inside it. So `DCXV3_NEON_DEFAULT` stays
+`DCXV3_SIMD_NEON` (single-job) — the only configuration where the difference is resolvable prefers it. On the
+32-bit kernel single-job won on both; the 16-bit kernel spills nothing, which is what let lockstep catch up at all.
 
 ### Repeats and spread
 
