@@ -502,9 +502,14 @@ one forward estimate in this file that came out right; the two before it (NEON 2
 
 ### Tests
 
-**T1-T28: 28 pass, 0 fail on ARM (Neoverse-N2) and 28 pass, 0 fail on x86-64 (AMD EPYC 9V74)** — run **50091860794**
-on commit `87bc20f`, the shipped kernel. (Runs 50071317310 and 50059218194 also reported 28 of 28, but both are the
-32-bit kernel.)
+**T1-T28: 28 pass, 0 fail on ARM (Neoverse-N2) and 28 pass, 0 fail on x86-64 (AMD EPYC 7763)** — run
+**50127347385** on commit `0c9fe76`, **the final tip**, together with the quantiser ladders (2558 differences x 8
+lanes, 0 wrong) and the width-guard cases (all six requests fall back to scalar) on the ARM job. Those two are
+NEON-only by construction, so on x86 `qtest` reports itself not applicable rather than running.
+
+An earlier green run, 50091860794 on `87bc20f`, is **not** sufficient on its own: `f2b7ab8` afterwards changed the
+decoder's kind-selection path, so the gate had to run on the tip. (Runs 50071317310 and 50059218194 also reported
+28 of 28, but both are the 32-bit kernel.)
 
 This took **three** goes, and all three failures were my bench launcher shipping Windows line endings, never the
 codec:

@@ -5,7 +5,19 @@
 #include <stdio.h>
 #include <string.h>
 #include "dcx/dcxv3.h"
+#ifdef DCXV3_NEON
 static int lev(int d, const int *t, int n) { int a = d < 0 ? -d : d, i, l = 0; for (i = 0; i < n; i++) l += a > t[i]; return d < 0 ? -l : l; }
+#endif
+#ifndef DCXV3_NEON
+/* The quantisers and the width guard tested here are the NEON kernel's; on an x86 build neither exists (the AVX2
+ * quantisers keep the threshold form and 32-bit lanes impose no width limit). Say so instead of failing to build,
+ * so the x86 log reads as "not applicable" rather than as a broken test. */
+int main(void)
+{
+    printf("QTEST skipped: this build has no NEON kernel (nothing here applies to the AVX2 or scalar decoders)\n");
+    return 0;
+}
+#else
 int main(void)
 {
     static const int t11[5] = { 0, 1, 3, 7, 15 }, t5[2] = { 0, 4 };
@@ -54,3 +66,4 @@ int main(void)
     }
     return bad != 0;
 }
+#endif
