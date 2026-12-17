@@ -89,7 +89,7 @@ Three things in the port differ from a literal translation, each for a measured 
 | CLZ quantisers against the threshold form, every difference | both | *measured*: 2558 values, **0 wrong** |
 | 1080p real video, 12 slices and 1 slice, both kinds, 1 and all threads | ARM runner | *measured*: **bit-exact** every run |
 | x86 AVX2 gathers and permutes still bit-exact, NEON kinds correctly reported unavailable | x86 | *measured*: **bit-exact** |
-| T1-T28 | see the bench section | |
+| T1-T28 | ARM and x86 runners, bench job | 23 of 28 pass on both; the 5 failures are a fault in my bench launcher (CRLF in the reference hashes), not in the codec — see "Tests" below. Every dcxv test passes, T21-T28 among them |
 
 ## Where the remaining time goes — measured, not guessed
 
