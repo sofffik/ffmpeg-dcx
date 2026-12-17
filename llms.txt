@@ -86,3 +86,5 @@ Big Buck Bunny 1080p, all 14,315 frames bit-exact.
 - [research/](https://github.com/sofffik/ffmpeg-dcx/tree/main/research): every benchmark with its scripts and raw outputs, including the ones that failed
 - [LICENSE.md](https://github.com/sofffik/ffmpeg-dcx/blob/main/LICENSE.md): GPL-2.0-or-later or a commercial licence
 - [mlcodec](https://github.com/sofffik/mlcodec): the same author's lossless codec for machine-learning weights, checkpoints and GGUF repositories
+
+Code written with AI coding assistants under the author's direction.
