@@ -334,8 +334,9 @@ the projected per-clip gap there is +4.2 % on the best clip and +51.5 % on the w
 the codec**: it copied the `.sha256` reference files verbatim, so they reached the Linux runner with Windows line
 endings, and T1, T3, T4, T6 and T7 — all *dcx* still-image tests, nothing to do with dcxv — compared two identical
 hashes and failed on a trailing carriage return (`e2bebe9c... != e2bebe9c...^M`). The 23 that pass include every
-dcxv test, T21-T28 among them. Fixed in `launch.sh`, and `.github/workflows/build.yml` now runs T1-T28 on
-`ubuntu-24.04-arm` as well, from a clean checkout, which is the right place for this evidence.
+dcxv test, T21-T28 among them. Fixed in `launch.sh`. `.github/workflows/build.yml` now also runs T1-T28 on
+`ubuntu-24.04-arm` from a clean LF checkout, which is the right place for this evidence — but see risk 1: that
+workflow could not be made to run on this repository, so the clean 28-of-28 has not been demonstrated.
 
 ## Predictions against outcomes
 
@@ -361,7 +362,13 @@ is the whole story.
 **Fixed on this branch:**
 
 1. The repository's own CI did not build or test the NEON path at all. `.github/workflows/build.yml` now runs on
-   `ubuntu-24.04-arm` as well, so T1-T28 cover the NEON decoder in CI and not only in the private bench runner.
+   `ubuntu-24.04-arm` as well, so the configuration covers it. **It has not been seen to run.** On pushing this
+   branch, every job of both workflows failed *before executing a single step* — Windows and both Linux runners, and
+   the audio workflow this branch does not touch. That pattern is a repository-level condition, not a property of
+   the change (the bench runner, a separate public repository, builds the same source fine); Actions minutes on this
+   private repository being exhausted is the recorded explanation and fits, but I could not confirm it without a
+   token scope I should not ask for. **So the T1-T28 evidence in this file still comes only from the bench job**,
+   and the CI change is correct but dormant until that is sorted.
 2. Nothing statically tied the CLZ quantiser constants to the threshold ladders, and `DCXV_T10` / `DCXV_T10B` are
    `#ifndef`-overridable, so a changed ladder would have been caught in the scalar and AVX2 decoders and would have
    made NEON diverge **silently**. `dcx/dcxv3.h` now carries a compile-time assertion over both ladders, verified to
