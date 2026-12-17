@@ -5,6 +5,38 @@
 #include <stdio.h>
 #include <string.h>
 #include "dcx/dcxv3.h"
+/* The kind-selection test runs on every build: dcxv3_pick_simd is shared code, and what it must do differs by
+ * architecture -- on a NEON build a plane too wide for the 16-bit lanes must fall back to scalar, on an AVX2 or
+ * scalar build there is no width limit at all and a wide plane must change nothing. */
+static int test_kinds(void)
+{
+    Dcxv3Geom g;
+    int req, bad = 0, wide, narrow;
+    (void)narrow;
+    memset(&g, 0, sizeof(g));
+    g.bits = 8; g.planes = 3; g.ns = 1;
+    for (req = -1; req < DCXV3_SIMD_KINDS; req++) {
+        g.pw[0] = 1920;                    narrow = dcxv3_pick_simd(&g, req);
+        g.pw[0] = DCXV3_NEON_MAXW + 1;     wide   = dcxv3_pick_simd(&g, req);
+#ifdef DCXV3_NEON
+        if (wide != DCXV3_SIMD_C) { bad++; printf("WIDTH GUARD: request %d past the limit gave kind %d, want 0\n", req, wide); }
+#else
+        if (wide != narrow) { bad++; printf("WIDTH: request %d changed from %d to %d on a wide plane; 32-bit lanes have no limit\n", req, narrow, wide); }
+#endif
+    }
+    g.pw[0] = 1920;
+#ifdef DCXV3_NEON
+    printf("KIND SELECTION %d requests: %s (1920-wide default is kind %d, NEON available as kind %d)\n",
+           DCXV3_SIMD_KINDS + 1, bad ? "FAIL" : "every request past the width limit falls back to scalar",
+           dcxv3_pick_simd(&g, -1), dcxv3_cpu_simd());
+#else
+    printf("KIND SELECTION %d requests: %s (no width limit on this build; 1920-wide default is kind %d)\n",
+           DCXV3_SIMD_KINDS + 1, bad ? "FAIL" : "a wide plane changes nothing, as it should",
+           dcxv3_pick_simd(&g, -1));
+#endif
+    return bad;
+}
+
 #ifdef DCXV3_NEON
 static int lev(int d, const int *t, int n) { int a = d < 0 ? -d : d, i, l = 0; for (i = 0; i < n; i++) l += a > t[i]; return d < 0 ? -l : l; }
 #endif
@@ -14,8 +46,8 @@ static int lev(int d, const int *t, int n) { int a = d < 0 ? -d : d, i, l = 0; f
  * so the x86 log reads as "not applicable" rather than as a broken test. */
 int main(void)
 {
-    printf("QTEST skipped: this build has no NEON kernel (nothing here applies to the AVX2 or scalar decoders)\n");
-    return 0;
+    printf("QTEST: no NEON kernel in this build, so the quantiser ladders do not apply here\n");
+    return test_kinds() != 0;
 }
 #else
 int main(void)
@@ -46,24 +78,7 @@ int main(void)
         for (k = 0; k < 8; k++) if (o[k] != lev(in[k], t5a, 2)) { bad++; printf("q5 10-bit lane %d d=%d got %d want %d\n", k, in[k], o[k], lev(in[k], t5a, 2)); }
     }
     printf("QTEST %d differences x 8 lanes, %d wrong: %s\n", n, bad, bad ? "FAIL" : "all equal to the threshold form");
-    {   /* the width guard: a plane too wide for the 16-bit lanes must select the scalar decoder, whichever route
-         * asks for a kind. Nothing exercised this until it turned out dcxv_decoder_set_simd could bypass it. */
-        Dcxv3Geom g;
-        int wide = 0, narrow = 0, req, g_bad = 0;
-        memset(&g, 0, sizeof(g));
-        g.bits = 8; g.planes = 3; g.ns = 1;
-        for (req = -1; req < DCXV3_SIMD_KINDS; req++) {
-            g.pw[0] = DCXV3_NEON_MAXW + 1;
-            wide = dcxv3_pick_simd(&g, req);
-            g.pw[0] = 1920;
-            narrow = dcxv3_pick_simd(&g, req);
-            if (wide != DCXV3_SIMD_C) { g_bad++; printf("WIDTH GUARD: request %d on a %d-wide plane gave kind %d, want 0\n", req, DCXV3_NEON_MAXW + 1, wide); }
-            if (narrow != dcxv3_pick_simd(&g, req)) g_bad++;
-        }
-        printf("WIDTH GUARD %d requests x 2 widths: %s (1920-wide picks kind %d here)\n",
-               DCXV3_SIMD_KINDS + 1, g_bad ? "FAIL" : "every request past the limit falls back to scalar", narrow);
-        bad += g_bad;
-    }
+    bad += test_kinds();
     return bad != 0;
 }
 #endif

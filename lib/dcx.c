@@ -538,7 +538,7 @@ int dcxv_decoder_get_simd(const DcxvDecoder *d)
 {
     if (!d) return DCX_E_ARG;
     if (d->v3) return d->v3->simd;
-    return d->simd < 0 ? dcxv3_cpu_simd() : d->simd && dcxv3_cpu_simd() && dcxv3_simd_ok(d->simd) ? d->simd : 0;
+    return d->simd < 0 ? dcxv3_default_simd() : d->simd && dcxv3_cpu_simd() && dcxv3_simd_ok(d->simd) ? d->simd : 0;
 }
 
 /* version 3: one slice, or two slices of a pair in lockstep */

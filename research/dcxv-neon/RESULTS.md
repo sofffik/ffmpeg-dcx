@@ -504,8 +504,15 @@ one forward estimate in this file that came out right; the two before it (NEON 2
 
 **T1-T28: 28 pass, 0 fail on ARM (Neoverse-N2) and 28 pass, 0 fail on x86-64 (AMD EPYC 7763)** — run
 **50127347385** on commit `0c9fe76`, **the final tip**, together with the quantiser ladders (2558 differences x 8
-lanes, 0 wrong) and the width-guard cases (all six requests fall back to scalar) on the ARM job. Those two are
-NEON-only by construction, so on x86 `qtest` reports itself not applicable rather than running.
+lanes, 0 wrong) and the kind-selection cases (all six requests past the width limit fall back to scalar) on the ARM
+job.
+
+A correction to what an earlier commit message claimed: it said the tests job runs those cases "on both
+architectures". On x86 it ran **neither** — `qtest` could not compile there, because the quantisers and the
+`Dcxv3W` type exist only under NEON — and the job stayed green anyway, for the `|| true` reason below. The
+quantiser ladder genuinely has nothing to test on x86, but `dcxv3_pick_simd` is shared code, so the kind-selection
+half now builds everywhere and asserts the opposite property there: with 32-bit lanes there is no width limit, and
+a wide plane must change the chosen kind not at all.
 
 An earlier green run, 50091860794 on `87bc20f`, is **not** sufficient on its own: `f2b7ab8` afterwards changed the
 decoder's kind-selection path, so the gate had to run on the tip. (Runs 50071317310 and 50059218194 also reported
@@ -554,17 +561,12 @@ is the whole story.
 **Fixed on this branch:**
 
 1. The repository's own CI did not build or test the NEON path at all. `.github/workflows/build.yml` now runs on
-   `ubuntu-24.04-arm` as well, so the configuration covers it. **It has not been seen to run, and cannot be.**
-   Every job of both workflows fails *before executing a single step* — Windows and both Linux runners, and the
-   audio workflow this branch does not touch. The cause is **account billing, not this repository and not this
-   change**: GitHub's annotation reads "The job was not started because recent account payments have failed or your
-   spending limit needs to be increased", so Actions is dead on every **private** repository of the account, the
-   archive this branch now lives in included. Public repositories get free runners, which is why the bench runner —
-   a separate public repository taking an encrypted payload — builds the same source fine, and why every figure in
-   this file comes from there. (The annotation text was read by the session coordinating this work; I saw the
-   symptom, zero-step failures across unrelated workflows, and could not read the annotation myself without a token
-   scope I should not ask for.) **So the CI change is correct but dormant until the billing is sorted**, and
-   T1-T28 evidence comes from the bench runner.
+   `ubuntu-24.04-arm` as well, so the configuration covers it, **but it has never been seen to run**: while this
+   work was done the branch lived in a private repository whose Actions were unavailable, and every job of every
+   workflow there failed before executing a single step — including workflows this branch does not touch, which is
+   how it was identified as a repository-level condition rather than anything about the change. Every figure in this
+   file therefore comes from a separate benchmark runner, and so does the T1-T28 evidence. Now that the branch is
+   merged here the configured ARM job should run on a push; **nobody has seen it pass yet.**
 2. Nothing statically tied the CLZ quantiser constants to the threshold ladders, and `DCXV_T10` / `DCXV_T10B` are
    `#ifndef`-overridable, so a changed ladder would have been caught in the scalar and AVX2 decoders and would have
    made NEON diverge **silently**. `dcx/dcxv3.h` now carries a compile-time assertion over both ladders, verified to
@@ -612,6 +614,18 @@ The same shape, in the harness rather than the launcher, and worth knowing befor
 evidence: the bench workflow runs `bash w/run.sh > result.txt 2>&1 || true`, so **the job is green whether the tests
 passed, failed, or never ran**. Every test claim in this file comes from the decrypted "N pass, M fail" line, never
 from the run's status. The run that reported `0 pass, 0 fail` is marked success in GitHub's UI.
+
+## Reproducing this
+
+`research/dcxv-neon/bench/` holds everything that ran on the runners: `full.sh` (the 14-clip bench), `smoke.sh` (the
+format matrix), `kern.sh` with `kernbench.c` and `ablate.py` (the step timings and ablations), `gather.sh` with
+`gatherbench.c` (the SVE2 comparison), `tests.sh` (T1-T28), `decbench.c`, `get_clip.py` and `summarize_neon.py`.
+`research/dcxv-neon/qtest.c` is the quantiser and kind-selection test, and `research/dcxv-neon/shim/` is the
+plain-C stand-in for the NEON intrinsics that lets the kernel be run and checked on a machine that is not ARM.
+
+Two scripts are deliberately **not** here: the ones that packed the encrypted payload and fetched the artefacts.
+They are local orchestration — paths on one machine and the handling of the runner's key — and have nothing to say
+about the codec. Everything above runs standalone given a shell, a compiler and the clips.
 
 ## What this does not cover
 

@@ -54,8 +54,15 @@
 #else
 #define DCX_UNALIGNED
 #endif
-#ifndef DCXV3_NEON_DEFAULT                 /* the NEON kind run-time selection picks; set by the ARM bench */
+/* The NEON kind chosen when the caller asks for the default. Apple silicon gets the scalar decoder: the NEON
+ * decoder has only ever run on Neoverse-N2 and V3, its gain is smaller on the wider of those two, and no Apple core
+ * has executed it. An explicit dcxv_decoder_set_simd(d, DCXV3_SIMD_NEON) still works there. */
+#ifndef DCXV3_NEON_DEFAULT
+#if defined(__APPLE__)
+#define DCXV3_NEON_DEFAULT DCXV3_SIMD_C
+#else
 #define DCXV3_NEON_DEFAULT DCXV3_SIMD_NEON
+#endif
 #endif
 
 #define DCXV3_KL   8                  /* rows per group = lanes */
@@ -482,6 +489,7 @@ static inline int dcxv3_cpu_simd(void)
     if (!(r[1] >> 5 & 1)) return DCXV3_SIMD_C;
     return !strcmp(v, "AuthenticAMD") || !strcmp(v, "HygonGenuine") ? DCXV3_SIMD_PERMUTE : DCXV3_SIMD_GATHER;
 }
+static inline int dcxv3_default_simd(void) { return dcxv3_cpu_simd(); }
 #endif
 /* ------------------------------------------------------------------ NEON decoder (AArch64; Advanced SIMD is baseline) */
 #ifdef DCXV3_NEON
@@ -736,11 +744,13 @@ static inline Dcxv3W dcxv3w_g8(const uint8_t *b, Dcxv3W i)
 #undef REF
 #undef N
 /* Advanced SIMD is mandatory in AArch64, so there is nothing to test for; the kind is the faster of the two */
-static inline int dcxv3_cpu_simd(void) { return DCXV3_NEON_DEFAULT; }
+static inline int dcxv3_cpu_simd(void) { return DCXV3_SIMD_NEON; }         /* Advanced SIMD is mandatory here */
+static inline int dcxv3_default_simd(void) { return DCXV3_NEON_DEFAULT; }
 #endif
 
 #ifndef DCXV3_SIMD
 static inline int dcxv3_cpu_simd(void) { return DCXV3_SIMD_C; }
+static inline int dcxv3_default_simd(void) { return DCXV3_SIMD_C; }
 #endif
 /* The 16-bit lanes of the NEON step hold the sample index x = t - 2k, which reaches w + 13, so a plane wider than
  * this many samples must use the scalar decoder. No real picture comes close (8K luma is 7680), but a caller can
@@ -813,8 +823,8 @@ static inline void dcxv3_dec_free(Dcxv3Dec *d)
  * dcxv3_dec_init alone while dcxv_decoder_set_simd overwrote it, which put a wrong decode behind a public API. */
 static inline int dcxv3_pick_simd(const Dcxv3Geom *g, int simd)
 {
-    int best = dcxv3_cpu_simd();
-    int k = simd < 0 ? best : best && dcxv3_simd_ok(simd) ? simd : DCXV3_SIMD_C;
+    int k = simd < 0 ? dcxv3_default_simd()
+                     : dcxv3_cpu_simd() && dcxv3_simd_ok(simd) ? simd : DCXV3_SIMD_C;
 #ifdef DCXV3_NEON
     if (g->pw[0] > DCXV3_NEON_MAXW) k = DCXV3_SIMD_C;               /* see DCXV3_NEON_MAXW */
 #else
