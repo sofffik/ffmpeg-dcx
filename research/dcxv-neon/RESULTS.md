@@ -69,7 +69,17 @@ heavier picture-edge path.
 Two decoder kinds are selectable at run time, `DCXV3_SIMD_NEON` (3, one slice-plane per step) and
 `DCXV3_SIMD_NEON2` (4, two in lockstep, which is what AVX2 does).
 
-Three things in the port differ from a literal translation, each for a measured reason:
+Four things differ from a literal translation, each for a measured reason:
+
+0. **The pixel part of the step runs in 16-bit lanes, so all eight rows sit in one register.** Samples,
+   predictions, quantised gradients and the context all fit: the widest spatial context is 16 637 and the widest
+   temporal one 17 994, against int16's 32 767. Only the rANS state, the bit positions and the table indices stay
+   32 bits, with narrowing at the four places the domains meet (the context into the map lookup, the residual back
+   out, the lane mask for the edge rules, and the patch samples). *Measured* on the generated code: the interior
+   step falls from 679 to 480 instructions and the edge-and-first-group step from 785 to 586, with register spills
+   from 4 and 12 to **zero** — the spills were what the register pair cost. On the real decoder on Neoverse-N2 this
+   is worth **1.69x -> 1.944x** on crowd_run. A plane wider than `DCXV3_NEON_MAXW` falls back to scalar, because the
+   16-bit lanes hold the sample index.
 
 1. **The quantisers are a count of leading zeros, not a run of comparisons.** Both quantiser ladders have
    thresholds `(2^k - 1) << SH` (8-bit: 0, 1, 3, 7, 15 and 0, 4; 10-bit: 0, 4, 12, 28, 60 and 0, 16), so the level
