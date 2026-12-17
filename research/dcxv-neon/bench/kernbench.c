@@ -47,9 +47,10 @@ int main(int argc, char **argv)
 {
     long steps = argc > 1 ? atol(argv[1]) : 2000000;
     long i;
-    double t0, tn = 0, tt = 0, ts = 0;
-    uint8_t modes[WID / DCXV_BS + 4];
+    double t0, tn = 0, tt = 0, ts = 0, tp = 0;
+    uint8_t modes[WID / DCXV_BS + 4], modes_all[(WID / DCXV_BS + 4) * 4];
     memset(modes, 2, sizeof(modes));              /* every block temporal, displaced-patch prediction (the heavy branch) */
+    memset(modes_all, 2, sizeof(modes_all));
     setup();
 #ifdef DCXV3_NEON
     {
@@ -93,6 +94,27 @@ int main(int argc, char **argv)
         tt = now() - t0;
     }
 #endif
+    {   /* building the displaced-reference patches of a block row: scalar code, the same for every decoder kind,
+         * so it is a floor under both. Reported per decoded sample of the rows it serves. */
+        DcxvRef r;
+        long rows = 0;
+        uint8_t *refp = (uint8_t *)calloc((size_t)WID * 64, 1);
+        int8_t *mvx = (int8_t *)calloc(WID / DCXV_BS + 4, 1), *mvy = (int8_t *)calloc(WID / DCXV_BS + 4, 1);
+        if (!refp || !mvx || !mvy) exit(2);
+        for (i = 0; i < (long)((size_t)WID * 64); i++) refp[i] = (uint8_t)(i * 29);
+        for (i = 0; i < WID / DCXV_BS + 4; i++) { mvx[i] = (int8_t)(3 - (i & 7)); mvy[i] = (int8_t)((i & 5) - 2); }
+        memset(&r, 0, sizeof(r));
+        r.Q = refp; r.qs = WID; r.w = WID - 32; r.h = 48; r.mvx = mvx; r.mvy = mvy;
+        r.bw = (WID - 32 + DCXV_BS - 1) / DCXV_BS; r.y0 = 0;
+        t0 = now();
+        for (i = 0; i < steps / 256; i++) {
+            dcxv3_patches_8(&r, modes_all, WID - 32, 0, 32, 16, pt);
+            rows++;
+        }
+        tp = now() - t0;
+        /* one block row of r.bw blocks serves bw * 16 * 16 samples */
+        tp = rows ? tp / (double)rows / ((double)r.bw * DCXV_BS * DCXV_BS) : 0;
+    }
     {   /* the same work per sample, the way the scalar decoder does it */
         uint32_t xs = 0x30001, pos = 0, off = 16;
         volatile int sink = 0;
@@ -127,6 +149,7 @@ int main(int argc, char **argv)
     printf("NEON   not built\n");
 #endif
     printf("SCALAR %.3f ns_per_sample\n", ts * 1e9 / (double)(steps * DCXV3_KL));
+    printf("PATCHES %.3f ns_per_sample (scalar, shared by every decoder kind)\n", tp * 1e9);
 #ifdef DCXV3_NEON
     printf("RATIO %.3f spatial %.3f temporal\n", ts / (tn > 0 ? tn : 1), ts / (tt > 0 ? tt : 1));
 #endif

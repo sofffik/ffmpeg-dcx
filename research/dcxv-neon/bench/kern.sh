@@ -21,12 +21,13 @@ for a in none ctx tctx patch cmap lut raw nbbs store med words; do
   sp=$(grep -h '^NEON ' out_${a}_*.txt | awk '{print $2}' | sort -n | sed -n 2p)
   tm=$(grep -h '^NEON ' out_${a}_*.txt | awk '{print $4}' | sort -n | sed -n 2p)
   sc=$(grep -h '^SCALAR' out_${a}_*.txt | awk '{print $2}' | sort -n | sed -n 2p)
+  [ "$a" = none ] && echo "   patch build (scalar, shared): $(grep -h '^PATCHES' out_none_*.txt | awk '{print $2}' | sort -n | sed -n 2p) ns/sample"
   printf '%-8s %12s %12s %10s %9s %9s\n' "$a" "$sp" "$tm" "$sc" \
     "$(python3 -c "print('%.3f' % ($sc/$sp))")" "$(python3 -c "print('%.3f' % ($sc/$tm))")"
 done
 echo "== the real decoder on one clip, for the ratio the bench will see"
 python3 "$W/get_clip.py" https://media.xiph.org/video/derf/y4m/crowd_run_1080p50.y4m crowd.y4m 20 > /dev/null
-for a in none patches edgeoff; do
+for a in none; do
   rm -rf d_$a; mkdir -p d_$a; cp -r "$W/dcxsrc/dcx" "$W/dcxsrc/lib" d_$a/
   python3 "$W/ablate.py" d_$a/dcx/dcxv3_neon.h $a > /dev/null || { echo "$a: ablation failed"; continue; }
   gcc -O2 -ffp-contract=off -pthread -I d_$a -o vc_$a "$W/dcxsrc/test/v3_check.c" d_$a/lib/dcx.c -lm 2>&1 | head -5
