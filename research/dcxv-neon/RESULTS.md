@@ -145,7 +145,7 @@ Four things differ from a literal translation, each for a measured reason:
 | check | where | result |
 |---|---|---|
 | NEON against scalar, 10 clips x 3 keyframe intervals x 3 slice counts (10-bit, grey, grey 10-bit, 4:2:2, 4:4:4, 317x181, 9x64, 33x35), both kinds, 1 and all threads | ARM runner, real intrinsics, commit `c87ab0e` | *measured*: 90 cases, **0 not bit-exact** — but this is the port **before** the CLZ quantisers and the skip-spatial change |
-| **the same matrix on the shipped kernels** | ARM runner, real intrinsics, commit `282c2a6` (Neoverse-V3) | *measured*: 90 cases, **0 not bit-exact** — this is the merge gate, and it passes |
+| **the same matrix on the shipped kernels** | ARM runner, real intrinsics, commit `87bc20f`, the final one (Neoverse-V3) | *measured*: 90 cases, **0 not bit-exact** — this is the merge gate, and it passes. The 16-bit kernel also passed it at `eceaff2` (Neoverse-N2), so both cores have run the gate |
 | every file in `dcx/` reaches the FFmpeg tree (the check the first full bench failed for want of) | ARM runner | *measured*: **all copied** |
 | the same matrix, 9 clips, on this laptop through a plain-C stand-in for the intrinsics (`research/dcxv-neon/shim/`, test only) | *laptop* | *measured*: 81 cases, **0 not bit-exact**, on the shipped kernels |
 | 252 further cases by an independent reviewer through the same shim: odd and 1x1 geometries, randomised widths and heights 1-65, every chroma layout, plus branch counters showing the all-temporal, mixed, no-temporal, edge and partial-store paths are all exercised on 8-bit, 10-bit and 4:4:4 | *laptop* | *measured*: **0 failures** |
