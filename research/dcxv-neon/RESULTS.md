@@ -569,6 +569,34 @@ is the whole story.
    gain shrinking 8 % from N2 to the wider V3) suggests the gain may be smaller there, not larger. Either measure it
    on a macOS ARM runner first, or ship with `DCXV3_NEON_DEFAULT` set to the scalar kind on Apple until it has been.
 
+## The rule this work is worth more than its numbers
+
+Twice in one day a measurement was withdrawn, and both times for the same reason, so it is worth stating as a rule
+rather than as two anecdotes:
+
+> **A primitive measured outside the loop it has to live in is an upper bound, never an estimate.** What ships is
+> the primitive *plus its data movement*, and that is a different quantity. Measure the shippable form before
+> deciding anything.
+
+- The hand-made NEON gather was assumed cheaper than a hardware one because a `vpgatherdd` costs 20-25 cycles in
+  isolation. Wrong: a real gather beats it by 1.28x on the same machine.
+- The SVE2 gather measured 1.28x (N2) and 1.46x (V3) on a chain that stays in SVE registers. In the decoder the
+  value must cross to a NEON register three to five times per step, and this toolchain has no register bridge: the
+  shippable form is **0.83x**. A 1.46x primitive is a 17 % loss once its data movement is counted.
+
+Both numbers were right about the primitive and useless as estimates. The corollary is the cheap one: when a change
+is costed, cost it in the form that would ship, and if that form cannot be built yet, say the figure is an upper
+bound and not a prediction.
+
+A second rule, from the plumbing rather than the codec:
+
+> **A check that shares a predicate with the thing it checks cannot fail.**
+
+The launcher's file classifier was `grep -qU $'\x00'` — a shell string cannot hold a NUL, so it matched every file.
+The verification added in the same commit called the same classifier, so it checked "binaries are byte-identical",
+found they were, and passed. Three CRLF faults reached the runner through that launcher in one day; the third was
+only caught because a test suite that should have run reported 0 pass, 0 fail.
+
 ## What this does not cover
 
 - **Apple silicon.** GitHub's macOS ARM runners are not in this harness, so no Apple figure exists, and the one
