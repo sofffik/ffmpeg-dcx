@@ -23,7 +23,7 @@
 /* Quantised gradient with the sign of d. The thresholds of both quantisers are (2^k - 1) << SH for k = 0, 1, 2...
  * (8-bit: 0, 1, 3, 7, 15 with SH = 0 and 0, 4 with SH = 2; 10-bit: 0, 4, 12, 28, 60 with SH = 2 and 0, 16 with
  * SH = 4), so the level is a count of leading zeros, not a run of comparisons:
- *     level = min(LMAX, (32 - SH) - clz(|d| + (1 << SH) - 1)) = K - max(clz(...), K - LMAX),  K = 32 - SH
+ *     level = min(LMAX, K - clz(|d| + (1 << SH) - 1)) = K - max(clz(...), K - LMAX),  K = 16 - SH (lane width)
  * which is 4 instructions instead of 11 per 8 lanes. Checked against the threshold form over every |d| in
  * research/dcxv-neon/qtest.c. d == 0 still gives 0 (threshold A is 0 in both quantisers). */
 #define DCXV3_QK11 (16 - QSH11)

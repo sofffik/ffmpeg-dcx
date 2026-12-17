@@ -808,16 +808,28 @@ static inline void dcxv3_dec_free(Dcxv3Dec *d)
     free(d->zrow); free(d->buf);
     d->zrow = NULL; d->buf = NULL; d->cap = 0;
 }
+/* The one place a decoder kind is chosen: the caller's request, what this build and CPU can run, and the width
+ * limit of the 16-bit lanes, all together. Every caller must go through this -- the width limit was once applied in
+ * dcxv3_dec_init alone while dcxv_decoder_set_simd overwrote it, which put a wrong decode behind a public API. */
+static inline int dcxv3_pick_simd(const Dcxv3Geom *g, int simd)
+{
+    int best = dcxv3_cpu_simd();
+    int k = simd < 0 ? best : best && dcxv3_simd_ok(simd) ? simd : DCXV3_SIMD_C;
+#ifdef DCXV3_NEON
+    if (g->pw[0] > DCXV3_NEON_MAXW) k = DCXV3_SIMD_C;               /* see DCXV3_NEON_MAXW */
+#else
+    (void)g;
+#endif
+    return k;
+}
+
 /* simd: -1 = the CPU's best, else DCXV3_SIMD_* (AVX2 falls back to scalar when the CPU has none) */
 static inline int dcxv3_dec_init(Dcxv3Dec *d, const Dcxv3Geom *g, int simd)
 {
-    int i, p, k, m, best = dcxv3_cpu_simd(), bps = g->bits == 10 ? 2 : 1;
+    int i, p, k, m, bps = g->bits == 10 ? 2 : 1;
     memset(d, 0, sizeof(*d));
     d->g = *g;
-    d->simd = simd < 0 ? best : best && dcxv3_simd_ok(simd) ? simd : DCXV3_SIMD_C;
-#ifdef DCXV3_NEON
-    if (g->pw[0] > DCXV3_NEON_MAXW) d->simd = DCXV3_SIMD_C;         /* see DCXV3_NEON_MAXW */
-#endif
+    d->simd = dcxv3_pick_simd(g, simd);
     d->pad = (size_t)(g->pw[0] + 32) * 16 + 256;
     for (m = 0; m < 256; m++) {
         int cnt = 0;

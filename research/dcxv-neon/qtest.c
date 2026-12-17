@@ -3,6 +3,7 @@
  *   cc -DDCXV3_NO_SIMD -include research/dcxv-neon/shim/neon_shim.h -I. research/dcxv-neon/qtest.c
  * Copyright (c) 2026 Sofia Budman. GPL-2.0-or-later or commercial license (see LICENSE.md). */
 #include <stdio.h>
+#include <string.h>
 #include "dcx/dcxv3.h"
 static int lev(int d, const int *t, int n) { int a = d < 0 ? -d : d, i, l = 0; for (i = 0; i < n; i++) l += a > t[i]; return d < 0 ? -l : l; }
 int main(void)
@@ -33,5 +34,23 @@ int main(void)
         for (k = 0; k < 8; k++) if (o[k] != lev(in[k], t5a, 2)) { bad++; printf("q5 10-bit lane %d d=%d got %d want %d\n", k, in[k], o[k], lev(in[k], t5a, 2)); }
     }
     printf("QTEST %d differences x 8 lanes, %d wrong: %s\n", n, bad, bad ? "FAIL" : "all equal to the threshold form");
+    {   /* the width guard: a plane too wide for the 16-bit lanes must select the scalar decoder, whichever route
+         * asks for a kind. Nothing exercised this until it turned out dcxv_decoder_set_simd could bypass it. */
+        Dcxv3Geom g;
+        int wide = 0, narrow = 0, req, g_bad = 0;
+        memset(&g, 0, sizeof(g));
+        g.bits = 8; g.planes = 3; g.ns = 1;
+        for (req = -1; req < DCXV3_SIMD_KINDS; req++) {
+            g.pw[0] = DCXV3_NEON_MAXW + 1;
+            wide = dcxv3_pick_simd(&g, req);
+            g.pw[0] = 1920;
+            narrow = dcxv3_pick_simd(&g, req);
+            if (wide != DCXV3_SIMD_C) { g_bad++; printf("WIDTH GUARD: request %d on a %d-wide plane gave kind %d, want 0\n", req, DCXV3_NEON_MAXW + 1, wide); }
+            if (narrow != dcxv3_pick_simd(&g, req)) g_bad++;
+        }
+        printf("WIDTH GUARD %d requests x 2 widths: %s (1920-wide picks kind %d here)\n",
+               DCXV3_SIMD_KINDS + 1, g_bad ? "FAIL" : "every request past the limit falls back to scalar", narrow);
+        bad += g_bad;
+    }
     return bad != 0;
 }

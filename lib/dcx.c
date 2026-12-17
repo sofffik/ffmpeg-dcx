@@ -530,10 +530,7 @@ int dcxv_decoder_set_simd(DcxvDecoder *d, int simd)
 {
     if (!d || simd < -1 || simd >= DCXV3_SIMD_KINDS) return DCX_E_ARG;
     d->simd = simd;
-    if (d->v3) {
-        int best = dcxv3_cpu_simd();
-        d->v3->simd = simd < 0 ? best : best && dcxv3_simd_ok(simd) ? simd : DCXV3_SIMD_C;
-    }
+    if (d->v3) d->v3->simd = dcxv3_pick_simd(&d->v3->g, simd);
     return 0;
 }
 

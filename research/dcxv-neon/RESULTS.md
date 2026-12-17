@@ -33,9 +33,9 @@ an all-temporal step took it to 1.69-1.79x, and moving the pixel part of the ste
 **2.06x**. The fourth was decided only after a measurement killed the obvious candidate: an SVE2 gather, 1.28x as a
 primitive, is **0.83x in the form that would actually ship** (see below), so it was never built.
 
-**The task's 2.5-4x target for NEON/scalar is still not reached**: median 2.06, best clip 2.31. On the same 14 clips
-the x86 AVX2 decoder is 2.65-4.15x scalar, so NEON now gets about **65 %** of the x86 vector gain on a vector half
-as wide with no gather. The gap that remains is the vector width itself.
+**The task's 2.5-4x target for NEON/scalar is still not reached**: median 2.06, best clip 2.31. In the x86 job of
+the same bench run the AVX2 decoder is **2.64-4.19x, median 3.15x** scalar, so NEON now gets about **65 %** of the
+x86 vector gain on a vector half as wide with no gather. The gap that remains is the vector width itself.
 
 What it delivers: the ARM decoder is **88-131 % faster** than it was, bit-for-bit identical output, no bitstream
 change, and the whole x86 side untouched. dcxv went from losing to x264 ultrafast on 14 of 14 clips to winning on
@@ -66,11 +66,21 @@ NEON / scalar **1.88-2.31x, median 2.06**. NEON / x264 ultrafast 0.89-1.26x, med
 and **10 of 14** all threads (1.84-2.26x, median 2.02). Also NEON / x265 **2.69-4.79x** and NEON / FFV1
 **2.81-4.90x**, on 14 of 14.
 
-Read against the control (NEON **-0.5 % to +0.9 %** over the 14 clips, scalar -0.3 % to +0.4 %), the decision
-boundary is resolvable to about 1 %: **all ten wins are clear** (the narrowest, Aerial3200, is 2 % clear) and so are
-the four losses — pedestrian 0.894x and RitualDance 0.905x by a wide margin, OldTownCross 0.965x by 3.5 %, and
-crowd 0.987x by 1.3 %, which is narrow but still outside the band. So: ten clear wins, three clear losses, one
-narrow loss. Nothing in this table is a tie.
+The control, from the same run, per thread setting:
+
+| | NEON | scalar | lockstep |
+|---|---|---|---|
+| one thread | **-0.52 % to +0.86 %** | -0.29 % to +0.41 % | — |
+| all threads | **-1.74 % to +1.79 %** | -2.17 % to +0.79 % | -1.49 % to +1.29 % |
+
+**One thread**, resolvable to about 1 %: all ten wins are clear (the narrowest, Aerial3200, by 2.1 %) and so are the
+four losses — pedestrian 0.894x and RitualDance 0.905x by a wide margin, OldTownCross 0.965x by 3.5 %, crowd 0.987x
+by 1.3 %, narrow but outside the band. Ten clear wins, three clear losses, one narrow loss; no ties.
+
+**All threads**, resolvable only to about 1.8 %: the ten wins are still all clear (the narrowest, park, by 5.0 %),
+but of the losses crowd at 0.987x is **inside** the band and is not resolvable. Ten clear wins, three clear losses,
+one unresolved — the majority holds either way. The x86 job of the same run has a wider vector control still,
+-1.29 % to +2.41 % on one thread and -2.08 % to +7.08 % on all threads (one outlier clip).
 
 The two heaviest losses are the two clips where x264 ultrafast is fastest in absolute terms (pedestrian 40.5 fps and
 RitualDance 38.8, against 29-36 for the rest) — but that is not the whole story, since riverbed at 35.7 fps and
@@ -94,10 +104,11 @@ band; all threads favours lockstep by 0.76 %, which is inside it. So `DCXV3_NEON
 `DCXV3_SIMD_NEON` (single-job) — the only configuration where the difference is resolvable prefers it. On the
 32-bit kernel single-job won on both; the 16-bit kernel spills nothing, which is what let lockstep catch up at all.
 
-### Repeats and spread
+### Repeats and spread (the 32-bit kernel, superseded)
 
-The kernels as shipped — `dcx/dcxv3_neon.h` has not changed since `ff660d3`, and nothing with a codegen effect has
-changed in `dcx/` since — on the same clip (crowd_run 1080p, 20 frames), one thread, median of 5 rounds:
+**These are the kernel BEFORE the 16-bit lanes** (`dcx/dcxv3_neon.h` was rewritten in `ce191cd`); the shipped
+decoder is 2.06x, not 1.56-1.70x. They are kept because they are the only place the two cores are compared on the
+same clip. Same clip (crowd_run 1080p, 20 frames), one thread, median of 5 rounds:
 
 | job | CPU | slices | scalar v3 | NEON | ratio |
 |---|---|---|---|---|---|
@@ -116,7 +127,7 @@ heavier picture-edge path.
 
 ## What was built
 
-`dcx/dcxv3_neon.h` (249 lines) plus a block of shared helpers in `dcx/dcxv3.h`: the AVX2 kernels of
+`dcx/dcxv3_neon.h` (265 lines) plus a block of shared helpers in `dcx/dcxv3.h`: the AVX2 kernels of
 `dcx/dcxv3_avx2.h` ported to AArch64 Advanced SIMD. Same residual layout, same static per-frame probability tables,
 **no format change**. The eight rows of a wavefront group live in two 128-bit registers instead of one 256-bit one.
 Two decoder kinds are selectable at run time, `DCXV3_SIMD_NEON` (3, one slice-plane per step) and
@@ -132,11 +143,19 @@ Four things differ from a literal translation, each for a measured reason:
    step falls from 679 to 480 instructions and the edge-and-first-group step from 785 to 586, with register spills
    from 4 and 12 to **zero** — the spills were what the register pair cost. On the real decoder on Neoverse-N2 this
    is worth **1.69x -> 1.944x** on crowd_run. A plane wider than `DCXV3_NEON_MAXW` falls back to scalar, because the
-   16-bit lanes hold the sample index.
+   16-bit lanes hold the sample index; the fallback is chosen in `dcxv3_pick_simd`, the single place any caller can
+   get a kind from. One property this change relies on that the 32-bit version did not: `dcxv3_patches` fills only
+   temporal blocks, so in a **mixed** step the lanes in a spatial block read uninitialised patch memory, and in
+   16-bit lanes a difference like `L - qL` can wrap where it previously had 32 bits of headroom. The wrap is
+   confined — `p2` is clamped before use, `eq(Mv, 1)` is false for a spatial lane so the unclamped `q0` is never
+   selected, and both `pred` and `c` are blended back by `isT` — so nothing escapes to the one index derived from
+   the 16-bit domain. An independent reviewer tested exactly this by poisoning the patch buffers with 0x00, 0x80,
+   0x7f, 0xff and 0x01 and running 30 mixed-path cases of each: **150 cases, 0 failures**.
 
 1. **The quantisers are a count of leading zeros, not a run of comparisons.** Both quantiser ladders have
    thresholds `(2^k - 1) << SH` (8-bit: 0, 1, 3, 7, 15 and 0, 4; 10-bit: 0, 4, 12, 28, 60 and 0, 16), so the level
-   is `K - max(clz(|d| + (1 << SH) - 1), K - LMAX)` with `K = 32 - SH`: four instructions per eight lanes instead of
+   is `K - max(clz(|d| + (1 << SH) - 1), K - LMAX)` with `K = 16 - SH` for the 16-bit lanes the step now uses
+   (`32 - SH` while it was 32-bit): four instructions per eight lanes instead of
    eleven. `research/dcxv-neon/qtest.c` checks this against the threshold form for every difference a sample pair
    can produce — 2558 of them, 0 wrong.
 2. **The spatial predictor is not computed inside an all-temporal step.** The AVX2 code computes the spatial
@@ -234,7 +253,13 @@ nor additive. Read them as "what removing this one part saved", in rank order, n
 Table lookups are **42 %** of the step, and on NEON each one is eight vector-to-GPR moves plus eight loads because
 there is no gather.
 
-## What would close the gap (each costed from a measurement, none of it built)
+## What would close the gap — written BEFORE the 16-bit lanes were built (superseded)
+
+**This whole section predates the change that closed the gap.** Item 2 proposes the 16-bit lanes as an estimate;
+they are now built, shipped and measured at median 2.06x, and its "~1.69x -> ~1.89x" undershot the real +15 %.
+Item 1 is SVE2, withdrawn on measurement. Item 3's conclusion ("the two together land at ~2.0x, i.e. at the bar and
+not past it") is wrong in both halves. It is kept because item 2's estimate is the one forward estimate in this work
+that pointed the right way, and because the reasoning is the record of how the decision was made.
 
 On Neoverse-V3 the bench says the gap to 8 of 14 is **+4.2 %** (the 8th-best clip is at 0.96x). On Neoverse-N2 it
 is wider: *computed* from the December ratios, the step would have to come down about **20 %** (a 20.3 ns/sample
@@ -475,16 +500,28 @@ one forward estimate in this file that came out right; the two before it (NEON 2
 
 ### Tests
 
-**T1-T28: 28 pass, 0 fail on ARM (Neoverse-N2) and 28 pass, 0 fail on x86-64 (AMD EPYC 9V74)** — run 50071317310,
-built from the same source as the bench, and the N2 full bench (run 50059218194) reports the same 28 of 28.
+**T1-T28: 28 pass, 0 fail on ARM (Neoverse-N2) and 28 pass, 0 fail on x86-64 (AMD EPYC 9V74)** — run **50091860794**
+on commit `87bc20f`, the shipped kernel. (Runs 50071317310 and 50059218194 also reported 28 of 28, but both are the
+32-bit kernel.)
 
-The first full bench reported 23 of 28 on both architectures, and all five failures were **a fault in my bench
-launcher, not in the codec**: it copied the `.sha256` reference files verbatim, so they reached the Linux runner
-with Windows line endings, and T1, T3, T4, T6 and T7 — all *dcx* still-image tests, nothing to do with dcxv —
-compared two identical hashes and failed on a trailing carriage return (`e2bebe9c... != e2bebe9c...^M`). Removing
-`*.sha256` from the verbatim-copy list fixed it, and the three jobs since then are clean, which closes the
-diagnosis. `.github/workflows/build.yml` would also run T1-T28 on `ubuntu-24.04-arm` from a clean LF checkout, but
-see risk 1: that workflow could not be made to run on this repository.
+This took **three** goes, and all three failures were my bench launcher shipping Windows line endings, never the
+codec:
+
+1. The `.sha256` reference files were in the verbatim-copy list, so they reached the Linux runner with CRLF and T1,
+   T3, T4, T6 and T7 — all *dcx* still-image tests, nothing to do with dcxv — compared two identical hashes and
+   failed on a trailing carriage return (`e2bebe9c... != e2bebe9c...^M`). Fixed by classifying files by content
+   rather than extension.
+2. That content test was `grep -qU $'\x00'` — and **a shell string cannot hold a NUL**, so it searched for the
+   empty pattern and matched every file. Everything was classed as binary and copied verbatim, and `ci_test.sh`
+   itself arrived with CRLF (`syntax error near unexpected token '|'`, 0 pass 0 fail, run 50078079352 — the run the
+   headline bench numbers come from; the decoder was unaffected because C sources tolerate CR).
+3. Worse than the bug: the verification added in the same commit called the same `is_binary`, so it classed
+   everything as binary, checked only "binaries byte-identical", and passed. **A check that shares a predicate with
+   the thing it checks cannot fail.** There are now two checks, one by extension and one by classification, and
+   only the extension one is independent — which is the one that covers `*.sh`.
+
+`.github/workflows/build.yml` would also run T1-T28 on `ubuntu-24.04-arm` from a clean LF checkout, but see risk 1:
+that workflow could not be made to run on this repository.
 
 ## Predictions against outcomes
 
@@ -520,8 +557,8 @@ is the whole story.
 2. Nothing statically tied the CLZ quantiser constants to the threshold ladders, and `DCXV_T10` / `DCXV_T10B` are
    `#ifndef`-overridable, so a changed ladder would have been caught in the scalar and AVX2 decoders and would have
    made NEON diverge **silently**. `dcx/dcxv3.h` now carries a compile-time assertion over both ladders, verified to
-   fire when either is changed. It sits inside `#ifdef DCXV3_NEON`, so it bites on an ARM or shim build — which the
-   new CI job now provides on every push.
+   fire when either is changed. It sits inside `#ifdef DCXV3_NEON`, so it bites on an ARM or shim build — the shim
+   build, since the ARM CI job could not be made to run (risk 1).
 3. `README.md` lists `dcx/dcxv3_neon.h` and says which decoder serves which architecture.
 
 **Still open, and the one thing here that could bite a user:**
@@ -541,6 +578,7 @@ is the whole story.
 - **SVE2 as a decoder path.** Only the gather primitive was measured, not a working SVE2 decoder.
 - **32-bit ARM** (armv7 NEON) is neither targeted nor measured.
 - **Encoding on ARM** is untouched; only the decoder changed.
-- The 16-bit-lane redesign is an estimate from measured shares, not a built-and-timed result.
+- Nothing in the 16-bit-lane change is an estimate any more: it is built, shipped and timed on 14 clips. What is
+  *not* covered is any core other than Neoverse-N2 and V3.
 - `research/dcxv-neon/qtest.c` reads only lane 0, so a quantiser bug confined to the upper half of the register
   pair would not show there. The format matrices would catch it, and have.
