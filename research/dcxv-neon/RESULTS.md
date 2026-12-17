@@ -8,10 +8,11 @@ or, where said, `ubuntu-24.04` (x86-64). *computed* = arithmetic on measured fig
 instruction count from a local cross-compile (clang via `python -m ziglang cc`), which is not a timing. *laptop* = a
 run on the author's own x86 machine, a different machine class from the runners. Nothing here was simulated.
 
-**The ARM runner pool is not one CPU.** Of the ten ARM jobs run for this work, **seven landed on Neoverse-N2 and
-three on Neoverse-V3**, a wider core: `kern3`, and — this matters — both the **full bench** and the **merge gate**.
-They are not consecutive in time (the V3 job at 11:25Z sits between N2 jobs at 11:06Z and 11:31Z), so the pool
-really does hand out whichever core it likes. Every ARM figure below names its core.
+**The ARM runner pool is not one CPU.** Of the eleven ARM jobs run for this work, **eight landed on Neoverse-N2 and
+three on Neoverse-V3**, a wider core: `kern3`, the merge gate, and the first full bench. They are not consecutive in
+time (the V3 job at 11:25Z sits between N2 jobs at 11:06Z and 11:31Z), so the pool hands out whichever core it
+likes — which is why the full bench was simply run again until an N2 job came up. Both cores are reported in full;
+every ARM figure below names its core.
 
 ## Verdict against the bar
 
@@ -357,6 +358,10 @@ construction the laptop figure was withdrawn for — and is quoted to show the o
 | dcxv v3 scalar decode | 14.6-17.5 fps | 17.5-22.2 fps |
 | scalar / x264 ultrafast | 0.43-0.54x | 0.54-0.66x |
 
+**This subsection has been superseded by the measured N2 bench above.** It is kept because the projection it makes
+was wrong in a way worth recording, and because its paired cross-core figures are still the clearest statement of
+how the two cores differ.
+
 Paired per clip against the December N2 raw (`research/dcxv-v3/raw/`, same harness, same FFmpeg n7.1, same gcc,
 same clips): x264 ultrafast on V3 is **1.001-1.032x** its N2 speed (median +1.7 %, faster on 14 of 14 — a small but
 perfectly systematic edge, not literally "the same"), while the dcxv scalar decoder is **1.174-1.275x**
@@ -365,19 +370,26 @@ scalar/x264 ratios by this bench's per-clip NEON/scalar ratios gives NEON on N2 
 **0.66-0.96x** of x264 ultrafast — **0 of 14**, not 6 of 14. (A cruder method, a flat 1.69x on the December ratios,
 gives 0.73-0.92x, also 0 of 14. Neither reaches 1.0 on any clip.) No N2 full-bench job was obtained.
 
-**So the honest answer has two halves: 6 of 14 measured on Neoverse-V3, and a computed 0 of 14 on Neoverse-N2.**
-Neither is a clear majority. What neither log records is the libx264 package version; that the x264 figures land
-within 3 % on 14 of 14 clips is itself evidence the binary did not change, but `full.sh` should print it in future.
+**That projection was wrong: the measured N2 answer is 2 of 14, not 0.** It multiplied the December N2 x264 ratios
+by the *V3* per-clip vector gains, and the N2 gains turn out to be larger (median 1.79 against 1.64), so it
+understated N2 by about 10 %. The lesson is the obvious one: a cross-core projection has to carry the vector gain of
+the core it is projecting onto, and that gain was exactly the unknown. What neither log records is the libx264
+package version; that the x264 figures land within 3 % on 14 of 14 clips is itself evidence the binary did not
+change, but `full.sh` should print it in future.
 
 ### How far from the bar
 
-On the V3 table, winning 8 of 14 needs the 8th-best clip (0.96x) above 1.0, so **+4.2 %** — and at +4.2 % that 8th
-clip lands at 1.0014x, which against a +/-0.4 % control is a **tie, not a win**; about +4.6 % buys a clear one.
-(+4.0 % gives only 7 of 14, so 4.2 is the true minimum to one decimal.) That is still less than the SVE2 gather
-alone is *computed* to be worth: at the measured 1.28x on lookups that are 42 % of the step, +7 % would put 10 of 14
-clips past x264 ultrafast on this core. The bar is a change away, not a redesign away — **on V3**. On N2 it is not:
-the projected per-clip gap there is +4.2 % on the best clip and +51.5 % on the worst, and reaching 8 of 14 needs
-**+22.7 %** — more than SVE2 and the 16-bit redesign together are computed to be worth.
+Winning 8 of 14 needs the 8th-best clip above 1.0. Both figures are from the measured per-clip tables:
+
+| | 8th-best clip | uplift needed | what that is |
+|---|---|---|---|
+| Neoverse-N2 | 0.909x | **+10.0 %** | SVE2 (*computed* +7 %) plus part of the 16-bit redesign (*computed* +12-15 %) |
+| Neoverse-V3 | 0.960x | **+4.2 %** | less than SVE2 alone |
+
+On V3, +4.2 % puts that 8th clip at 1.0014x, which against a +/-0.4 % control is a **tie, not a win**; about +4.6 %
+buys a clear one (+4.0 % gives only 7 of 14, so 4.2 is the true minimum to one decimal). Applied per clip, the
+*computed* +7 % from SVE2 alone puts **10 of 14** past x264 ultrafast on V3. On N2 it takes two changes rather than
+one, but both are costed from measurements rather than guessed, and neither is a redesign.
 
 ### Tests
 
