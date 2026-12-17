@@ -273,7 +273,11 @@ against today's 8.40).
    different clip size from the ARM figures and is quoted only to show the order of the gap, not as a ratio of
    ratios.
 
-## The 14-clip bench
+## The 14-clip bench on the 32-bit kernel (superseded, kept for the record)
+
+**Everything in this section measures the kernel BEFORE the 16-bit lanes.** The verdict section above has the final
+numbers. It is kept because the two cores behave differently in a way the final single-core run does not show, and
+because the N2-against-V3 reasoning here is still the best account of that.
 
 Run 50047660677, `research/dcxv-neon/bench/full.sh`, commit `b0dd53b`. 1080p 4:2:0, first 60 frames of each clip:
 the same 5 Xiph 8-bit and 9 AOM 10-bit clips as `research/dcxv-v3/BENCH_2026-12-03.md`. FFmpeg n7.1 + dcx +
@@ -408,7 +412,8 @@ the CPU picks for itself, so it gives the vector-against-scalar figure on the re
 | x86-64 AMD EPYC 9V74 (AVX2) | **2.65-4.15x, median 3.17x** |
 | ARM Neoverse-V3 (NEON) | **1.53-1.81x, median 1.64x** |
 
-NEON gets **52 %** of the x86 vector gain (*computed*, 1.64/3.17) on a vector half as wide and with no gather.
+On the **final** 16-bit kernel ARM reaches a median 2.06x, so NEON gets **65 %** of the x86 vector gain
+(*computed*, 2.06/3.17) — up from 52 % on the 32-bit kernel.
 Three caveats, since this is the one figure that compares machines: the x86 kind here is **permutes** on AMD (the
 explicit-kind rows in the same job agree — `lib2`/`lib0` is 2.651-4.146, median 3.208, and permutes beat gathers on
 14 of 14 clips on this AMD part, as `dcxv3_avx2.h` says they should; the gathers kind is 2.569-3.949, median 3.103,
@@ -446,20 +451,18 @@ the core it is projecting onto, and that gain was exactly the unknown. What neit
 package version; that the x264 figures land within 3 % on 14 of 14 clips is itself evidence the binary did not
 change, but `full.sh` should print it in future.
 
-### How far from the bar
+### How far the bar was, as it stood on the 32-bit kernel — and what closed it
 
-Winning 8 of 14 needs the 8th-best clip above 1.0. Both figures are from the measured per-clip tables:
+Winning 8 of 14 needed the 8th-best clip above 1.0:
 
-| | 8th-best clip | uplift needed | what is left that could buy it |
+| | 8th-best clip | uplift needed | what closed it |
 |---|---|---|---|
-| Neoverse-N2 | 0.909x | **+10.0 %** | the 16-bit redesign (*computed* +12-15 %) — the only lever left |
-| Neoverse-V3 | 0.960x | **+4.2 %** | the 16-bit redesign, with room to spare |
+| Neoverse-N2 | 0.909x | **+10.0 %** | the 16-bit lanes, *measured* **+15 %** on crowd_run |
+| Neoverse-V3 | 0.960x | **+4.2 %** | the same change, *measured* +12 % on V3 |
 
-With SVE2 withdrawn (see below), the 16-bit-lane redesign is the **only** remaining measured route to the bar, and
-it is enough for both cores on paper. Nothing else found in this work is worth more than a few per cent.
-
-On V3, +4.2 % puts that 8th clip at 1.0014x, which against a +/-0.4 % control is a **tie, not a win**; about +4.6 %
-buys a clear one (+4.0 % gives only 7 of 14, so 4.2 is the true minimum to one decimal).
+With SVE2 withdrawn (below), the 16-bit-lane redesign was the only remaining measured route, and it turned out to be
+enough for both cores by more than the margin: N2 went from 2 of 14 to **10 of 14**. Its *computed* +12-15 % is the
+one forward estimate in this file that came out right; the two before it (NEON 2.0-3.2x, SVE2 +7 %) did not.
 
 ### Tests
 
