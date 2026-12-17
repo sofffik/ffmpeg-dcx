@@ -547,13 +547,17 @@ is the whole story.
 **Fixed on this branch:**
 
 1. The repository's own CI did not build or test the NEON path at all. `.github/workflows/build.yml` now runs on
-   `ubuntu-24.04-arm` as well, so the configuration covers it. **It has not been seen to run.** On pushing this
-   branch, every job of both workflows failed *before executing a single step* — Windows and both Linux runners, and
-   the audio workflow this branch does not touch. That pattern is a repository-level condition, not a property of
-   the change (the bench runner, a separate public repository, builds the same source fine); Actions minutes on this
-   private repository being exhausted is the recorded explanation and fits, but I could not confirm it without a
-   token scope I should not ask for. **So the T1-T28 evidence in this file still comes only from the bench job**,
-   and the CI change is correct but dormant until that is sorted.
+   `ubuntu-24.04-arm` as well, so the configuration covers it. **It has not been seen to run, and cannot be.**
+   Every job of both workflows fails *before executing a single step* — Windows and both Linux runners, and the
+   audio workflow this branch does not touch. The cause is **account billing, not this repository and not this
+   change**: GitHub's annotation reads "The job was not started because recent account payments have failed or your
+   spending limit needs to be increased", so Actions is dead on every **private** repository of the account, the
+   archive this branch now lives in included. Public repositories get free runners, which is why the bench runner —
+   a separate public repository taking an encrypted payload — builds the same source fine, and why every figure in
+   this file comes from there. (The annotation text was read by the session coordinating this work; I saw the
+   symptom, zero-step failures across unrelated workflows, and could not read the annotation myself without a token
+   scope I should not ask for.) **So the CI change is correct but dormant until the billing is sorted**, and
+   T1-T28 evidence comes from the bench runner.
 2. Nothing statically tied the CLZ quantiser constants to the threshold ladders, and `DCXV_T10` / `DCXV_T10B` are
    `#ifndef`-overridable, so a changed ladder would have been caught in the scalar and AVX2 decoders and would have
    made NEON diverge **silently**. `dcx/dcxv3.h` now carries a compile-time assertion over both ladders, verified to
