@@ -25,9 +25,14 @@ for a in none ctx tctx patch cmap lut raw nbbs store med words; do
     "$(python3 -c "print('%.3f' % ($sc/$sp))")" "$(python3 -c "print('%.3f' % ($sc/$tm))")"
 done
 echo "== the real decoder on one clip, for the ratio the bench will see"
-gcc -O2 -ffp-contract=off -pthread -I "$W/dcxsrc" -o v3_check "$W/dcxsrc/test/v3_check.c" "$W/dcxsrc/lib/dcx.c" -lm 2>&1 | head -5
 python3 "$W/get_clip.py" https://media.xiph.org/video/derf/y4m/crowd_run_1080p50.y4m crowd.y4m 20 > /dev/null
-./v3_check crowd.y4m 20 5 12 250 | grep -E 'KIND|bit-exact|RESULT|NOT'
+for a in none patches edgeoff; do
+  rm -rf d_$a; mkdir -p d_$a; cp -r "$W/dcxsrc/dcx" "$W/dcxsrc/lib" d_$a/
+  python3 "$W/ablate.py" d_$a/dcx/dcxv3_neon.h $a > /dev/null || { echo "$a: ablation failed"; continue; }
+  gcc -O2 -ffp-contract=off -pthread -I d_$a -o vc_$a "$W/dcxsrc/test/v3_check.c" d_$a/lib/dcx.c -lm 2>&1 | head -5
+  echo "-- decoder ablation $a (none = the real decoder; the others decode nonsense, timing only)"
+  ./vc_$a crowd.y4m 20 5 12 250 | grep -E "KIND|RESULT"
+done
 echo "== instruction count of one inner step (EDGE 0, no motion blocks)"
 cat > probe.c <<'PEOF'
 #include "dcx/dcxv3.h"

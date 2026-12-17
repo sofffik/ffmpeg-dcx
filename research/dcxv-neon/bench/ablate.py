@@ -28,12 +28,21 @@ CUTS = {
         else for (k = 0; k < DCXV3_KL; k++) if (act >> k & 1) rows[k][t - 2 * k] = (PIX)o[k];""",
                """        if (act) rows[0][t] = (PIX)o[0];""")],
     # the three quantised gradients of the displaced-patch context (temporal blocks only)
-    'tctx': [("""            ct = dcxv3n_add(dcxv3n_m11(dcxv3n_add(dcxv3n_m11(N(dcxv3x_q11)(dcxv3n_sub(L, qL))), N(dcxv3x_q11)(dcxv3n_sub(T, qT)))),
-                            N(dcxv3x_q11)(dcxv3n_sub(TR, qTR)));""",
-              "            ct = dcxv3n_add(dcxv3n_sub(L, qL), dcxv3n_sub(TR, qTR));")],
+    'tctx': [("""        ct = dcxv3n_add(dcxv3n_m11(dcxv3n_add(dcxv3n_m11(N(dcxv3x_q11)(dcxv3n_sub(L, qL))), N(dcxv3x_q11)(dcxv3n_sub(T, qT)))),
+                        N(dcxv3x_q11)(dcxv3n_sub(TR, qTR)));""",
+              "        ct = dcxv3n_add(dcxv3n_sub(L, qL), dcxv3n_sub(TR, qTR));")],
     # the patch sample lookups (temporal blocks only)
-    'patch': [("            DCXV3_PATCH5(pt, idx, q0, qL, qT, qTL, qTR);",
-               "            q0 = qL = qT = qTL = qTR = dcxv3n_and(idx, dcxv3n_dup(255));")],
+    'patch': [("        DCXV3_PATCH5(pt, idx, q0, qL, qT, qTL, qTR);",
+               "        q0 = qL = qT = qTL = qTR = dcxv3n_and(idx, dcxv3n_dup(255));")],
+    # building the displaced-reference patches of a block row (scalar code, shared with the scalar decoder)
+    'patches': [("    if (J->r && (g - y0) % DCXV_BS == 0) N(dcxv3_patches)(J->r, J->modes, w, y0, y1, g, J->pt);",
+                 "    if (0) N(dcxv3_patches)(J->r, J->modes, w, y0, y1, g, J->pt);")],
+    # the picture-edge / slice-top path: how much the steps that take it cost
+    'edgeoff': [("""            for (t = 0; t < steps; t++) {
+                if (ef || t < 16 || t > w - 2) DCXV3_JSTEP(1, J, t);
+                else DCXV3_JSTEP(0, J, t);
+            }""",
+                 """            for (t = 0; t < steps; t++) { (void)ef; DCXV3_JSTEP(0, J, t); }""")],
     # the median predictor
     'med': [("        pred = dcxv3n_med(L, T, TL);", "        pred = dcxv3n_add(L, T);")],
     # the renormalisation word fetch (TBL) and the state update that needs it
