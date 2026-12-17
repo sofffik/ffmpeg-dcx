@@ -30,7 +30,7 @@ The target in the task was 2.5-4x. It is not reached and, on the evidence below,
 vector: on the same 14 clips the x86 AVX2 decoder is 2.65-4.15x scalar, so NEON gets **52 % of the x86 vector gain**
 on a vector half as wide with no gather.
 
-What it does deliver: the ARM decoder is **53-81 % faster** than it was, bit-for-bit identical output, no bitstream
+What it does deliver: the ARM decoder is **53-81 % faster** than it was on V3 and **69 %** on N2, bit-for-bit identical output, no bitstream
 change, and the whole x86 side untouched. dcxv went from losing to x264 ultrafast on 14 of 14 clips to winning 6 of
 14 on this core (five clear, one tie), while staying 2.63-4.81x FFV1 and 2.41-4.33x x265 on 14 of 14. And the
 remaining gap to a majority on V3 is **4.2 %**
@@ -39,7 +39,8 @@ change away on that core, which is a different situation from the one this work 
 
 ### Repeats and spread
 
-The same build (`3a64c63`'s kernels), same clip (crowd_run 1080p, 20 frames), one thread, median of 5 rounds:
+The kernels as shipped — `dcx/dcxv3_neon.h` has not changed since `ff660d3`, and nothing with a codegen effect has
+changed in `dcx/` since — on the same clip (crowd_run 1080p, 20 frames), one thread, median of 5 rounds:
 
 | job | CPU | slices | scalar v3 | NEON | ratio |
 |---|---|---|---|---|---|
