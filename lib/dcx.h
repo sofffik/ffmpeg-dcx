@@ -84,8 +84,9 @@ DCX_API int dcxv_decoder_set_threads(DcxvDecoder *d, int threads);
 DCX_API int dcxv_decode(DcxvDecoder *d, const uint8_t *packet, size_t size, void *const planes[3],
                         const ptrdiff_t strides[3], int *format);
 /* version-3 decoder kind: -1 = the fastest for this CPU (default), 0 = scalar, 1 = AVX2 with gathers (fastest on
- * Intel), 2 = AVX2 with permutes (fastest on AMD). Same output for every value; AVX2 falls back to scalar on CPUs
- * without it. dcxv_decoder_get_simd returns the kind in use (or that will be used). */
+ * Intel), 2 = AVX2 with permutes (fastest on AMD), 3 = NEON one slice-plane per step (AArch64), 4 = NEON two
+ * slice-planes in lockstep. Same output for every value; a kind this build or this CPU cannot run falls back to
+ * scalar. dcxv_decoder_get_simd returns the kind in use (or that will be used). */
 DCX_API int dcxv_decoder_set_simd(DcxvDecoder *d, int simd);
 DCX_API int dcxv_decoder_get_simd(const DcxvDecoder *d);
 /* format of a packet without decoding it (or a negative error) */

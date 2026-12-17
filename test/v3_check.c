@@ -2,7 +2,7 @@
  * libdcx check and timing for dcxv bitstream version 3, against version 2 in the same process.
  * usage: v3_check clip.y4m [frames] [rounds] [slices] [gop]
  *   encodes the clip as version 2 and version 3 (libdcx), decodes version 3 with every decoder kind (scalar, AVX2
- *   gathers, AVX2 permutes) on 1 thread and on all threads, and version 2 on 1 thread; every decoded frame is compared
+ *   gathers, AVX2 permutes, NEON, NEON lockstep) on 1 thread and on all threads, and version 2 on 1 thread; every decoded frame is compared
  *   with the source. Then times one-thread decoding (median of `rounds`). Exit code 1 if anything is not bit-exact.
  * y4m: 4:2:0, 4:2:2, 4:4:4 or mono, 8-bit or 10-bit (C420p10 ...).
  *
@@ -100,7 +100,8 @@ int main(int argc, char **argv)
     Pk p2, p3;
     int nf = argc > 2 ? atoi(argv[2]) : 30, rounds = argc > 3 ? atoi(argv[3]) : 5, slices = argc > 4 ? atoi(argv[4]) : 12;
     int gop = argc > 5 ? atoi(argv[5]) : 250, fail = 0, k, best, r;
-    const char *kn[3] = { "scalar", "AVX2 gathers", "AVX2 permutes" };
+    const char *kn[5] = { "scalar", "AVX2 gathers", "AVX2 permutes", "NEON", "NEON lockstep" };
+    double tk[5];
     uint8_t *out;
     if (argc < 2) { fprintf(stderr, "usage: v3_check clip.y4m [frames] [rounds] [slices] [gop]\n"); return 2; }
     if (read_y4m(argv[1], nf, &c) < 0) { fprintf(stderr, "cannot read %s\n", argv[1]); return 2; }
@@ -112,7 +113,7 @@ int main(int argc, char **argv)
     r = decode(&c, &p2, 1, -1, 1, out, NULL);
     printf("  check v2 decode, 1 thread: %s\n", r ? "NOT EXACT" : "bit-exact"); fail |= r != 0;
     decode(&c, &p3, 1, -1, 0, out, &best);
-    for (k = 0; k < 3; k++) {
+    for (k = 0; k < 5; k++) {
         int used;
         r = decode(&c, &p3, 1, k, 1, out, &used);
         if (used != k) { printf("  check v3 %s: not available on this CPU\n", kn[k]); continue; }
@@ -122,7 +123,7 @@ int main(int argc, char **argv)
     }
     if (rounds > 0) {
         double *t2 = calloc(rounds, sizeof(double)), *t3 = calloc(rounds, sizeof(double)), *tc = calloc(rounds, sizeof(double)), t0;
-        double *t2a = calloc(rounds, sizeof(double)), *t3a = calloc(rounds, sizeof(double));
+        double *t2a = calloc(rounds, sizeof(double)), *t3a = calloc(rounds, sizeof(double)), *tv = calloc(5 * (size_t)rounds, sizeof(double));
         int q;
         for (q = 0; q < rounds; q++) {
             t0 = now(); decode(&c, &p2, 1, -1, 0, out, NULL); t2[q] = now() - t0;
@@ -130,13 +131,21 @@ int main(int argc, char **argv)
             t0 = now(); decode(&c, &p3, 1, 0, 0, out, NULL); tc[q] = now() - t0;
             t0 = now(); decode(&c, &p2, 0, -1, 0, out, NULL); t2a[q] = now() - t0;
             t0 = now(); decode(&c, &p3, 0, best, 0, out, NULL); t3a[q] = now() - t0;
+            for (k = 0; k < 5; k++) {
+                int used;
+                t0 = now(); decode(&c, &p3, 1, k, 0, out, &used); tv[k * rounds + q] = used == k ? now() - t0 : 0;
+            }
         }
+        for (k = 0; k < 5; k++) { qsort(tv + k * rounds, rounds, sizeof(double), cmpd); tk[k] = tv[k * rounds + rounds / 2]; }
         qsort(t2, rounds, sizeof(double), cmpd); qsort(t3, rounds, sizeof(double), cmpd); qsort(tc, rounds, sizeof(double), cmpd);
         qsort(t2a, rounds, sizeof(double), cmpd); qsort(t3a, rounds, sizeof(double), cmpd);
         q = rounds / 2;
         printf("  1 thread, median of %d: v2 %.1f fps | v3 %s %.1f fps = %.2fx v2 | v3 scalar %.1f fps = %.2fx v2\n", rounds,
                c.nf / t2[q], kn[best], c.nf / t3[q], t2[q] / t3[q], c.nf / tc[q], t2[q] / tc[q]);
         printf("  all threads: v2 %.1f fps | v3 %.1f fps = %.2fx v2\n", c.nf / t2a[q], c.nf / t3a[q], t2a[q] / t3a[q]);
+        printf("  KIND 0 scalar         %.2f fps\n", tk[0] > 0 ? c.nf / tk[0] : 0.0);
+        for (k = 1; k < 5; k++)
+            if (tk[k] > 0) printf("  KIND %d %-14s %.2f fps = %.3fx scalar v3\n", k, kn[k], c.nf / tk[k], tk[0] / tk[k]);
     }
     printf("  RESULT: %s\n", fail ? "FAIL" : "all bit-exact");
     return fail;

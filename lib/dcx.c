@@ -528,11 +528,11 @@ int dcxv_decoder_set_threads(DcxvDecoder *d, int threads)
 
 int dcxv_decoder_set_simd(DcxvDecoder *d, int simd)
 {
-    if (!d || simd < -1 || simd > 2) return DCX_E_ARG;
+    if (!d || simd < -1 || simd >= DCXV3_SIMD_KINDS) return DCX_E_ARG;
     d->simd = simd;
     if (d->v3) {
         int best = dcxv3_cpu_simd();
-        d->v3->simd = simd < 0 ? best : best ? simd : DCXV3_SIMD_C;
+        d->v3->simd = simd < 0 ? best : best && dcxv3_simd_ok(simd) ? simd : DCXV3_SIMD_C;
     }
     return 0;
 }
@@ -541,7 +541,7 @@ int dcxv_decoder_get_simd(const DcxvDecoder *d)
 {
     if (!d) return DCX_E_ARG;
     if (d->v3) return d->v3->simd;
-    return d->simd < 0 ? dcxv3_cpu_simd() : d->simd && dcxv3_cpu_simd() ? d->simd : 0;
+    return d->simd < 0 ? dcxv3_cpu_simd() : d->simd && dcxv3_cpu_simd() && dcxv3_simd_ok(d->simd) ? d->simd : 0;
 }
 
 /* version 3: one slice, or two slices of a pair in lockstep */

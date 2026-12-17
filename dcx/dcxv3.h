@@ -42,7 +42,20 @@
 
 #if (defined(__x86_64__) || defined(_M_X64)) && !defined(DCXV3_NO_SIMD) && (defined(__GNUC__) || defined(_MSC_VER))
 #define DCXV3_AVX2 1
+#define DCXV3_SIMD 1
 #include <immintrin.h>
+#elif (defined(__aarch64__) || defined(_M_ARM64)) && !defined(DCXV3_NO_SIMD) && (defined(__GNUC__) || defined(_MSC_VER))
+#define DCXV3_NEON 1
+#define DCXV3_SIMD 1
+#include <arm_neon.h>
+#endif
+#if defined(__GNUC__)
+#define DCX_UNALIGNED __attribute__((aligned(1)))
+#else
+#define DCX_UNALIGNED
+#endif
+#ifndef DCXV3_NEON_DEFAULT                 /* the NEON kind run-time selection picks; set by the ARM bench */
+#define DCXV3_NEON_DEFAULT DCXV3_SIMD_NEON
 #endif
 
 #define DCXV3_KL   8                  /* rows per group = lanes */
@@ -52,6 +65,9 @@
 #define DCXV3_SIMD_C       0          /* decoder: scalar */
 #define DCXV3_SIMD_GATHER  1          /* AVX2, class tables by gathers (Intel) */
 #define DCXV3_SIMD_PERMUTE 2          /* AVX2, class tables by permutes (AMD) */
+#define DCXV3_SIMD_NEON    3          /* NEON, one slice-plane per step (AArch64) */
+#define DCXV3_SIMD_NEON2   4          /* NEON, two slice-planes in lockstep (AArch64) */
+#define DCXV3_SIMD_KINDS   5
 
 static const int dcxv3_cls_base[16] = { 0, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 256 };
 static const int dcxv3_cls_nb[16]   = { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 7, 9 };
@@ -59,6 +75,13 @@ static const int dcxv3_cls_nb[16]   = { 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5
 static const int32_t dcxv3_snb[32]   = { 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 7, 7, 9, 9, 0 };
 static const int32_t dcxv3_sbase[32] = { 0, 1, 1, 2, 2, 3, 3, 4, 4, 6, 6, 8, 8, 12, 12, 16, 16, 24, 24, 32, 32, 48, 48, 64, 64,
                                          96, 96, 128, 128, 256, 256, 0 };
+/* NEON lookup: raw bits in bits 0-3, magnitude base in bits 8-17 (the two AVX2 gathers folded into one) */
+static const int32_t dcxv3_nbbs[32] = {
+    0 | 0 << 8, 0 | 1 << 8, 0 | 1 << 8, 0 | 2 << 8, 0 | 2 << 8, 0 | 3 << 8, 0 | 3 << 8, 1 | 4 << 8,
+    1 | 4 << 8, 1 | 6 << 8, 1 | 6 << 8, 2 | 8 << 8, 2 | 8 << 8, 2 | 12 << 8, 2 | 12 << 8, 3 | 16 << 8,
+    3 | 16 << 8, 3 | 24 << 8, 3 | 24 << 8, 4 | 32 << 8, 4 | 32 << 8, 4 | 48 << 8, 4 | 48 << 8, 5 | 64 << 8,
+    5 | 64 << 8, 5 | 96 << 8, 5 | 96 << 8, 7 | 128 << 8, 7 | 128 << 8, 9 | 256 << 8, 9 | 256 << 8, 0
+};
 static inline int dcxv3_class(int a) { int c = 15; while (dcxv3_cls_base[c] > a) c--; return c; }
 
 static inline uint32_t dcxv3_rd16(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8; }
@@ -459,9 +482,207 @@ static inline int dcxv3_cpu_simd(void)
     if (!(r[1] >> 5 & 1)) return DCXV3_SIMD_C;
     return !strcmp(v, "AuthenticAMD") || !strcmp(v, "HygonGenuine") ? DCXV3_SIMD_PERMUTE : DCXV3_SIMD_GATHER;
 }
-#else
+#endif
+/* ------------------------------------------------------------------ NEON decoder (AArch64; Advanced SIMD is baseline) */
+#ifdef DCXV3_NEON
+/* 8 lanes in two 128-bit registers. Every operation below is the NEON twin of the AVX2 one in dcxv3_avx2.h. */
+typedef struct Dcxv3V { int32x4_t a, b; } Dcxv3V;
+typedef struct Dcxv3St { Dcxv3V O1, O2, R1, R2, R3, X, P; uint32_t off; } Dcxv3St;
+typedef uint32_t dcxv3n_u32u DCX_UNALIGNED;        /* the raw-bit and patch streams are read at any byte offset */
+
+static inline Dcxv3V dcxv3n_mk(int32x4_t a, int32x4_t b) { Dcxv3V r; r.a = a; r.b = b; return r; }
+static inline Dcxv3V dcxv3n_dup(int32_t x) { return dcxv3n_mk(vdupq_n_s32(x), vdupq_n_s32(x)); }
+static inline Dcxv3V dcxv3n_add(Dcxv3V x, Dcxv3V y) { return dcxv3n_mk(vaddq_s32(x.a, y.a), vaddq_s32(x.b, y.b)); }
+static inline Dcxv3V dcxv3n_sub(Dcxv3V x, Dcxv3V y) { return dcxv3n_mk(vsubq_s32(x.a, y.a), vsubq_s32(x.b, y.b)); }
+static inline Dcxv3V dcxv3n_mul(Dcxv3V x, Dcxv3V y) { return dcxv3n_mk(vmulq_s32(x.a, y.a), vmulq_s32(x.b, y.b)); }
+static inline Dcxv3V dcxv3n_and(Dcxv3V x, Dcxv3V y) { return dcxv3n_mk(vandq_s32(x.a, y.a), vandq_s32(x.b, y.b)); }
+static inline Dcxv3V dcxv3n_or(Dcxv3V x, Dcxv3V y) { return dcxv3n_mk(vorrq_s32(x.a, y.a), vorrq_s32(x.b, y.b)); }
+static inline Dcxv3V dcxv3n_eor(Dcxv3V x, Dcxv3V y) { return dcxv3n_mk(veorq_s32(x.a, y.a), veorq_s32(x.b, y.b)); }
+static inline Dcxv3V dcxv3n_min(Dcxv3V x, Dcxv3V y) { return dcxv3n_mk(vminq_s32(x.a, y.a), vminq_s32(x.b, y.b)); }
+static inline Dcxv3V dcxv3n_max(Dcxv3V x, Dcxv3V y) { return dcxv3n_mk(vmaxq_s32(x.a, y.a), vmaxq_s32(x.b, y.b)); }
+static inline Dcxv3V dcxv3n_abs(Dcxv3V x) { return dcxv3n_mk(vabsq_s32(x.a), vabsq_s32(x.b)); }
+static inline Dcxv3V dcxv3n_gt(Dcxv3V x, Dcxv3V y)
+{
+    return dcxv3n_mk(vreinterpretq_s32_u32(vcgtq_s32(x.a, y.a)), vreinterpretq_s32_u32(vcgtq_s32(x.b, y.b)));
+}
+static inline Dcxv3V dcxv3n_eq(Dcxv3V x, Dcxv3V y)
+{
+    return dcxv3n_mk(vreinterpretq_s32_u32(vceqq_s32(x.a, y.a)), vreinterpretq_s32_u32(vceqq_s32(x.b, y.b)));
+}
+/* lane = mask ? t : f (the mask is all ones or all zeros, as the comparisons give) */
+static inline Dcxv3V dcxv3n_bsl(Dcxv3V mask, Dcxv3V t, Dcxv3V f)
+{
+    return dcxv3n_mk(vbslq_s32(vreinterpretq_u32_s32(mask.a), t.a, f.a), vbslq_s32(vreinterpretq_u32_s32(mask.b), t.b, f.b));
+}
+/* shifts by a constant (macros: the count must reach the intrinsic as a literal) */
+#define dcxv3n_shl(v, n) dcxv3n_mk(vshlq_n_s32((v).a, (n)), vshlq_n_s32((v).b, (n)))
+#define dcxv3n_srl(v, n) dcxv3n_mk(vreinterpretq_s32_u32(vshrq_n_u32(vreinterpretq_u32_s32((v).a), (n))), \
+                                   vreinterpretq_s32_u32(vshrq_n_u32(vreinterpretq_u32_s32((v).b), (n))))
+#define dcxv3n_sra(v, n) dcxv3n_mk(vshrq_n_s32((v).a, (n)), vshrq_n_s32((v).b, (n)))
+/* per-lane shift counts */
+static inline Dcxv3V dcxv3n_shlv(Dcxv3V x, Dcxv3V n) { return dcxv3n_mk(vshlq_s32(x.a, n.a), vshlq_s32(x.b, n.b)); }
+static inline Dcxv3V dcxv3n_srlv(Dcxv3V x, Dcxv3V n)
+{
+    return dcxv3n_mk(vreinterpretq_s32_u32(vshlq_u32(vreinterpretq_u32_s32(x.a), vnegq_s32(n.a))),
+                     vreinterpretq_s32_u32(vshlq_u32(vreinterpretq_u32_s32(x.b), vnegq_s32(n.b))));
+}
+static inline Dcxv3V dcxv3n_m11(Dcxv3V c)
+{
+    return dcxv3n_add(dcxv3n_add(dcxv3n_shl(c, 3), dcxv3n_shl(c, 1)), c);
+}
+static inline Dcxv3V dcxv3n_m5(Dcxv3V c) { return dcxv3n_add(dcxv3n_shl(c, 2), c); }
+static inline Dcxv3V dcxv3n_med(Dcxv3V a, Dcxv3V b, Dcxv3V c)
+{
+    Dcxv3V mn = dcxv3n_min(a, b), mx = dcxv3n_max(a, b);
+    return dcxv3n_max(mn, dcxv3n_min(mx, dcxv3n_sub(dcxv3n_add(a, b), c)));
+}
+/* lanes moved up by one, scalar s into lane 0 */
+static inline Dcxv3V dcxv3n_sh1(Dcxv3V v, int32_t s)
+{
+    return dcxv3n_mk(vextq_s32(vdupq_n_s32(s), v.a, 3), vextq_s32(v.a, v.b, 3));
+}
+static inline Dcxv3V dcxv3n_k1(void)
+{
+    static const int32_t a[4] = { 0, 1, 2, 3 }, b[4] = { 4, 5, 6, 7 };
+    return dcxv3n_mk(vld1q_s32(a), vld1q_s32(b));
+}
+static inline Dcxv3V dcxv3n_k2(void)
+{
+    static const int32_t a[4] = { 0, 2, 4, 6 }, b[4] = { 8, 10, 12, 14 };
+    return dcxv3n_mk(vld1q_s32(a), vld1q_s32(b));
+}
+static inline Dcxv3V dcxv3n_lane0(void)
+{
+    static const int32_t a[4] = { -1, 0, 0, 0 };
+    return dcxv3n_mk(vld1q_s32(a), vdupq_n_s32(0));
+}
+static inline Dcxv3V dcxv3n_lane01(void)
+{
+    static const int32_t a[4] = { -1, -1, 0, 0 };
+    return dcxv3n_mk(vld1q_s32(a), vdupq_n_s32(0));
+}
+/* bit k = lane k is all ones (AVX2 movemask) */
+static inline int dcxv3n_mask(Dcxv3V v)
+{
+    static const uint32_t wa[4] = { 1, 2, 4, 8 }, wb[4] = { 16, 32, 64, 128 };
+    uint32x4_t x = vandq_u32(vreinterpretq_u32_s32(v.a), vld1q_u32(wa));
+    uint32x4_t y = vandq_u32(vreinterpretq_u32_s32(v.b), vld1q_u32(wb));
+    return (int)vaddvq_u32(vaddq_u32(x, y));
+}
+static inline Dcxv3V dcxv3n_load(const int32_t *p) { return dcxv3n_mk(vld1q_s32(p), vld1q_s32(p + 4)); }
+static inline void dcxv3n_store(int32_t *p, Dcxv3V v) { vst1q_s32(p, v.a); vst1q_s32(p + 4, v.b); }
+/* the three lookups NEON has no gather for: an index per lane, the value loaded straight into that lane */
+#define DCXV3N_IDX(i, k) ((uint32_t)vgetq_lane_s32(i, k))
+static inline Dcxv3V dcxv3n_g8(const uint8_t *b, Dcxv3V i)
+{
+    int32x4_t x = vdupq_n_s32((int32_t)b[DCXV3N_IDX(i.a, 0)]), y = vdupq_n_s32((int32_t)b[DCXV3N_IDX(i.b, 0)]);
+    x = vsetq_lane_s32((int32_t)b[DCXV3N_IDX(i.a, 1)], x, 1);
+    x = vsetq_lane_s32((int32_t)b[DCXV3N_IDX(i.a, 2)], x, 2);
+    x = vsetq_lane_s32((int32_t)b[DCXV3N_IDX(i.a, 3)], x, 3);
+    y = vsetq_lane_s32((int32_t)b[DCXV3N_IDX(i.b, 1)], y, 1);
+    y = vsetq_lane_s32((int32_t)b[DCXV3N_IDX(i.b, 2)], y, 2);
+    y = vsetq_lane_s32((int32_t)b[DCXV3N_IDX(i.b, 3)], y, 3);
+    return dcxv3n_mk(x, y);
+}
+static inline Dcxv3V dcxv3n_g32(const int32_t *b, Dcxv3V i)
+{
+    int32x4_t x = vdupq_n_s32(0), y = vdupq_n_s32(0);
+    x = vld1q_lane_s32(b + DCXV3N_IDX(i.a, 0), x, 0); y = vld1q_lane_s32(b + DCXV3N_IDX(i.b, 0), y, 0);
+    x = vld1q_lane_s32(b + DCXV3N_IDX(i.a, 1), x, 1); y = vld1q_lane_s32(b + DCXV3N_IDX(i.b, 1), y, 1);
+    x = vld1q_lane_s32(b + DCXV3N_IDX(i.a, 2), x, 2); y = vld1q_lane_s32(b + DCXV3N_IDX(i.b, 2), y, 2);
+    x = vld1q_lane_s32(b + DCXV3N_IDX(i.a, 3), x, 3); y = vld1q_lane_s32(b + DCXV3N_IDX(i.b, 3), y, 3);
+    return dcxv3n_mk(x, y);
+}
+/* 32 bits at byte offset (index << sh) of a byte stream, per lane (AVX2: a gather with scale 1 or 2) */
+DCX_INLINE Dcxv3V dcxv3n_gw(const uint8_t *b, Dcxv3V i, const int sh)
+{
+    uint32x4_t x = vdupq_n_u32(0), y = vdupq_n_u32(0);
+    x = vld1q_lane_u32((const dcxv3n_u32u *)(const void *)(b + (DCXV3N_IDX(i.a, 0) << sh)), x, 0);
+    y = vld1q_lane_u32((const dcxv3n_u32u *)(const void *)(b + (DCXV3N_IDX(i.b, 0) << sh)), y, 0);
+    x = vld1q_lane_u32((const dcxv3n_u32u *)(const void *)(b + (DCXV3N_IDX(i.a, 1) << sh)), x, 1);
+    y = vld1q_lane_u32((const dcxv3n_u32u *)(const void *)(b + (DCXV3N_IDX(i.b, 1) << sh)), y, 1);
+    x = vld1q_lane_u32((const dcxv3n_u32u *)(const void *)(b + (DCXV3N_IDX(i.a, 2) << sh)), x, 2);
+    y = vld1q_lane_u32((const dcxv3n_u32u *)(const void *)(b + (DCXV3N_IDX(i.b, 2) << sh)), y, 2);
+    x = vld1q_lane_u32((const dcxv3n_u32u *)(const void *)(b + (DCXV3N_IDX(i.a, 3) << sh)), x, 3);
+    y = vld1q_lane_u32((const dcxv3n_u32u *)(const void *)(b + (DCXV3N_IDX(i.b, 3) << sh)), y, 3);
+    return dcxv3n_mk(vreinterpretq_s32_u32(x), vreinterpretq_s32_u32(y));
+}
+/* renormalisation words: lane k takes the word at ix[4k..4k+1] of the 8 loaded here, zero elsewhere (TBL gives 0 for
+ * an index of 16 or more). Branch-free, the twin of the AVX2 permute by pfx[mask]. */
+static inline Dcxv3V dcxv3n_words(const uint8_t *w, const uint8_t *ix)
+{
+    uint8x16_t src = vld1q_u8(w);
+    return dcxv3n_mk(vreinterpretq_s32_u8(vqtbl1q_u8(src, vld1q_u8(ix))),
+                     vreinterpretq_s32_u8(vqtbl1q_u8(src, vld1q_u8(ix + 16))));
+}
+#define PIX    uint8_t
+#define PMAX   255
+#define PHALF  128
+#define T11A 0
+#define T11B 1
+#define T11C 3
+#define T11D 7
+#define T11E 15
+#define T5A 0
+#define T5B 4
+#define REF    DcxvRef
+#define N(x)   x##_8
+#include "dcxv3_neon.h"
+#undef PIX
+#undef PMAX
+#undef PHALF
+#undef T11A
+#undef T11B
+#undef T11C
+#undef T11D
+#undef T11E
+#undef T5A
+#undef T5B
+#undef REF
+#undef N
+#define PIX    uint16_t
+#define PMAX   1023
+#define PHALF  512
+#define T11A 0
+#define T11B 4
+#define T11C 12
+#define T11D 28
+#define T11E 60
+#define T5A 0
+#define T5B 16
+#define REF    DcxvRef_10
+#define N(x)   x##_10
+#include "dcxv3_neon.h"
+#undef PIX
+#undef PMAX
+#undef PHALF
+#undef T11A
+#undef T11B
+#undef T11C
+#undef T11D
+#undef T11E
+#undef T5A
+#undef T5B
+#undef REF
+#undef N
+/* Advanced SIMD is mandatory in AArch64, so there is nothing to test for; the kind is the faster of the two */
+static inline int dcxv3_cpu_simd(void) { return DCXV3_NEON_DEFAULT; }
+#endif
+
+#ifndef DCXV3_SIMD
 static inline int dcxv3_cpu_simd(void) { return DCXV3_SIMD_C; }
 #endif
+/* a kind this build can actually run (a request for another one falls back to scalar) */
+static inline int dcxv3_simd_ok(int k)
+{
+#if defined(DCXV3_AVX2)
+    return k == DCXV3_SIMD_C || k == DCXV3_SIMD_GATHER || k == DCXV3_SIMD_PERMUTE;
+#elif defined(DCXV3_NEON)
+    return k == DCXV3_SIMD_C || k == DCXV3_SIMD_NEON || k == DCXV3_SIMD_NEON2;
+#else
+    return k == DCXV3_SIMD_C;
+#endif
+}
 
 /* ------------------------------------------------------------------ decoder */
 typedef struct Dcxv3Dec {
@@ -478,6 +699,9 @@ typedef struct Dcxv3Dec {
     size_t cap, pad;
     Dcxv3Plane sp[DCXV3_MAXS][3];
     int32_t pfx[256][8];                  /* AVX2 word fetch: lane k of mask m takes word popcount(m & ((1 << k) - 1)) */
+#ifdef DCXV3_NEON
+    uint8_t nbx[256][32];                 /* the same fetch as TBL byte indices: lane k takes bytes 2w, 2w + 1 */
+#endif
 } Dcxv3Dec;
 
 #define PIX uint8_t
@@ -515,11 +739,17 @@ static inline int dcxv3_dec_init(Dcxv3Dec *d, const Dcxv3Geom *g, int simd)
     int i, p, k, m, best = dcxv3_cpu_simd(), bps = g->bits == 10 ? 2 : 1;
     memset(d, 0, sizeof(*d));
     d->g = *g;
-    d->simd = simd < 0 ? best : best ? simd : DCXV3_SIMD_C;
+    d->simd = simd < 0 ? best : best && dcxv3_simd_ok(simd) ? simd : DCXV3_SIMD_C;
     d->pad = (size_t)(g->pw[0] + 32) * 16 + 256;
     for (m = 0; m < 256; m++) {
         int cnt = 0;
         for (k = 0; k < 8; k++) { d->pfx[m][k] = cnt; cnt += m >> k & 1; }
+#ifdef DCXV3_NEON
+        for (k = 0; k < 8; k++) {
+            uint8_t *x = d->nbx[m] + 4 * k;
+            x[0] = (uint8_t)(2 * d->pfx[m][k]); x[1] = (uint8_t)(2 * d->pfx[m][k] + 1); x[2] = 255; x[3] = 255;
+        }
+#endif
     }
     for (p = 0; p < g->planes; p++) {
         if (!(d->map[p] = (uint8_t *)calloc(DCXV_NCTX + 8, 1))) return -1;
