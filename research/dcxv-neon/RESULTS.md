@@ -178,7 +178,21 @@ is wider: *computed* from the December ratios, the step would have to come down 
 scalar decoder at the 1.96x an N2 majority needs is 10.36 ns/sample; less the ~3.6 ns/sample floor leaves 6.76
 against today's 8.40).
 
-1. **SVE2 gathers.** Neoverse-N2 has SVE2 at 128 bits, whose `LD1W` gathers four lanes in one instruction.
+1. **SVE2 gathers — MEASURED AND WITHDRAWN. Do not build this.** Neoverse-N2 has SVE2 at 128 bits, whose `LD1W`
+   gathers four lanes in one instruction, and on a chain that stays in SVE registers it is *measured* **1.28x the
+   hand-made NEON gather on N2 and 1.46x on V3**. But the decoder's step is NEON, so a gathered value has to reach
+   a NEON register. The free way is `svget_neonq` / `svset_neonq`, which is GCC 14+ / clang 18+ — **the runner's gcc
+   13.3 does not have them**, and nor does the local toolchain. Without them the bridge is a 16-byte store and load
+   through the stack per gather, and there are three to five gathers per step. Measured in the shippable form:
+   **17.22 ns per round against NEON's 14.27 = 0.83x, i.e. 17 % SLOWER**, reproducible to 0.001 ns over three runs
+   with the NEON control inside the same binary (`gather2`, Neoverse-V3). So the +7 % this section previously
+   claimed is **wrong and withdrawn**: bolting an SVE2 gather onto a NEON kernel costs speed, it does not buy it.
+   SVE2 pays only if the *whole* step is SVE — a rewrite, not a port, with its own bit-exactness work — and it would
+   still do nothing for Apple silicon. What follows is the original reasoning, kept because the primitive
+   measurement stands and because the mistake (timing a primitive in isolation and assuming it composes) is the
+   same one this file records elsewhere.
+
+   Original reasoning, superseded:
    `research/dcxv-neon/bench/gatherbench.c` times the decoder's own two-level dependent lookup both ways:
    *measured* **SVE2 10.18 ns per round against NEON 13.01, = 1.28x**, three runs each, 1.278-1.280x, with the same
    NEON code inside the SVE2 binary as a control (13.005-13.025 against 13.096-13.129 in the NEON-only build, 0.8 %
@@ -381,15 +395,16 @@ change, but `full.sh` should print it in future.
 
 Winning 8 of 14 needs the 8th-best clip above 1.0. Both figures are from the measured per-clip tables:
 
-| | 8th-best clip | uplift needed | what that is |
+| | 8th-best clip | uplift needed | what is left that could buy it |
 |---|---|---|---|
-| Neoverse-N2 | 0.909x | **+10.0 %** | SVE2 (*computed* +7 %) plus part of the 16-bit redesign (*computed* +12-15 %) |
-| Neoverse-V3 | 0.960x | **+4.2 %** | less than SVE2 alone |
+| Neoverse-N2 | 0.909x | **+10.0 %** | the 16-bit redesign (*computed* +12-15 %) — the only lever left |
+| Neoverse-V3 | 0.960x | **+4.2 %** | the 16-bit redesign, with room to spare |
+
+With SVE2 withdrawn (see below), the 16-bit-lane redesign is the **only** remaining measured route to the bar, and
+it is enough for both cores on paper. Nothing else found in this work is worth more than a few per cent.
 
 On V3, +4.2 % puts that 8th clip at 1.0014x, which against a +/-0.4 % control is a **tie, not a win**; about +4.6 %
-buys a clear one (+4.0 % gives only 7 of 14, so 4.2 is the true minimum to one decimal). Applied per clip, the
-*computed* +7 % from SVE2 alone puts **10 of 14** past x264 ultrafast on V3. On N2 it takes two changes rather than
-one, but both are costed from measurements rather than guessed, and neither is a redesign.
+buys a clear one (+4.0 % gives only 7 of 14, so 4.2 is the true minimum to one decimal).
 
 ### Tests
 
