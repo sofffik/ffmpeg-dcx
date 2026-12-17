@@ -22,7 +22,7 @@ Every number is a bit-exact round trip on public test material (video: Xiph and 
 | **dcxv** size | x264 veryslow, x265, FFV1 (14 clips x 60 frames, 1080p, 8- and 10-bit) | theirs are bigger: x264 +4.8 % / +7.0 %, x265 +11.3 % / +9.5 %, FFV1 +13.4 % / +9.5 %; dcxv smallest on 14 of 14 clips |
 | **dcxv** size | AV1 (libaom, SVT) and VP9 lossless (10 clips, 8 frames, laptop) | +9.6 to +16.6 % and +13.0 % bigger |
 | **dcxv** encoding | same 14 clips, Intel and AMD servers | 4.5-6.2x less CPU time than x264 veryslow, 4.1-5.3x less than x265. **FFV1 and x264's fast presets need less** |
-| **dcxv** decoding (bitstream 3, the default) | one thread | Intel: faster than x264 ultrafast on 14 of 14 clips, 4-9x faster than x265 and FFV1. AMD Zen 4: about level with x264 ultrafast. **ARM: half its speed** (no vector decoder yet) |
+| **dcxv** decoding (bitstream 3, the default) | one thread | Intel: faster than x264 ultrafast on 14 of 14 clips, 4-9x faster than x265 and FFV1. AMD Zen 4: about level with x264 ultrafast. ARM Neoverse-N2 (NEON decoder): faster than x264 ultrafast on 10 of 14 clips, 2.7-4.9x faster than x265 and FFV1 |
 | **dcxa** size, 16 songs | FLAC `-8`, WavPack `-hh`, official tools | theirs are bigger: +2.97 %, +1.52 %; dcxa smaller on 16 of 16 |
 | **dcxa** size, 16 songs | Monkey's Audio extra high | **Monkey's is 0.77 % smaller**, at about the same decoding speed |
 | **dcxa** size, 64 stems | FLAC, WavPack, Monkey's Audio (dcxa `-repeat 1`) | theirs are bigger: +9.5 %, +10.6 %, +6.3 % |
@@ -63,9 +63,13 @@ Version 3 keeps version 2's block modes, vectors and contexts and changes only h
 been the default since 2026-12-03 (libdcx 1.4.0). Every decoder since libdcx 1.3.0 reads both versions.
 
 - **Decode, one thread, against version 2:** 6.8-14.4x faster on Intel, 5.3-10.9x on AMD Zen 4, 2.2-3.65x on ARM
-  (scalar code).
+  with scalar code; the NEON decoder is a further 1.88-2.31x over scalar (median 2.06).
 - **Against x264 ultrafast**, the fastest lossless rival: faster on 14 of 14 clips on Intel (1.23-2.02x); on AMD
-  Zen 4 faster on 9 of 14 (0.88-1.50x); on ARM slower on all 14 (0.43-0.54x).
+  Zen 4 faster on 9 of 14 (0.88-1.50x); on an ARM Neoverse-N2 with the NEON decoder faster on 10 of 14
+  (0.89-1.26x, median 1.04; all threads 0.88-1.25x, median 1.05). The scalar decoder there is slower on all 14
+  (0.44-0.55x). Measured on Neoverse-N2 only: no 14-clip figure exists for another ARM core. On Apple silicon the
+  default stays the scalar decoder, because the NEON one has never run on an Apple core;
+  `dcxv_decoder_set_simd(d, 3)` selects it. Per clip, with a neutral control: `research/dcxv-neon/RESULTS.md`.
 - **Encode:** 1.2-1.75x the frames per second of version 2, for 0.54-0.80x its CPU time.
 - **Size:** +0.5 % against version 2 at 60 frames; whole clips of 130-250 frames +0.99 % (8-bit) and +0.59 %
   (10-bit) with the encoder's context-map refresh. Small or very easy clips grow more (a 360p clip +9 %), because the
@@ -198,7 +202,7 @@ ffmpeg -i song.mp4 song_out.wav
 | path | what |
 |---|---|
 | `dcx/dcxv_core.h`, `dcx/dcxv_template.h` | dcxv bitstream 2 |
-| `dcx/dcxv3.h`, `dcx/dcxv3_template.h`, `dcx/dcxv3_avx2.h`, `dcx/dcxv3_drv.h` | dcxv bitstream 3: format, encoder, scalar and AVX2 decoders |
+| `dcx/dcxv3.h`, `dcx/dcxv3_template.h`, `dcx/dcxv3_avx2.h`, `dcx/dcxv3_neon.h`, `dcx/dcxv3_drv.h` | dcxv bitstream 3: format, encoder, scalar, AVX2 and NEON decoders |
 | `dcx/dcxaudio_core.h`, `dcx/dcxaudio3_core.h`, `dcx/dcxaudio3_pred.h`, `dcx/dcxaudio3_repeat.h`, `dcx/dcxaudio_tables.h`, `dcx/dcxaudio_mt.h` | dcxa bitstreams 2 and 3 |
 | `dcx/dcx_core.h` | dcx depth coder (C, no dependencies) |
 | `dcx/*dec.c`, `dcx/*enc.c`, `dcx/dcx_formats.h` | FFmpeg decoders and encoders |

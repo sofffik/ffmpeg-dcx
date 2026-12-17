@@ -1,7 +1,7 @@
 # dcxv bitstream 3: a NEON decoder for ARM — results
 
-Branch `dcxv-neon`. Written 2026-12-17. Predictions were written first, before any code, in `PREDICTIONS.md` at the
-root of this branch; this file reports against them.
+Branch `dcxv-neon`. Written 2026-12-17. Predictions were written first, before any code, in `PREDICTIONS.md` beside
+this file; this file reports against them.
 
 Provenance is labelled on every figure. *measured* = a GitHub runner job (`ubuntu-24.04-arm`, 4 vCPU, gcc 13.3.0)
 or, where said, `ubuntu-24.04` (x86-64). *computed* = arithmetic on measured figures, not itself run. *static* = an

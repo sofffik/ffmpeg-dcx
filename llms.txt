@@ -35,7 +35,7 @@ ffmpeg -i film.y4m -c:v dcxv -dcxv_version 2 film_v2.mp4     # smallest file ins
 
 dcxv is the smallest on 14 of 14 clips. Against AV1 (libaom, SVT) and VP9 lossless on 10 clips: those are 9.6-16.6 %
 and 13.0 % bigger. Decode, one thread, against x264 ultrafast, the fastest lossless rival: faster on 14 of 14 clips
-on Intel, 9 of 14 on AMD Zen 4, **slower on all 14 on ARM** (0.43-0.54x, scalar decoder only).
+on Intel, 9 of 14 on AMD Zen 4, 10 of 14 on an ARM Neoverse-N2 with the NEON decoder (0.89-1.26x, median 1.04).
 
 **dcxa against the official command-line tools** — Intel Xeon 8573C, 16 songs of MUSDB18-HQ and their 64 stems,
 0 mismatches in 1,536 runs, speed in multiples of real time on one thread:
@@ -52,7 +52,9 @@ TIFF float + zstd 15 % bigger, JPEG-XL effort 9 0.8 % bigger at 6.4 s a frame.
 ## Where these codecs lose
 
 Stated plainly, because the numbers above are one-sided without them:
-- **ARM**: dcxv's bitstream-3 decoder has no vector path on ARM, so it is 2-2.3x slower than x264 ultrafast there.
+- **ARM**: the NEON decoder is measured on Neoverse-N2 only, and there it is still slower than x264 ultrafast on 4 of
+  14 clips. On Apple silicon the default is the scalar decoder, because the NEON one has never run on an Apple
+  core, and neither has been timed there; the NEON decoder can be selected explicitly.
 - **Audio size on finished songs**: Monkey's Audio extra high is 0.77 % smaller (insane: 0.98 %) at about the same
   decoding speed, and no dcxa setting closes that gap.
 - **Audio decode speed**: FLAC and WavPack decode 4.5-5x faster, because dcxa's decoder repeats all the learning the
