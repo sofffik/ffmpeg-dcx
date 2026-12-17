@@ -603,6 +603,11 @@ The verification added in the same commit called the same classifier, so it chec
 found they were, and passed. Three CRLF faults reached the runner through that launcher in one day; the third was
 only caught because a test suite that should have run reported 0 pass, 0 fail.
 
+The same shape, in the harness rather than the launcher, and worth knowing before anyone reads a green tick as
+evidence: the bench workflow runs `bash w/run.sh > result.txt 2>&1 || true`, so **the job is green whether the tests
+passed, failed, or never ran**. Every test claim in this file comes from the decrypted "N pass, M fail" line, never
+from the run's status. The run that reported `0 pass, 0 fail` is marked success in GitHub's UI.
+
 ## What this does not cover
 
 - **Apple silicon.** GitHub's macOS ARM runners are not in this harness, so no Apple figure exists, and the one
