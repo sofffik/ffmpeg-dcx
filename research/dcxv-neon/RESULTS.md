@@ -97,7 +97,7 @@ Three things in the port differ from a literal translation, each for a measured 
 | CLZ quantisers against the threshold form, every difference | both | *measured*: 2558 values, **0 wrong** |
 | 1080p real video, 12 slices and 1 slice, both kinds, 1 and all threads | ARM runner | *measured*: **bit-exact** every run |
 | x86 AVX2 gathers and permutes still bit-exact, NEON kinds correctly reported unavailable | x86 | *measured*: **bit-exact** |
-| T1-T28 | ARM and x86 runners, bench job | 23 of 28 pass on both; the 5 failures are a fault in my bench launcher (CRLF in the reference hashes), not in the codec — see "Tests" below. Every dcxv test passes, T21-T28 among them |
+| T1-T28 | ARM Neoverse-N2 and x86-64 runners | *measured*: **28 pass, 0 fail on both** |
 
 ## Where the remaining time goes — measured, not guessed
 
@@ -393,13 +393,16 @@ one, but both are costed from measurements rather than guessed, and neither is a
 
 ### Tests
 
-`ci_test.sh` reported 23 of 28 on both architectures. All five failures are **a fault in my bench launcher, not in
-the codec**: it copied the `.sha256` reference files verbatim, so they reached the Linux runner with Windows line
-endings, and T1, T3, T4, T6 and T7 — all *dcx* still-image tests, nothing to do with dcxv — compared two identical
-hashes and failed on a trailing carriage return (`e2bebe9c... != e2bebe9c...^M`). The 23 that pass include every
-dcxv test, T21-T28 among them. Fixed in `launch.sh`. `.github/workflows/build.yml` now also runs T1-T28 on
-`ubuntu-24.04-arm` from a clean LF checkout, which is the right place for this evidence — but see risk 1: that
-workflow could not be made to run on this repository, so the clean 28-of-28 has not been demonstrated.
+**T1-T28: 28 pass, 0 fail on ARM (Neoverse-N2) and 28 pass, 0 fail on x86-64 (AMD EPYC 9V74)** — run 50071317310,
+built from the same source as the bench, and the N2 full bench (run 50059218194) reports the same 28 of 28.
+
+The first full bench reported 23 of 28 on both architectures, and all five failures were **a fault in my bench
+launcher, not in the codec**: it copied the `.sha256` reference files verbatim, so they reached the Linux runner
+with Windows line endings, and T1, T3, T4, T6 and T7 — all *dcx* still-image tests, nothing to do with dcxv —
+compared two identical hashes and failed on a trailing carriage return (`e2bebe9c... != e2bebe9c...^M`). Removing
+`*.sha256` from the verbatim-copy list fixed it, and the three jobs since then are clean, which closes the
+diagnosis. `.github/workflows/build.yml` would also run T1-T28 on `ubuntu-24.04-arm` from a clean LF checkout, but
+see risk 1: that workflow could not be made to run on this repository.
 
 ## Predictions against outcomes
 
