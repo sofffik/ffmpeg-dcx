@@ -3,9 +3,14 @@
 Branch `dcxv-neon`. Written 2026-12-17. Predictions were written first, before any code, in `PREDICTIONS.md` at the
 root of this branch; this file reports against them.
 
-Every figure marked *measured* comes from a GitHub runner job (`ubuntu-24.04-arm`, ARM Neoverse-N2, 4 vCPU, gcc
-13.3.0) or, where said, `ubuntu-24.04` (x86-64). Figures marked *computed* are arithmetic on measured figures and
-were not themselves run. Nothing here was simulated.
+Provenance is labelled on every figure. *measured* = a GitHub runner job (`ubuntu-24.04-arm`, 4 vCPU, gcc 13.3.0)
+or, where said, `ubuntu-24.04` (x86-64). *computed* = arithmetic on measured figures, not itself run. *static* = an
+instruction count from a local cross-compile (clang via `python -m ziglang cc`), which is not a timing. *laptop* = a
+run on the author's own x86 machine, a different machine class from the runners. Nothing here was simulated.
+
+**The ARM runner pool is not one CPU.** Seven of the eight ARM jobs landed on **Neoverse-N2**; one (`kern3`) landed
+on **Neoverse-V3**, a wider core. Every ARM figure below is from an N2 job unless it says otherwise, and the V3 job
+is reported, not dropped, in "Repeats and spread".
 
 ## Verdict against the bar
 
@@ -18,6 +23,20 @@ What it does deliver: the ARM decoder is **69 % faster** than it was, bit-for-bi
 change, and the whole x86 side untouched. Where version 3 scalar sat at 0.43-0.54x of x264 ultrafast, NEON sits at
 about 0.73-0.91x *(computed from the two per-clip tables)*. Section "Where the remaining time goes" says, from
 measurements rather than guesses, exactly what the missing ~16 % would cost.
+
+### Repeats and spread
+
+The same build (`3a64c63`'s kernels), same clip (crowd_run 1080p, 20 frames), one thread, median of 5 rounds:
+
+| job | CPU | scalar v3 | NEON | ratio |
+|---|---|---|---|---|
+| kern4 | Neoverse-N2 | 15.94 fps | 27.08 fps | 1.699x |
+| kern5 | Neoverse-N2 | 15.83 fps | 26.79 fps | 1.692x |
+| kern3 | **Neoverse-V3** | 18.71 fps | 29.16 fps | **1.559x** |
+
+The two N2 runs agree to 0.4 %. The V3 run is **not** an outlier to be dropped: it is a different, wider core, and
+on it the gain is 8 % *lower* — which is the same direction the Apple-silicon caveat at the end predicts, and it is
+cited there for that. "1.69x" therefore means "on Neoverse-N2", not "on ARM".
 
 ## What was built
 
@@ -47,8 +66,10 @@ Three things in the port differ from a literal translation, each for a measured 
 
 | check | where | result |
 |---|---|---|
-| NEON output against the scalar decoder, 9 sample formats x 3 keyframe intervals x 3 slice counts (10-bit, grey, 4:2:2, 4:4:4, 317x181, 9x64, 33x35), both kinds, 1 and all threads | ARM runner, real intrinsics | *measured*: 90 cases, **0 not bit-exact** |
-| the same matrix on this laptop through a plain-C stand-in for the intrinsics (`research/dcxv-neon/shim/`, test only) | x86 | *measured*: 81 cases, **0 not bit-exact** |
+| NEON against scalar, 10 clips x 3 keyframe intervals x 3 slice counts (10-bit, grey, grey 10-bit, 4:2:2, 4:4:4, 317x181, 9x64, 33x35), both kinds, 1 and all threads | ARM runner, real intrinsics, commit `c87ab0e` | *measured*: 90 cases, **0 not bit-exact** — but this is the port **before** the CLZ quantisers and the skip-spatial change |
+| the same matrix on the shipped kernels | ARM runner, real intrinsics, commit `3a64c63` | re-run: see below |
+| the same matrix, 9 clips, on this laptop through a plain-C stand-in for the intrinsics (`research/dcxv-neon/shim/`, test only) | *laptop* | *measured*: 81 cases, **0 not bit-exact**, on the shipped kernels |
+| 252 further cases by an independent reviewer through the same shim: odd and 1x1 geometries, randomised widths and heights 1-65, every chroma layout, plus branch counters showing the all-temporal, mixed, no-temporal, edge and partial-store paths are all exercised on 8-bit, 10-bit and 4:4:4 | *laptop* | *measured*: **0 failures** |
 | CLZ quantisers against the threshold form, every difference | both | *measured*: 2558 values, **0 wrong** |
 | 1080p real video, 12 slices and 1 slice, both kinds, 1 and all threads | ARM runner | *measured*: **bit-exact** every run |
 | x86 AVX2 gathers and permutes still bit-exact, NEON kinds correctly reported unavailable | x86 | *measured*: **bit-exact** |
@@ -61,27 +82,54 @@ one build per ablation with one part of the step removed by `ablate.py`; ablated
 their timing is read). Scalar in the same harness is the same per-sample work written the way the scalar decoder
 writes it.
 
+**What this instrument cannot tell you**, stated before its numbers are used:
+
+- Its header claims the step is branch-free and so costs the same whatever the data. That stopped being true in the
+  same change that produced most of the speed-up: the step now branches on whether every lane is temporal, on
+  whether the two blocks carry the same mode, and on whether every lane is inside the plane.
+- Its temporal loop sets every block temporal, so **every** step takes the new all-temporal fast path and the mixed
+  path is never timed. On real content the mixed path is 2-5 % of steps (counted by an independent reviewer on
+  bbb12: 67 742 mixed against 2 024 245 all-temporal and 258 868 no-temporal). Its spatial loop passes no mode row
+  at all, so it skips work a real spatial step in an inter frame still does. **Both loops are synthetic extremes
+  that flatter the change**, which is why the whole-decoder figure, not the step figure, is what the verdict uses.
+- Its one scalar figure is the **spatial** scalar predictor, and it is the denominator for both NEON columns. The
+  scalar temporal path is cheaper than the scalar spatial one (three gradients and patch reads instead of five
+  gradients and two more), so the 2.04x temporal ratio **overstates** the temporal gain by an unmeasured margin.
+  Its scalar loop also carries a `volatile` store per sample that the NEON loops do not: another bias the same way.
+- Everything in it is cache-resident, which is the point of the "floor" argument below but also its weakness.
+
 | | ns per sample | against scalar |
 |---|---|---|
-| scalar, per-sample work | 17.0-17.7 | 1.00x |
-| NEON step, spatial block | 7.10 | **2.41x** |
-| NEON step, temporal block | 8.40 | **2.04x** |
-| whole decoder, 1080p | 12.0 | **1.69x** |
+| scalar, per-sample work (spatial predictor) | 16.82-17.79 over all runs | 1.00x |
+| NEON step, spatial block, no mode row (`kern5`) | 7.10 | **2.41x** |
+| NEON step, temporal block, every lane temporal (`kern4`) | 8.40 | **2.04x**, and overstated: see the caveats above |
+| whole decoder, 1080p crowd_run, N2 (`kern4`, `kern5`) | 12.0 | **1.69x** |
 
 The step is 2.0-2.4x; the decoder is 1.69x. The difference is **~3.6 ns per sample that does not vectorise at all**,
 and the scalar decoder carries almost the same amount (its real figure is 20.3 ns/sample against 17.1 for the same
 work in a cache-resident microbenchmark). Two candidates for it were measured and both came back small:
 
-- the scalar patch builder, shared by every decoder kind: **0.492 ns/sample**, about 4 % of decode time;
-- the picture-edge path: **764 instructions against 679** for the interior step, i.e. ~13 % heavier, over ~22 % of
-  steps at 12 slices — about 3 % of decode time. (An earlier inference of "2.2x" came from comparing two clips
-  measured before and after the day's fixes; the instruction count refuted it.)
+- the scalar patch builder, shared by every decoder kind: *measured* **0.492 ns/sample**, about 4 % of decode time.
+  This is a **lower bound**, not the figure the argument wants: its reference plane is 256 KiB and therefore
+  cache-resident, so it cannot by itself rule the patch builder out of the real working set.
+- the picture-edge path: *static* **764 instructions against 679** for the interior step, i.e. ~13 % heavier, over
+  ~22-24 % of steps at 12 slices — so about 3 % of decode time *if* instructions stood for time, which for a path
+  with a data-dependent store loop they only roughly do. (An earlier inference of "2.2x" came from comparing two
+  clips measured before and after the day's fixes; the instruction count refuted it.)
+- **Two decoder-level ablations meant to settle both of these failed and produced no number**: removing the patch
+  builder or the edge path makes the decoder read past the ends of the streams, and the corrupt-data guard
+  correctly refuses (23 and 18 `decode error -3`). So the attribution of the ~3.6 ns rests on the two bounds above
+  plus the subtraction below, and that subtraction — a cache-resident microbenchmark against a real decoder on a
+  different working set — is the weakest evidence in this file. It is a plausible account, not a measurement.
 
 What is left is the real working set: 768 KiB of symbol tables across three planes, a 2 MB output plane and the
 reference reads, none of which the cache-resident microbenchmark has. It is a floor under both decoders, so it caps
 the ratio however fast the step becomes.
 
-Inside a temporal step (8.40 ns/sample), measured shares:
+Inside a temporal step (8.40 ns/sample, N2, `kern4`), measured shares. **These are not a partition**: each ablated
+build changes the data flow, not just the instruction mix (removing the symbol table makes `e` an arithmetic value,
+so the symbol stream, the raw-bit counts and the cache pattern all change), so the deltas are neither independent
+nor additive. Read them as "what removing this one part saved", in rank order, not as percentages that sum.
 
 | part | share of the step |
 |---|---|
@@ -101,7 +149,8 @@ there is no gather.
 
 ## What would close the gap (each costed from a measurement, none of it built)
 
-To reach 1.96x the step has to come down about 22 % (*computed*: 20.3 ns/sample scalar, 3.6 ns/sample floor).
+To reach 1.96x the step has to come down about **20 %** (*computed*: a 20.3 ns/sample scalar decoder at 1.96x is
+10.36 ns/sample; less the ~3.6 ns/sample floor leaves 6.76 against today's 8.40).
 
 1. **SVE2 gathers.** Neoverse-N2 has SVE2 at 128 bits, whose `LD1W` gathers four lanes in one instruction.
    `research/dcxv-neon/bench/gatherbench.c` times the decoder's own two-level dependent lookup both ways:
@@ -113,19 +162,25 @@ To reach 1.96x the step has to come down about 22 % (*computed*: 20.3 ns/sample 
    int16 (the widest intermediate is 16 637, and 17 994 with the temporal offset), so all eight lanes would sit in
    one register instead of two and that arithmetic would roughly halve. *Computed* from the measured shares:
    ~15 % of the step, **~1.69x -> ~1.89x**. It also drops the live state from 14 vector registers to 9, which is
-   what makes lockstep spill today.
+   what makes lockstep spill today. Two things the estimate leaves out: the CLZ constant changes with lane width
+   (`K = 32 - SH` becomes `16 - SH` for a 16-bit count of leading zeros) and `|d| + (1 << SH) - 1` must still not
+   overflow the narrower lane.
 3. The two together land at *computed* **~2.0x**, i.e. at the bar and not past it. Nothing here suggests the 2.5-4x
-   that the x86 port implied is reachable on a 128-bit vector: AVX2 does the same eight lanes in one register and
-   has a hardware gather, and 2.65x (x86, *measured* on the author's laptop) divided by that handicap is about 1.7x.
+   that the x86 port implied is reachable on a 128-bit vector. AVX2 does the same eight lanes in one register and
+   has a hardware gather; on the author's own x86 machine the AVX2 decoder is *laptop, measured* **2.27-2.47x**
+   (median 2.38x, three runs of five rounds, bbb12 640x360) the scalar one — not the 2.65x an earlier single
+   one-round run of mine suggested, which I have withdrawn. That figure is a different machine class and a
+   different clip size from the ARM figures and is quoted only to show the order of the gap, not as a ratio of
+   ratios.
 
 ## Predictions against outcomes
 
 | # | prediction | outcome |
 |---|---|---|
-| P1 | prediction+context part 3-6x scalar | **held**: the spatial step, which is mostly that, is 2.41x, and with the context removed 3.47x |
+| P1 | prediction+context part 3-6x scalar, as a gate to run **before** writing the rest of the port | **refuted, and the gate was skipped**: the nearest thing measured, the spatial step, is 2.41x, below the 3x floor. (The 3.47x in the tables is the step with the context *removed* — the opposite quantity.) PREDICTIONS.md said a failure here meant stopping to measure with `perf stat` before continuing; the port was already written when the first measurement ran. The later ablations did the diagnosis the gate was for, but out of order. |
 | P2 | full NEON decode 2.0-3.2x scalar, point estimate 2.5x | **refuted**: 1.69x |
 | P3 | beats x264 ultrafast on 9-14 of 14 clips, P(majority) 0.6 | **refuted** (see the bench section) |
-| P4 | lockstep is not a win on ARM; single-job 1.0-1.3x faster | **held**: single-job ahead in every run, by 0.3-4 % |
+| P4 | lockstep is not a win on ARM; single-job 1.0-1.3x faster | **direction held, magnitude not established**: single-job ahead in 6 of 7 comparisons, but by 0.3-4 %, which is inside build-to-build noise. The one case where lockstep led (crowd at 1 slice, 22.61 against 22.21 fps, +1.8 %) is a case where lockstep has nothing to pair with — the driver passes `B = NULL` when a plane has one slice — so it is the same code and that 1.8 % is pure layout noise. The ordering of kinds 3 and 4 is not settled; what is settled is that lockstep is not the win it is on AVX2. |
 | P5 | output byte-identical, x86 unchanged, encoded files unchanged | **held** |
 | P6 | the neutral control lands within +/-2 % | see the bench section |
 | P7 | the all-threads majority equals or is one clip worse than the one-thread majority | see the bench section |
@@ -137,6 +192,22 @@ cheaper hand-made gather would make up for the doubled arithmetic) was wrong on 
 is not cheaper than a real one even on ARM (SVE2 beats it by 1.28x on the same machine), and the doubled arithmetic
 is the whole story.
 
+## Risks in shipping this, found in review
+
+1. **The repository's own CI does not build or test the NEON path.** `.github/workflows/build.yml` runs on
+   `ubuntu-24.04` only, so every NEON figure and every NEON bit-exactness check in this file came from the private
+   bench runner, not from CI. Adding an `ubuntu-24.04-arm` job that runs T1-T28 is the obvious fix and is **not**
+   done on this branch.
+2. **A release would make NEON the default on Apple silicon, where it has never run.** `.github/workflows/release.yml`
+   builds `libdcx.dylib` with `clang -arch arm64`, and `dcxv3_cpu_simd()` returns a NEON kind unconditionally on
+   AArch64. No Apple core has executed this code. Either measure it on a macOS ARM runner first, or ship with
+   `DCXV3_NEON_DEFAULT` set to the scalar kind on Apple until it has been.
+3. **Nothing statically ties the CLZ quantiser constants to the threshold ladders.** `DCXV_T10` / `DCXV_T10B` are
+   `#ifndef`-overridable. If the thresholds ever stop being `(2^k - 1) << SH`, AVX2 and the scalar decoder need new
+   constants and would be caught, while NEON would diverge **silently**. A compile-time assertion over the ladder
+   would close it; also not done on this branch.
+4. `README.md` still calls the version-3 files "scalar and AVX2 decoders" and does not list `dcx/dcxv3_neon.h`.
+
 ## What this does not cover
 
 - **Apple silicon.** GitHub's macOS ARM runners are not in this harness, so no Apple figure exists. Apple cores are
@@ -145,3 +216,5 @@ is the whole story.
 - **32-bit ARM** (armv7 NEON) is neither targeted nor measured.
 - **Encoding on ARM** is untouched; only the decoder changed.
 - The 16-bit-lane redesign is an estimate from measured shares, not a built-and-timed result.
+- `research/dcxv-neon/qtest.c` reads only lane 0, so a quantiser bug confined to the upper half of the register
+  pair would not show there. The format matrices would catch it, and have.
