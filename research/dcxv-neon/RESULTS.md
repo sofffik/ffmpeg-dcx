@@ -8,17 +8,19 @@ or, where said, `ubuntu-24.04` (x86-64). *computed* = arithmetic on measured fig
 instruction count from a local cross-compile (clang via `python -m ziglang cc`), which is not a timing. *laptop* = a
 run on the author's own x86 machine, a different machine class from the runners. Nothing here was simulated.
 
-**The ARM runner pool is not one CPU.** Seven of the eight ARM jobs landed on **Neoverse-N2**; one (`kern3`) landed
-on **Neoverse-V3**, a wider core. Every ARM figure below is from an N2 job unless it says otherwise, and the V3 job
-is reported, not dropped, in "Repeats and spread".
+**The ARM runner pool is not one CPU.** Of the ten ARM jobs run for this work, **seven landed on Neoverse-N2 and
+three on Neoverse-V3**, a wider core: `kern3`, and — this matters — both the **full bench** and the **merge gate**.
+They are not consecutive in time (the V3 job at 11:25Z sits between N2 jobs at 11:06Z and 11:31Z), so the pool
+really does hand out whichever core it likes. Every ARM figure below names its core.
 
 ## Verdict against the bar
 
 **The bar is not met.** The bar was: dcxv v3 decoding faster than x264 ultrafast on a clear majority (8) of the 14
 clips on ARM. *Measured* on the 14-clip bench: **6 of 14 on one thread and 6 of 14 on all threads**, on a GitHub
 ARM runner that turned out to be a **Neoverse-V3**. On **Neoverse-N2**, the core the December record used and
-against which the task was framed, the same decoder is *computed* at **0-1 of 14** — x264 ultrafast decodes equally
-fast on both cores while the dcxv scalar decoder is 25 % faster on V3, so the comparison is harsher on N2.
+against which the task was framed, the same decoder is *computed* at **0 of 14** — paired per clip, x264 ultrafast
+decodes within 3 % as fast on both cores (median +1.7 % on V3) while the dcxv scalar decoder is a median 21.6 %
+faster on V3, so the comparison is harsher on N2.
 
 The speed itself: NEON is **1.53-1.81x the scalar v3 decoder (median 1.64)** across the 14 clips on V3, and
 1.69x on N2 on the one clip measured there repeatedly. A neutral control built in the same job agrees with the real
@@ -31,8 +33,8 @@ on a vector half as wide with no gather.
 What it does deliver: the ARM decoder is **53-81 % faster** than it was, bit-for-bit identical output, no bitstream
 change, and the whole x86 side untouched. dcxv went from losing to x264 ultrafast on 14 of 14 clips to winning 6 of
 14 on this core, while staying 2.3-4.8x FFV1 and 2.3-4.3x x265 on 14 of 14. And the remaining gap on V3 is **4.2 %**
-— less than the SVE2 gather alone is measured to be worth — so the bar is one change away on that core, which is a
-different situation from the one this work started in.
+— less than the SVE2 gather alone is *computed* to be worth, from a *measured* 1.28x primitive — so the bar is one
+change away on that core, which is a different situation from the one this work started in.
 
 ### Repeats and spread
 
@@ -176,8 +178,11 @@ against today's 8.40).
    NEON code inside the SVE2 binary as a control (13.005-13.025 against 13.096-13.129 in the NEON-only build, 0.8 %
    apart). Applied to the 42 % lookup share that is ~9 % of the step, ~7 % of decode: *computed* **1.69x -> ~1.81x**.
    It needs a third kind and run-time `HWCAP_SVE2` detection, and it does nothing for Apple silicon, which has no
-   SVE. On the V3 bench table, +7 % would put **10 of 14** clips past x264 ultrafast — a clear majority — so this
-   one change, already measured as a primitive, is the whole remaining distance on that core.
+   SVE. The "+7 % of decode" is derived on **N2** (step 8.40 of 12.0 ns/sample = 70 % of decode); carried to **V3**
+   it is if anything conservative, since there the step is 8.78 of 11.03 ns/sample = 80 % of decode and the same
+   saving is worth ~7.3 %. Applied per clip to the V3 bench table, +7 % puts exactly **10 of 14** clips past x264
+   ultrafast — a clear majority — so this one change, already measured as a primitive, is the whole remaining
+   distance on that core.
 2. **16-bit lanes for the pixel part of the step.** Samples, predictions, gradients and the context all fit in
    int16 (the widest intermediate is 16 637, and 17 994 with the temporal offset), so all eight lanes would sit in
    one register instead of two and that arithmetic would roughly halve. *Computed* from the measured shares:
@@ -221,12 +226,14 @@ source in an untimed pass. **The ARM job landed on Neoverse-V3, not Neoverse-N2*
 | SolLevanteDragons | 20.5 | 37.1 | 1.81x | 31.9 | **1.16x** | 10.9 | 10.6 |
 
 NEON / scalar **1.53-1.81x, median 1.64**. NEON / x264 ultrafast 0.82-1.16x, median 0.97: **faster on 6 of 14**
-(lockstep 5 of 14). Against the clips it already beat: NEON / x265 2.3-4.3x, NEON / FFV1 2.3-4.8x, on 14 of 14 both.
+(lockstep 5 of 14). Read against the control band below (+/-0.4 % one thread), that is **five clear wins and one
+tie**: TunnelFlag is 1.003x. NEON / x265 **2.41-4.33x** and NEON / FFV1 **2.63-4.81x**, on 14 of 14 both.
 
 ### Decode frames per second, all threads (4 vCPU), ARM Neoverse-V3
 
 NEON / scalar **1.50-1.78x, median 1.62**. NEON / x264 ultrafast 0.85-1.18x, median 0.99: **faster on 6 of 14**
-(lockstep 6 of 14). Per clip, NEON fps: crowd 110.8, park 118.2, pedestrian 128.6, riverbed 142.2, OldTownCross
+(lockstep 6 of 14) — and here the control band is +/-3.4 %, so the 6th win (1.027x) is inside noise: five clear,
+one unresolved. NEON / x265 2.52-4.26x, NEON / FFV1 2.60-4.65x. Per clip, NEON fps: crowd 110.8, park 118.2, pedestrian 128.6, riverbed 142.2, OldTownCross
 112.3, Aerial3200 108.6, Boat 112.1, DinnerSceneCropped 123.8, FoodMarket 120.4, RitualDance 123.8,
 ToddlerFountain 121.4, TunnelFlag 114.1, MeridianShore 113.0, SolLevanteDragons 140.6; x264 ultrafast 115.4, 119.5,
 151.1, 129.2, 119.5, 112.3, 113.5, 113.8, 115.4, 146.1, 111.9, 111.1, 113.6, 119.1. **P7 held**: the all-threads
@@ -239,13 +246,23 @@ NEON step are written in the other order (the group that rotates `O1`/`O2` and t
 touch disjoint fields), with a never-called function linked ahead of the library so the hot code lands at different
 addresses. Timed in the same rounds as the real build, so machine noise hits both.
 
-| | spread over the 14 clips | median |
-|---|---|---|
-| control / real, NEON | **-0.4 % to +0.2 %** | +0.0 % |
-| control / real, scalar | **-0.2 % to +0.2 %** | -0.1 % |
+All four configurations the run produced, control against real, spread over the 14 clips:
 
-**P6 held.** The speed figures are not an artefact of code movement. (What this controls for is code placement and
-statement order, not a compiler loop-shape change caused by a larger edit.)
+| machine | kind | one thread | all threads |
+|---|---|---|---|
+| ARM Neoverse-V3 | NEON | **-0.42 % to +0.23 %** (median +0.04 %) | **-3.42 % to +1.23 %** (median -0.22 %) |
+| ARM Neoverse-V3 | NEON lockstep | -0.13 % to +0.29 % | -0.90 % to +1.63 % |
+| ARM Neoverse-V3 | scalar | -0.15 % to +0.18 % | -0.98 % to +0.69 % |
+| x86-64 AMD EPYC | AVX2 permutes | **-2.29 % to +2.86 %** | **-3.66 % to +1.84 %** |
+| x86-64 AMD EPYC | AVX2 gathers | -1.64 % to +1.43 % | -1.65 % to +1.67 % |
+| x86-64 AMD EPYC | scalar | -1.47 % to +1.75 % | -0.60 % to +1.32 % |
+
+**P6 holds for the one-thread ARM figures and fails elsewhere.** The one-thread ARM NEON control is +/-0.4 %, which
+is what the headline 1.53-1.81x and the one-thread 6-of-14 rest on, and that is tight. But the all-threads ARM
+control is +/-3.4 % and both x86 vector controls reach +/-2.9 %, so **in those tables a clip-level difference under
+about 3 % is not resolvable** — which is why the all-threads 6th win and parts of the x86 ratio below are flagged
+rather than asserted. (What this controls for is code placement and statement order, not a compiler loop-shape
+change caused by a larger edit.)
 
 ### Bit-exactness in the bench
 
@@ -269,8 +286,14 @@ the CPU picks for itself, so it gives the vector-against-scalar figure on the re
 | x86-64 AMD EPYC 9V74 (AVX2) | **2.65-4.15x, median 3.17x** |
 | ARM Neoverse-V3 (NEON) | **1.53-1.81x, median 1.64x** |
 
-NEON gets **52 %** of the x86 vector gain (*computed*, 1.64/3.17) on a vector half as wide and with no gather. That
-is the clearest single statement of what the 128-bit register costs, and it replaces the laptop figure above.
+NEON gets **52 %** of the x86 vector gain (*computed*, 1.64/3.17) on a vector half as wide and with no gather.
+Three caveats, since this is the one figure that compares machines: the x86 kind here is **permutes** on AMD (the
+explicit-kind rows in the same job agree — `lib2`/`lib0` is 2.651-4.146, median 3.208, and permutes beat gathers on
+14 of 14 clips on this AMD part, as `dcxv3_avx2.h` says they should; the gathers kind is 2.569-3.949, median 3.103,
+and the December record has Intel faster still), so this is one AMD configuration, not x86 in general; the x86
+vector control band is +/-2.9 %; and the x86 scalar baseline is 11.8-13.7 fps against ARM V3's 17.5-22.2, so the
+x86 ratio has more headroom over a slower scalar decoder. It is a ratio of ratios across machines — the same
+construction the laptop figure was withdrawn for — and is quoted to show the order of the gap, nothing finer.
 
 ### Which ARM core
 
@@ -280,22 +303,28 @@ is the clearest single statement of what the 128-bit register costs, and it repl
 |---|---|---|
 | x264 ultrafast decode | 28.8-40.6 fps | 29.4-40.7 fps |
 | dcxv v3 scalar decode | 14.6-17.5 fps | 17.5-22.2 fps |
-| scalar / x264 ultrafast | 0.43-0.54x | 0.56-0.62x |
+| scalar / x264 ultrafast | 0.43-0.54x | 0.54-0.66x |
 
-x264 ultrafast decodes at the same speed on both cores; the dcxv scalar decoder is ~25 % faster on V3. So the
-comparison against x264 is **harsher on N2**. Carrying the N2 ratios forward at the measured 1.56-1.70x,
-NEON on N2 would be *computed* **0.73-0.95x** of x264 ultrafast — **0 to 1 of 14**, not 6 of 14. The pool gives
-whichever core it likes and no N2 full-bench job was obtained.
+Paired per clip against the December N2 raw (`research/dcxv-v3/raw/`, same harness, same FFmpeg n7.1, same gcc,
+same clips): x264 ultrafast on V3 is **1.001-1.032x** its N2 speed (median +1.7 %, faster on 14 of 14 — a small but
+perfectly systematic edge, not literally "the same"), while the dcxv scalar decoder is **1.174-1.275x**
+(median **+21.6 %**). So the comparison against x264 is **harsher on N2**. Multiplying the December N2 per-clip
+scalar/x264 ratios by this bench's per-clip NEON/scalar ratios gives NEON on N2 at *computed*
+**0.66-0.96x** of x264 ultrafast — **0 of 14**, not 6 of 14. (A cruder method, a flat 1.69x on the December ratios,
+gives 0.73-0.92x, also 0 of 14. Neither reaches 1.0 on any clip.) No N2 full-bench job was obtained.
 
-**So the honest answer has two halves: 6 of 14 measured on Neoverse-V3, and a computed 0-1 of 14 on Neoverse-N2.**
-Neither is a clear majority.
+**So the honest answer has two halves: 6 of 14 measured on Neoverse-V3, and a computed 0 of 14 on Neoverse-N2.**
+Neither is a clear majority. What neither log records is the libx264 package version; that the x264 figures land
+within 3 % on 14 of 14 clips is itself evidence the binary did not change, but `full.sh` should print it in future.
 
 ### How far from the bar
 
-On the V3 table, winning 8 of 14 needs the 8th-best clip (0.96x) above 1.0, so **+4.2 %**. That is less than the
-SVE2 gather alone is worth: at the measured 1.28x on lookups that are 42 % of the step, *computed* +7 % would put
-10 of 14 clips past x264 ultrafast on this core. The bar is a change away, not a redesign away — on V3. On N2 the
-same arithmetic needs +5 % to +37 % depending on the clip and does not come within reach of a majority.
+On the V3 table, winning 8 of 14 needs the 8th-best clip (0.96x) above 1.0, so **+4.2 %** — and at +4.2 % that 8th
+clip lands at 1.0014x, which against a +/-0.4 % control is a **tie, not a win**; about +4.6 % buys a clear one.
+(+4.0 % gives only 7 of 14, so 4.2 is the true minimum to one decimal.) That is still less than the SVE2 gather
+alone is *computed* to be worth: at the measured 1.28x on lookups that are 42 % of the step, +7 % would put 10 of 14
+clips past x264 ultrafast on this core. The bar is a change away, not a redesign away — **on V3**. On N2 the same
+arithmetic needs +4 % to +51 % depending on the clip and does not come within reach of a majority.
 
 ### Tests
 
@@ -313,7 +342,7 @@ dcxv test, T21-T28 among them. Fixed in `launch.sh`, and `.github/workflows/buil
 | P1 | prediction+context part 3-6x scalar, as a gate to run **before** writing the rest of the port | **refuted, and the gate was skipped**: the nearest thing measured, the spatial step, is 2.41x, below the 3x floor. (The 3.47x in the tables is the step with the context *removed* — the opposite quantity.) PREDICTIONS.md said a failure here meant stopping to measure with `perf stat` before continuing; the port was already written when the first measurement ran. The later ablations did the diagnosis the gate was for, but out of order. |
 | P2 | full NEON decode 2.0-3.2x scalar, point estimate 2.5x | **refuted**: 1.53-1.81x over 14 clips (median 1.64) on V3, 1.69x on N2 |
 | P3 | beats x264 ultrafast on 9-14 of 14 clips, P(majority) 0.6 | **refuted**: 6 of 14 measured on Neoverse-V3, *computed* 0-1 of 14 on Neoverse-N2 |
-| P4 | lockstep is not a win on ARM; single-job 1.0-1.3x faster | **direction held, magnitude not established**: single-job ahead in 6 of 7 comparisons, but by 0.3-4 %, which is inside build-to-build noise. The one case where lockstep led (crowd at 1 slice, 22.61 against 22.21 fps, +1.8 %) is a case where lockstep has nothing to pair with — the driver passes `B = NULL` when a plane has one slice — so it is the same code and that 1.8 % is pure layout noise. The ordering of kinds 3 and 4 is not settled; what is settled is that lockstep is not the win it is on AVX2. |
+| P4 | lockstep is not a win on ARM; single-job 1.0-1.3x faster | **the 1.0-1.3x is refuted; "not a win" holds.** The bench gives 28 paired comparisons: single-job ahead on **9 of 14** one thread (-1.84 % to +1.53 %, median +0.35 %) and on **6 of 14** all threads (-1.36 % to +1.24 %, median -0.10 %) — so on all threads lockstep takes the majority. Every margin is inside the control band, so **there is no reliable ordering**; `DCXV3_NEON_DEFAULT = DCXV3_SIMD_NEON` is an arbitrary but harmless pick. What is settled is that lockstep is nowhere near the win it is on AVX2, where it is the whole design. |
 | P5 | output byte-identical, x86 unchanged, encoded files unchanged | **held**: 0 disagreements among kinds on 28 files per architecture, 0 encoded files not bit-exact, 90 ARM format cases and 333 shim cases clean |
 | P6 | the neutral control lands within +/-2 % | **held**: -0.4 % to +0.2 % (NEON), -0.2 % to +0.2 % (scalar) |
 | P7 | the all-threads majority equals or is one clip worse than the one-thread majority | **held**: 6 of 14 both |
@@ -325,26 +354,33 @@ cheaper hand-made gather would make up for the doubled arithmetic) was wrong on 
 is not cheaper than a real one even on ARM (SVE2 beats it by 1.28x on the same machine), and the doubled arithmetic
 is the whole story.
 
-## Risks in shipping this, found in review
+## Risks found in review
 
-1. **The repository's own CI does not build or test the NEON path.** `.github/workflows/build.yml` runs on
-   `ubuntu-24.04` only, so every NEON figure and every NEON bit-exactness check in this file came from the private
-   bench runner, not from CI. Adding an `ubuntu-24.04-arm` job that runs T1-T28 is the obvious fix and is **not**
-   done on this branch.
-2. **A release would make NEON the default on Apple silicon, where it has never run.** `.github/workflows/release.yml`
-   builds `libdcx.dylib` with `clang -arch arm64`, and `dcxv3_cpu_simd()` returns a NEON kind unconditionally on
-   AArch64. No Apple core has executed this code. Either measure it on a macOS ARM runner first, or ship with
-   `DCXV3_NEON_DEFAULT` set to the scalar kind on Apple until it has been.
-3. **Nothing statically ties the CLZ quantiser constants to the threshold ladders.** `DCXV_T10` / `DCXV_T10B` are
-   `#ifndef`-overridable. If the thresholds ever stop being `(2^k - 1) << SH`, AVX2 and the scalar decoder need new
-   constants and would be caught, while NEON would diverge **silently**. A compile-time assertion over the ladder
-   would close it; also not done on this branch.
-4. `README.md` still calls the version-3 files "scalar and AVX2 decoders" and does not list `dcx/dcxv3_neon.h`.
+**Fixed on this branch:**
+
+1. The repository's own CI did not build or test the NEON path at all. `.github/workflows/build.yml` now runs on
+   `ubuntu-24.04-arm` as well, so T1-T28 cover the NEON decoder in CI and not only in the private bench runner.
+2. Nothing statically tied the CLZ quantiser constants to the threshold ladders, and `DCXV_T10` / `DCXV_T10B` are
+   `#ifndef`-overridable, so a changed ladder would have been caught in the scalar and AVX2 decoders and would have
+   made NEON diverge **silently**. `dcx/dcxv3.h` now carries a compile-time assertion over both ladders, verified to
+   fire when either is changed. It sits inside `#ifdef DCXV3_NEON`, so it bites on an ARM or shim build — which the
+   new CI job now provides on every push.
+3. `README.md` lists `dcx/dcxv3_neon.h` and says which decoder serves which architecture.
+
+**Still open, and the one thing here that could bite a user:**
+
+4. **A release would make NEON the default on Apple silicon, where this code has never run.**
+   `.github/workflows/release.yml` builds `libdcx.dylib` with `clang -arch arm64`, and `dcxv3_cpu_simd()` returns a
+   NEON kind unconditionally on AArch64. No Apple core has executed it, and the one cross-core measurement here (the
+   gain shrinking 8 % from N2 to the wider V3) suggests the gain may be smaller there, not larger. Either measure it
+   on a macOS ARM runner first, or ship with `DCXV3_NEON_DEFAULT` set to the scalar kind on Apple until it has been.
 
 ## What this does not cover
 
-- **Apple silicon.** GitHub's macOS ARM runners are not in this harness, so no Apple figure exists. Apple cores are
-  much wider than Neoverse-N2 and have no SVE, so neither the result nor the SVE2 recommendation transfers.
+- **Apple silicon.** GitHub's macOS ARM runners are not in this harness, so no Apple figure exists, and the one
+  thing measured here points the wrong way: on the wider Neoverse-V3 the vector gain is **8 % smaller** than on N2
+  (1.56x against 1.69x, two runs each), because a wider machine helps the scalar decoder more. Apple cores are much
+  wider again and have no SVE, so neither the gain nor the SVE2 recommendation should be assumed to transfer.
 - **SVE2 as a decoder path.** Only the gather primitive was measured, not a working SVE2 decoder.
 - **32-bit ARM** (armv7 NEON) is neither targeted nor measured.
 - **Encoding on ARM** is untouched; only the decoder changed.
