@@ -32,7 +32,8 @@ on a vector half as wide with no gather.
 
 What it does deliver: the ARM decoder is **53-81 % faster** than it was, bit-for-bit identical output, no bitstream
 change, and the whole x86 side untouched. dcxv went from losing to x264 ultrafast on 14 of 14 clips to winning 6 of
-14 on this core, while staying 2.3-4.8x FFV1 and 2.3-4.3x x265 on 14 of 14. And the remaining gap on V3 is **4.2 %**
+14 on this core (five clear, one tie), while staying 2.63-4.81x FFV1 and 2.41-4.33x x265 on 14 of 14. And the
+remaining gap to a majority on V3 is **4.2 %**
 — less than the SVE2 gather alone is *computed* to be worth, from a *measured* 1.28x primitive — so the bar is one
 change away on that core, which is a different situation from the one this work started in.
 
@@ -246,7 +247,7 @@ NEON step are written in the other order (the group that rotates `O1`/`O2` and t
 touch disjoint fields), with a never-called function linked ahead of the library so the hot code lands at different
 addresses. Timed in the same rounds as the real build, so machine noise hits both.
 
-All four configurations the run produced, control against real, spread over the 14 clips:
+Every kind the run produced, control against real, spread over the 14 clips:
 
 | machine | kind | one thread | all threads |
 |---|---|---|---|
@@ -323,8 +324,9 @@ On the V3 table, winning 8 of 14 needs the 8th-best clip (0.96x) above 1.0, so *
 clip lands at 1.0014x, which against a +/-0.4 % control is a **tie, not a win**; about +4.6 % buys a clear one.
 (+4.0 % gives only 7 of 14, so 4.2 is the true minimum to one decimal.) That is still less than the SVE2 gather
 alone is *computed* to be worth: at the measured 1.28x on lookups that are 42 % of the step, +7 % would put 10 of 14
-clips past x264 ultrafast on this core. The bar is a change away, not a redesign away — **on V3**. On N2 the same
-arithmetic needs +4 % to +51 % depending on the clip and does not come within reach of a majority.
+clips past x264 ultrafast on this core. The bar is a change away, not a redesign away — **on V3**. On N2 it is not:
+the projected per-clip gap there is +4.2 % on the best clip and +51.5 % on the worst, and reaching 8 of 14 needs
+**+22.7 %** — more than SVE2 and the 16-bit redesign together are computed to be worth.
 
 ### Tests
 
@@ -341,10 +343,10 @@ dcxv test, T21-T28 among them. Fixed in `launch.sh`, and `.github/workflows/buil
 |---|---|---|
 | P1 | prediction+context part 3-6x scalar, as a gate to run **before** writing the rest of the port | **refuted, and the gate was skipped**: the nearest thing measured, the spatial step, is 2.41x, below the 3x floor. (The 3.47x in the tables is the step with the context *removed* — the opposite quantity.) PREDICTIONS.md said a failure here meant stopping to measure with `perf stat` before continuing; the port was already written when the first measurement ran. The later ablations did the diagnosis the gate was for, but out of order. |
 | P2 | full NEON decode 2.0-3.2x scalar, point estimate 2.5x | **refuted**: 1.53-1.81x over 14 clips (median 1.64) on V3, 1.69x on N2 |
-| P3 | beats x264 ultrafast on 9-14 of 14 clips, P(majority) 0.6 | **refuted**: 6 of 14 measured on Neoverse-V3, *computed* 0-1 of 14 on Neoverse-N2 |
+| P3 | beats x264 ultrafast on 9-14 of 14 clips, P(majority) 0.6 | **refuted**: 6 of 14 measured on Neoverse-V3 (five clear, one tie), *computed* 0 of 14 on Neoverse-N2 |
 | P4 | lockstep is not a win on ARM; single-job 1.0-1.3x faster | **the 1.0-1.3x is refuted; "not a win" holds.** The bench gives 28 paired comparisons: single-job ahead on **9 of 14** one thread (-1.84 % to +1.53 %, median +0.35 %) and on **6 of 14** all threads (-1.36 % to +1.24 %, median -0.10 %) — so on all threads lockstep takes the majority. Every margin is inside the control band, so **there is no reliable ordering**; `DCXV3_NEON_DEFAULT = DCXV3_SIMD_NEON` is an arbitrary but harmless pick. What is settled is that lockstep is nowhere near the win it is on AVX2, where it is the whole design. |
 | P5 | output byte-identical, x86 unchanged, encoded files unchanged | **held**: 0 disagreements among kinds on 28 files per architecture, 0 encoded files not bit-exact, 90 ARM format cases and 333 shim cases clean |
-| P6 | the neutral control lands within +/-2 % | **held**: -0.4 % to +0.2 % (NEON), -0.2 % to +0.2 % (scalar) |
+| P6 | the neutral control lands within +/-2 % | **held for the one-thread ARM figures, fails elsewhere**: ARM NEON one thread -0.42 % to +0.23 %, but ARM NEON all threads -3.42 % to +1.23 % and the x86 permutes kind -2.29 % to +2.86 %. See the control table |
 | P7 | the all-threads majority equals or is one clip worse than the one-thread majority | **held**: 6 of 14 both |
 
 The earlier estimate in `research/dcxv-v3/BENCH_2026-12-03.md` — "NEON 1.5-2.2x the scalar decoder, chance of
