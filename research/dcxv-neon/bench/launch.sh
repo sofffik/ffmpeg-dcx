@@ -12,7 +12,13 @@ SCRIPT=${1:?script}; BR=${2:?branch}; TITLE=${3:-neon bench}; MODE=${4:-push}
 OSLIST=${5:-ubuntu-24.04-arm}
 P=/c/tmp/neonwork/payload
 rm -rf "$P"; mkdir -p "$P/dcxsrc"
+# Line endings have broken two runs (the runner key, then the .sha256 references), both times because the rule was
+# "strip CR from these extensions". It is now content-based -- a file holding a NUL byte is binary and is copied
+# byte for byte, anything else is text and has CR stripped -- and the result is checked file by file below, so a
+# newly added file cannot slip through on its extension.
+is_binary() { LC_ALL=C grep -qU $'\x00' "$1"; }
 strip_cr() { sed 's/\r$//' "$1" > "$2"; }
+copy_one() { if is_binary "$1"; then cp "$1" "$2"; else strip_cr "$1" "$2"; fi; }
 strip_cr "$SRC/research/dcxv-neon/bench/$SCRIPT" "$P/run.sh"
 strip_cr "$SRC/research/dcxv-neon/bench/get_clip.py" "$P/get_clip.py"
 strip_cr "$SRC/research/dcxv-neon/bench/decbench.c" "$P/decbench.c"
@@ -23,8 +29,7 @@ strip_cr "$SRC/research/dcxv-neon/bench/ablate.py" "$P/ablate.py"
 for d in dcx lib test; do
   mkdir -p "$P/dcxsrc/$d"
   for f in "$SRC/$d"/*; do
-    case "$f" in *.y4m|*.yuv|*.mp4|*.raw) cp "$f" "$P/dcxsrc/$d/" ;;
-    *) [ -f "$f" ] && strip_cr "$f" "$P/dcxsrc/$d/$(basename "$f")" ;; esac
+    [ -f "$f" ] && copy_one "$f" "$P/dcxsrc/$d/$(basename "$f")"
   done
 done
 strip_cr "$SRC/apply.py" "$P/dcxsrc/apply.py"
@@ -41,7 +46,20 @@ T=$(mktemp -d); KEY=$KEY openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KEY -in p
 bash -n "$T/run.sh"
 [ -s "$T/dcxsrc/COMMIT" ] && [ -s "$T/dcxsrc/dcx/dcxv3_neon.h" ] && [ -s "$T/dcxsrc/test/v3_check.c" ] \
   && [ -s "$T/dcxsrc/test/bbb12.y4m" ] && [ -s "$T/decbench.c" ] || { echo "payload incomplete"; exit 1; }
-grep -q $'\r' "$T/run.sh" && { echo "run.sh still has CR"; exit 1; } || true
+# every text file in the unpacked payload must be free of CR, and every binary file byte-identical to its source
+bad=0
+while IFS= read -r f; do
+  r=${f#$T/}
+  if is_binary "$f"; then
+    src=""
+    case "$r" in dcxsrc/*) src="$SRC/${r#dcxsrc/}" ;; esac
+    [ -n "$src" ] && [ -f "$src" ] && { cmp -s "$f" "$src" || { echo "BINARY FILE CHANGED IN TRANSIT: $r"; bad=1; }; }
+  elif LC_ALL=C grep -qU $'\r' "$f"; then
+    echo "CR SURVIVED IN TEXT FILE: $r"; bad=1
+  fi
+done < <(find "$T" -type f)
+[ "$bad" = 0 ] || { echo "payload line-ending check FAILED"; exit 1; }
+echo "line endings checked: $(find "$T" -type f | wc -l) files, no CR in any text file, binaries byte-identical"
 echo "payload ok: $(wc -c < payload.enc) bytes, $(find "$T" -type f | wc -l) files, commit $(cat "$T/dcxsrc/COMMIT")"
 rm -rf "$T"
 python - "$OSLIST" <<'PY'

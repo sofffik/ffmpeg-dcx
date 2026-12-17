@@ -41,10 +41,46 @@ static inline int32x4_t g32_neon(const int32_t *b, int32x4_t i)
     return x;
 }
 
+#ifdef WITH_SVE
+/* The decoder's step is NEON; only the lookups would be SVE2, so the result has to reach a NEON register. With
+ * svget_neonq/svset_neonq (ACLE bridging, GCC 14+/clang 18+) that is free. Without them it is a 16-byte store and
+ * load through the stack, which is what this measures -- the question is whether the gather still pays after it. */
+#ifdef HAVE_NEONQ_BRIDGE
+static inline int32x4_t sve_g32_bridged(const int32_t *b, int32x4_t idx)
+{
+    svbool_t pg = svptrue_pat_b32(SV_VL4);
+    return svget_neonq_s32(svld1_gather_u32index_s32(pg, b, svset_neonq_u32(svundef_u32(), vreinterpretq_u32_s32(idx))));
+}
+static inline int32x4_t sve_g8_bridged(const uint8_t *b, int32x4_t idx)
+{
+    svbool_t pg = svptrue_pat_b32(SV_VL4);
+    return vreinterpretq_s32_u32(svget_neonq_u32(svld1ub_gather_u32offset_u32(pg, b, svset_neonq_u32(svundef_u32(), vreinterpretq_u32_s32(idx)))));
+}
+#else
+static inline int32x4_t sve_g32_bridged(const int32_t *b, int32x4_t idx)
+{
+    svbool_t pg = svptrue_pat_b32(SV_VL4);
+    int32_t t[4];
+    uint32_t ix[4];
+    vst1q_u32(ix, vreinterpretq_u32_s32(idx));
+    svst1_s32(pg, t, svld1_gather_u32index_s32(pg, b, svld1_u32(pg, ix)));
+    return vld1q_s32(t);
+}
+static inline int32x4_t sve_g8_bridged(const uint8_t *b, int32x4_t idx)
+{
+    svbool_t pg = svptrue_pat_b32(SV_VL4);
+    uint32_t t[4], ix[4];
+    vst1q_u32(ix, vreinterpretq_u32_s32(idx));
+    svst1_u32(pg, t, svld1ub_gather_u32offset_u32(pg, b, svld1_u32(pg, ix)));
+    return vreinterpretq_s32_u32(vld1q_u32(t));
+}
+#endif
+#endif
+
 int main(int argc, char **argv)
 {
     long rounds = argc > 1 ? atol(argv[1]) : 20000000, i;
-    double t0, tn, tsve = 0;
+    double t0, tn, tsve = 0, tbr = 0;
     int32x4_t acc;
     uint32_t h = 0;
     size_t k;
@@ -83,10 +119,33 @@ int main(int argc, char **argv)
         h ^= (uint32_t)svlasta_s32(svpfalse_b(), a);
     }
 #endif
+#ifdef WITH_SVE
+    {   /* the shippable form: SVE2 gather, result back in a NEON register */
+        const int32_t s0[4] = { 11, 2237, 9311, 15013 };
+        int32x4_t a = vld1q_s32(s0);
+        double t0b = now();
+        for (i = 0; i < rounds; i++) {
+            int32x4_t c = vandq_s32(a, vdupq_n_s32((int32_t)NMAP - 1));
+            int32x4_t cl = sve_g8_bridged(cmap, c);
+            int32x4_t e = sve_g32_bridged(lut, vandq_s32(vaddq_s32(vshlq_n_s32(cl, 12), a), vdupq_n_s32((int32_t)NLUT - 1)));
+            a = veorq_s32(vaddq_s32(a, vdupq_n_s32(7)), e);
+        }
+        tbr = now() - t0b;
+        h ^= (uint32_t)vgetq_lane_s32(a, 0);
+    }
+#endif
     printf("ROUNDS %ld  (4 lanes each, two dependent lookups per round)\n", rounds);
     printf("NEON  %.3f ns per round\n", tn * 1e9 / (double)rounds);
 #ifdef WITH_SVE
-    printf("SVE2  %.3f ns per round  = %.3fx NEON\n", tsve * 1e9 / (double)rounds, tn / (tsve > 0 ? tsve : 1));
+    printf("SVE2  %.3f ns per round  = %.3fx NEON   (pure SVE chain, an upper bound)\n", tsve * 1e9 / (double)rounds, tn / (tsve > 0 ? tsve : 1));
+    printf("BRIDGED %.3f ns per round = %.3fx NEON   (SVE2 gather, result back in NEON -- the shippable form, %s)\n",
+           tbr * 1e9 / (double)rounds, tn / (tbr > 0 ? tbr : 1),
+#ifdef HAVE_NEONQ_BRIDGE
+           "register bridge"
+#else
+           "via the stack"
+#endif
+           );
 #else
     printf("SVE2  not built\n");
 #endif
