@@ -198,7 +198,7 @@ ffmpeg -i song.mp4 song_out.wav
 | path | what |
 |---|---|
 | `dcx/dcxv_core.h`, `dcx/dcxv_template.h` | dcxv bitstream 2 |
-| `dcx/dcxv3.h`, `dcx/dcxv3_template.h`, `dcx/dcxv3_avx2.h`, `dcx/dcxv3_drv.h` | dcxv bitstream 3: format, encoder, scalar and AVX2 decoders |
+| `dcx/dcxv3.h`, `dcx/dcxv3_template.h`, `dcx/dcxv3_avx2.h`, `dcx/dcxv3_neon.h`, `dcx/dcxv3_drv.h` | dcxv bitstream 3: format, encoder, scalar, AVX2 (x86-64) and NEON (AArch64) decoders |
 | `dcx/dcxaudio_core.h`, `dcx/dcxaudio3_core.h`, `dcx/dcxaudio3_pred.h`, `dcx/dcxaudio3_repeat.h`, `dcx/dcxaudio_tables.h`, `dcx/dcxaudio_mt.h` | dcxa bitstreams 2 and 3 |
 | `dcx/dcx_core.h` | dcx depth coder (C, no dependencies) |
 | `dcx/*dec.c`, `dcx/*enc.c`, `dcx/dcx_formats.h` | FFmpeg decoders and encoders |

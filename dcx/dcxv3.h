@@ -502,6 +502,17 @@ static inline Dcxv3V dcxv3n_min(Dcxv3V x, Dcxv3V y) { return dcxv3n_mk(vminq_s32
 static inline Dcxv3V dcxv3n_max(Dcxv3V x, Dcxv3V y) { return dcxv3n_mk(vmaxq_s32(x.a, y.a), vmaxq_s32(x.b, y.b)); }
 static inline Dcxv3V dcxv3n_abs(Dcxv3V x) { return dcxv3n_mk(vabsq_s32(x.a), vabsq_s32(x.b)); }
 static inline Dcxv3V dcxv3n_clz(Dcxv3V x) { return dcxv3n_mk(vclzq_s32(x.a), vclzq_s32(x.b)); }
+/* The NEON quantisers replace the threshold ladders with a count of leading zeros, which is only the same thing
+ * while every threshold is (2^k - 1) << SH. The 10-bit ladders are overridable (DCXV_T10, DCXV_T10B in
+ * dcxv_core.h), and the scalar and AVX2 decoders would simply follow new constants while this one diverged in
+ * silence, so the shape is asserted here instead. */
+#define DCXV3N_L11_(sh, a, b, c, d, e) ((a) == (0 << (sh)) && (b) == (1 << (sh)) && (c) == (3 << (sh)) && \
+                                        (d) == (7 << (sh)) && (e) == (15 << (sh)))
+#define DCXV3N_L5_(sh, a, b)           ((a) == (0 << (sh)) && (b) == (1 << (sh)))
+#define DCXV3N_L11(sh, ...) DCXV3N_L11_(sh, __VA_ARGS__)
+#define DCXV3N_L5(sh, ...)  DCXV3N_L5_(sh, __VA_ARGS__)
+typedef char dcxv3n_ladder_check[(DCXV3N_L11(0, 0, 1, 3, 7, 15) && DCXV3N_L5(2, 0, 4) &&
+                                  DCXV3N_L11(2, DCXV_T10) && DCXV3N_L5(4, DCXV_T10B)) ? 1 : -1];
 static inline Dcxv3V dcxv3n_gt(Dcxv3V x, Dcxv3V y)
 {
     return dcxv3n_mk(vreinterpretq_s32_u32(vcgtq_s32(x.a, y.a)), vreinterpretq_s32_u32(vcgtq_s32(x.b, y.b)));

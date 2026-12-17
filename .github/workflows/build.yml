@@ -6,7 +6,12 @@ on:
 
 jobs:
   linux:
-    runs-on: ubuntu-24.04
+    # ubuntu-24.04-arm exercises the NEON version-3 decoder (dcx/dcxv3_neon.h); x86-64 exercises the AVX2 one
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Get official FFmpeg 7.1
