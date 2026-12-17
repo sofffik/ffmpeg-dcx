@@ -10,10 +10,10 @@ s = open(src, encoding='utf-8').read().replace('\r\n', '\n')
 CUTS = {
     'none': [],
     # the five quantised gradients of the spatial context
-    'ctx': [("""    c = dcxv3n_add(dcxv3n_m11(dcxv3n_add(dcxv3n_m11(N(dcxv3x_q11)(dcxv3n_sub(L, TL))), N(dcxv3x_q11)(dcxv3n_sub(TL, T)))),
-                   N(dcxv3x_q11)(dcxv3n_sub(T, TR)));
-    c = dcxv3n_add(dcxv3n_m5(dcxv3n_add(dcxv3n_m5(c), N(dcxv3x_q5)(dcxv3n_sub(LL, L)))), N(dcxv3x_q5)(dcxv3n_sub(TT, T)));""",
-             """    c = dcxv3n_add(dcxv3n_sub(L, TL), dcxv3n_sub(TT, T));""")],
+    'ctx': [("""        c = dcxv3n_add(dcxv3n_m11(dcxv3n_add(dcxv3n_m11(N(dcxv3x_q11)(dcxv3n_sub(L, TL))), N(dcxv3x_q11)(dcxv3n_sub(TL, T)))),
+                       N(dcxv3x_q11)(dcxv3n_sub(T, TR)));
+        c = dcxv3n_add(dcxv3n_m5(dcxv3n_add(dcxv3n_m5(c), N(dcxv3x_q5)(dcxv3n_sub(LL, L)))), N(dcxv3x_q5)(dcxv3n_sub(TT, T)));""",
+             """        c = dcxv3n_add(dcxv3n_sub(L, TL), dcxv3n_sub(TT, T));""")],
     # the context-map byte lookup
     'cmap': [("Dcxv3V cl = dcxv3n_g8(cmap, c), slot", "Dcxv3V cl = dcxv3n_and(c, dcxv3n_dup(15)), slot")],
     # the 256 KiB symbol-table lookup
@@ -35,7 +35,7 @@ CUTS = {
     'patch': [("            DCXV3_PATCH5(pt, idx, q0, qL, qT, qTL, qTR);",
                "            q0 = qL = qT = qTL = qTR = dcxv3n_and(idx, dcxv3n_dup(255));")],
     # the median predictor
-    'med': [("    pred = dcxv3n_med(L, T, TL);", "    pred = dcxv3n_add(L, T);")],
+    'med': [("        pred = dcxv3n_med(L, T, TL);", "        pred = dcxv3n_add(L, T);")],
     # the renormalisation word fetch (TBL) and the state update that needs it
     'words': [("wv = dcxv3n_words(w3 + 2 * (size_t)s->off, nbx[rm]);", "wv = dcxv3n_dup((int32_t)rm); (void)nbx; (void)w3;")],
 }

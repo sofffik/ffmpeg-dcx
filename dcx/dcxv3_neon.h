@@ -102,34 +102,50 @@ DCX_INLINE void N(dcxv3x_step)(const int EDGE, Dcxv3St *s, int t, int w, int fir
         } else
             LL = dcxv3n_bsl(x01, L, LL);
     }
-    pred = dcxv3n_med(L, T, TL);
-    c = dcxv3n_add(dcxv3n_m11(dcxv3n_add(dcxv3n_m11(N(dcxv3x_q11)(dcxv3n_sub(L, TL))), N(dcxv3x_q11)(dcxv3n_sub(TL, T)))),
-                   N(dcxv3x_q11)(dcxv3n_sub(T, TR)));
-    c = dcxv3n_add(dcxv3n_m5(dcxv3n_add(dcxv3n_m5(c), N(dcxv3x_q5)(dcxv3n_sub(LL, L)))), N(dcxv3x_q5)(dcxv3n_sub(TT, T)));
+    /* Which lanes sit in a temporal block is known before any prediction, so when every lane is temporal (the common
+     * case in a moving picture: a group spans at most two 16-wide blocks) the spatial predictor and its five
+     * quantised gradients are not computed at all. They used to be computed and then blended away, which measured
+     * 18 % of a temporal step on Neoverse-N2 (research/dcxv-neon/RESULTS.md). The values are unchanged. */
+    Dcxv3V Mv = dcxv3n_dup(0), isT = dcxv3n_dup(0), Xc = dcxv3n_dup(0);
+    int tm = 0;
     if (mrow) {
-        Dcxv3V Xc = dcxv3n_max(dcxv3n_min(X, dcxv3n_dup(w - 1)), dcxv3n_dup(0));
-        Dcxv3V Mv, isT;
-        if (EDGE) Mv = dcxv3n_g8(mrow, dcxv3n_srl(Xc, 4));
+        Xc = dcxv3n_max(dcxv3n_min(X, dcxv3n_dup(w - 1)), dcxv3n_dup(0));
+        if (EDGE) { Mv = dcxv3n_g8(mrow, dcxv3n_srl(Xc, 4)); isT = dcxv3n_gt(Mv, dcxv3n_dup(0)); tm = dcxv3n_mask(isT); }
         else {        /* inside the plane the lanes span 15 samples: block t / 16 for x & 15 >= 2k, else the block before */
-            int b = t >> 4;
-            Mv = dcxv3n_bsl(dcxv3n_gt(dcxv3n_dup((t & 15) + 1), dcxv3n_k2()), dcxv3n_dup(mrow[b]), dcxv3n_dup(mrow[b - 1]));
+            int b = t >> 4, ma = mrow[b], mb = mrow[b - 1];
+            if (ma == mb) {       /* both blocks the same mode: no vector compare and no mask reduction */
+                Mv = dcxv3n_dup(ma); tm = ma ? 0xff : 0; isT = dcxv3n_dup(ma ? -1 : 0);
+            } else {
+                Mv = dcxv3n_bsl(dcxv3n_gt(dcxv3n_dup((t & 15) + 1), dcxv3n_k2()), dcxv3n_dup(ma), dcxv3n_dup(mb));
+                isT = dcxv3n_gt(Mv, dcxv3n_dup(0));
+                tm = dcxv3n_mask(isT);
+            }
         }
-        isT = dcxv3n_gt(Mv, dcxv3n_dup(0));
-        if (dcxv3n_mask(isT)) {
-            Dcxv3V idx = dcxv3n_add(dcxv3n_add(dcxv3n_mul(dcxv3n_srl(Xc, 4), dcxv3n_dup(DCXV_PSZ)), RP),
-                                    dcxv3n_add(dcxv3n_and(Xc, dcxv3n_dup(15)), dcxv3n_dup(1)));
-            Dcxv3V q0, qL, qT, qTL, qTR, p2, ct;
-            DCXV3_PATCH5(pt, idx, q0, qL, qT, qTL, qTR);
-            p2 = dcxv3n_add(q0, dcxv3n_med(dcxv3n_sub(L, qL), dcxv3n_sub(T, qT), dcxv3n_sub(TL, qTL)));
-            ct = dcxv3n_add(dcxv3n_m11(dcxv3n_add(dcxv3n_m11(N(dcxv3x_q11)(dcxv3n_sub(L, qL))), N(dcxv3x_q11)(dcxv3n_sub(T, qT)))),
-                            N(dcxv3x_q11)(dcxv3n_sub(TR, qTR)));
-            p2 = dcxv3n_min(dcxv3n_max(p2, dcxv3n_dup(0)), dcxv3n_dup(PMAX));
-            p2 = dcxv3n_bsl(dcxv3n_eq(Mv, dcxv3n_dup(1)), q0, p2);
-            pred = dcxv3n_bsl(isT, p2, pred);
-            c = dcxv3n_bsl(isT, ct, c);
-            m = dcxv3n_sra(c, 31); c = dcxv3n_abs(c);
-            c = dcxv3n_add(c, dcxv3n_and(isT, dcxv3n_add(dcxv3n_dup(DCXV_NSP - 666), dcxv3n_mul(Mv, dcxv3n_dup(666)))));
-        } else { m = dcxv3n_sra(c, 31); c = dcxv3n_abs(c); }
+    }
+    if (tm != 0xff) {
+        pred = dcxv3n_med(L, T, TL);
+        c = dcxv3n_add(dcxv3n_m11(dcxv3n_add(dcxv3n_m11(N(dcxv3x_q11)(dcxv3n_sub(L, TL))), N(dcxv3x_q11)(dcxv3n_sub(TL, T)))),
+                       N(dcxv3x_q11)(dcxv3n_sub(T, TR)));
+        c = dcxv3n_add(dcxv3n_m5(dcxv3n_add(dcxv3n_m5(c), N(dcxv3x_q5)(dcxv3n_sub(LL, L)))), N(dcxv3x_q5)(dcxv3n_sub(TT, T)));
+    } else { pred = dcxv3n_dup(0); c = dcxv3n_dup(0); }
+    if (tm) {
+        Dcxv3V idx = dcxv3n_add(dcxv3n_add(dcxv3n_mul(dcxv3n_srl(Xc, 4), dcxv3n_dup(DCXV_PSZ)), RP),
+                                dcxv3n_add(dcxv3n_and(Xc, dcxv3n_dup(15)), dcxv3n_dup(1)));
+        Dcxv3V q0, qL, qT, qTL, qTR, p2, ct;
+        DCXV3_PATCH5(pt, idx, q0, qL, qT, qTL, qTR);
+        p2 = dcxv3n_add(q0, dcxv3n_med(dcxv3n_sub(L, qL), dcxv3n_sub(T, qT), dcxv3n_sub(TL, qTL)));
+        ct = dcxv3n_add(dcxv3n_m11(dcxv3n_add(dcxv3n_m11(N(dcxv3x_q11)(dcxv3n_sub(L, qL))), N(dcxv3x_q11)(dcxv3n_sub(T, qT)))),
+                        N(dcxv3x_q11)(dcxv3n_sub(TR, qTR)));
+        p2 = dcxv3n_min(dcxv3n_max(p2, dcxv3n_dup(0)), dcxv3n_dup(PMAX));
+        p2 = dcxv3n_bsl(dcxv3n_eq(Mv, dcxv3n_dup(1)), q0, p2);
+        Dcxv3V off = dcxv3n_add(dcxv3n_dup(DCXV_NSP - 666), dcxv3n_mul(Mv, dcxv3n_dup(666)));
+        if (tm == 0xff) {
+            m = dcxv3n_sra(ct, 31);
+            pred = p2; c = dcxv3n_add(dcxv3n_abs(ct), off);
+        } else {
+            pred = dcxv3n_bsl(isT, p2, pred); c = dcxv3n_bsl(isT, ct, c);
+            m = dcxv3n_sra(c, 31); c = dcxv3n_add(dcxv3n_abs(c), dcxv3n_and(isT, off));
+        }
     } else { m = dcxv3n_sra(c, 31); c = dcxv3n_abs(c); }
     {
         Dcxv3V cl = dcxv3n_g8(cmap, c), slot = dcxv3n_and(s->X, dcxv3n_dup(4095));
