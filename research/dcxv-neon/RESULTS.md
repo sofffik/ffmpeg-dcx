@@ -165,15 +165,19 @@ there is no gather.
 
 ## What would close the gap (each costed from a measurement, none of it built)
 
-To reach 1.96x the step has to come down about **20 %** (*computed*: a 20.3 ns/sample scalar decoder at 1.96x is
-10.36 ns/sample; less the ~3.6 ns/sample floor leaves 6.76 against today's 8.40).
+On Neoverse-V3 the bench says the gap to 8 of 14 is **+4.2 %** (the 8th-best clip is at 0.96x). On Neoverse-N2 it
+is wider: *computed* from the December ratios, the step would have to come down about **20 %** (a 20.3 ns/sample
+scalar decoder at the 1.96x an N2 majority needs is 10.36 ns/sample; less the ~3.6 ns/sample floor leaves 6.76
+against today's 8.40).
 
 1. **SVE2 gathers.** Neoverse-N2 has SVE2 at 128 bits, whose `LD1W` gathers four lanes in one instruction.
    `research/dcxv-neon/bench/gatherbench.c` times the decoder's own two-level dependent lookup both ways:
    *measured* **SVE2 10.18 ns per round against NEON 13.01, = 1.28x**, three runs each, 1.278-1.280x, with the same
    NEON code inside the SVE2 binary as a control (13.005-13.025 against 13.096-13.129 in the NEON-only build, 0.8 %
    apart). Applied to the 42 % lookup share that is ~9 % of the step, ~7 % of decode: *computed* **1.69x -> ~1.81x**.
-   It needs a third kind and run-time `HWCAP_SVE2` detection, and it does nothing for Apple silicon, which has no SVE.
+   It needs a third kind and run-time `HWCAP_SVE2` detection, and it does nothing for Apple silicon, which has no
+   SVE. On the V3 bench table, +7 % would put **10 of 14** clips past x264 ultrafast — a clear majority — so this
+   one change, already measured as a primitive, is the whole remaining distance on that core.
 2. **16-bit lanes for the pixel part of the step.** Samples, predictions, gradients and the context all fit in
    int16 (the widest intermediate is 16 637, and 17 994 with the temporal offset), so all eight lanes would sit in
    one register instead of two and that arithmetic would roughly halve. *Computed* from the measured shares:
@@ -307,12 +311,12 @@ dcxv test, T21-T28 among them. Fixed in `launch.sh`, and `.github/workflows/buil
 | # | prediction | outcome |
 |---|---|---|
 | P1 | prediction+context part 3-6x scalar, as a gate to run **before** writing the rest of the port | **refuted, and the gate was skipped**: the nearest thing measured, the spatial step, is 2.41x, below the 3x floor. (The 3.47x in the tables is the step with the context *removed* — the opposite quantity.) PREDICTIONS.md said a failure here meant stopping to measure with `perf stat` before continuing; the port was already written when the first measurement ran. The later ablations did the diagnosis the gate was for, but out of order. |
-| P2 | full NEON decode 2.0-3.2x scalar, point estimate 2.5x | **refuted**: 1.69x |
-| P3 | beats x264 ultrafast on 9-14 of 14 clips, P(majority) 0.6 | **refuted** (see the bench section) |
+| P2 | full NEON decode 2.0-3.2x scalar, point estimate 2.5x | **refuted**: 1.53-1.81x over 14 clips (median 1.64) on V3, 1.69x on N2 |
+| P3 | beats x264 ultrafast on 9-14 of 14 clips, P(majority) 0.6 | **refuted**: 6 of 14 measured on Neoverse-V3, *computed* 0-1 of 14 on Neoverse-N2 |
 | P4 | lockstep is not a win on ARM; single-job 1.0-1.3x faster | **direction held, magnitude not established**: single-job ahead in 6 of 7 comparisons, but by 0.3-4 %, which is inside build-to-build noise. The one case where lockstep led (crowd at 1 slice, 22.61 against 22.21 fps, +1.8 %) is a case where lockstep has nothing to pair with — the driver passes `B = NULL` when a plane has one slice — so it is the same code and that 1.8 % is pure layout noise. The ordering of kinds 3 and 4 is not settled; what is settled is that lockstep is not the win it is on AVX2. |
-| P5 | output byte-identical, x86 unchanged, encoded files unchanged | **held** |
-| P6 | the neutral control lands within +/-2 % | see the bench section |
-| P7 | the all-threads majority equals or is one clip worse than the one-thread majority | see the bench section |
+| P5 | output byte-identical, x86 unchanged, encoded files unchanged | **held**: 0 disagreements among kinds on 28 files per architecture, 0 encoded files not bit-exact, 90 ARM format cases and 333 shim cases clean |
+| P6 | the neutral control lands within +/-2 % | **held**: -0.4 % to +0.2 % (NEON), -0.2 % to +0.2 % (scalar) |
+| P7 | the all-threads majority equals or is one clip worse than the one-thread majority | **held**: 6 of 14 both |
 
 The earlier estimate in `research/dcxv-v3/BENCH_2026-12-03.md` — "NEON 1.5-2.2x the scalar decoder, chance of
 beating x264 ultrafast on most clips about 1 in 3" — was **right**, and my revision of it upward was wrong. Its
