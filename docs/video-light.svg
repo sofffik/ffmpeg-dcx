@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="464" viewBox="0 0 880 464" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" role="img" aria-label="Size above dcxv: x264 veryslow +4.2 %, x265 +10.7 %, FFV1 +12.8 %, x264 ultrafast +23.4 %. Decoding: dcxv 51, x264 veryslow 10, x265 10, FFV1 9, x264 ultrafast 37 frames per second.">
+<text x="24" y="36" font-size="20" font-weight="600" text-anchor="start" fill="#1f2328">Lossless 1080p video</text>
+<text x="24" y="59" font-size="13" font-weight="400" text-anchor="start" fill="#59636e">5 clips, 8-bit · Intel Xeon 6975P · dcxv with its default bitstream 3 · every decode bit-exact</text>
+<text x="24" y="98" font-size="13" font-weight="600" text-anchor="start" fill="#59636e">File size above dcxv, lower is better</text>
+<text x="24" y="128.5" font-size="14" font-weight="600" text-anchor="start" fill="#1f2328">dcxv</text>
+<rect x="250" y="118" width="500" height="12" rx="6" fill="#eff2f5"/>
+<rect x="250" y="118" width="0.0" height="12" rx="6" fill="#0969da"/>
+<text x="856" y="128.5" font-size="14" font-weight="600" text-anchor="end" fill="#1f2328">smallest</text>
+<text x="24" y="158.5" font-size="14" font-weight="400" text-anchor="start" fill="#1f2328">x264, veryslow</text>
+<rect x="250" y="148" width="500" height="12" rx="6" fill="#eff2f5"/>
+<rect x="250" y="148" width="70.4" height="12" rx="6" fill="#afb8c1"/>
+<text x="856" y="158.5" font-size="14" font-weight="400" text-anchor="end" fill="#1f2328">+4.2 %</text>
+<text x="24" y="188.5" font-size="14" font-weight="400" text-anchor="start" fill="#1f2328">x265</text>
+<rect x="250" y="178" width="500" height="12" rx="6" fill="#eff2f5"/>
+<rect x="250" y="178" width="178.2" height="12" rx="6" fill="#afb8c1"/>
+<text x="856" y="188.5" font-size="14" font-weight="400" text-anchor="end" fill="#1f2328">+10.7 %</text>
+<text x="24" y="218.5" font-size="14" font-weight="400" text-anchor="start" fill="#1f2328">FFV1</text>
+<rect x="250" y="208" width="500" height="12" rx="6" fill="#eff2f5"/>
+<rect x="250" y="208" width="213.7" height="12" rx="6" fill="#afb8c1"/>
+<text x="856" y="218.5" font-size="14" font-weight="400" text-anchor="end" fill="#1f2328">+12.8 %</text>
+<text x="24" y="248.5" font-size="14" font-weight="400" text-anchor="start" fill="#1f2328">x264, ultrafast</text>
+<rect x="250" y="238" width="500" height="12" rx="6" fill="#eff2f5"/>
+<rect x="250" y="238" width="390.4" height="12" rx="6" fill="#afb8c1"/>
+<text x="856" y="248.5" font-size="14" font-weight="400" text-anchor="end" fill="#1f2328">+23.4 %</text>
+<text x="24" y="288" font-size="13" font-weight="600" text-anchor="start" fill="#59636e">Decoding on one thread, frames per second, higher is better</text>
+<text x="24" y="318.5" font-size="14" font-weight="600" text-anchor="start" fill="#1f2328">dcxv</text>
+<rect x="250" y="308" width="500" height="12" rx="6" fill="#eff2f5"/>
+<rect x="250" y="308" width="428.3" height="12" rx="6" fill="#0969da"/>
+<text x="856" y="318.5" font-size="14" font-weight="600" text-anchor="end" fill="#1f2328">51</text>
+<text x="24" y="348.5" font-size="14" font-weight="400" text-anchor="start" fill="#1f2328">x264, veryslow</text>
+<rect x="250" y="338" width="500" height="12" rx="6" fill="#eff2f5"/>
+<rect x="250" y="338" width="80.0" height="12" rx="6" fill="#afb8c1"/>
+<text x="856" y="348.5" font-size="14" font-weight="400" text-anchor="end" fill="#1f2328">10</text>
+<text x="24" y="378.5" font-size="14" font-weight="400" text-anchor="start" fill="#1f2328">x265</text>
+<rect x="250" y="368" width="500" height="12" rx="6" fill="#eff2f5"/>
+<rect x="250" y="368" width="85.8" height="12" rx="6" fill="#afb8c1"/>
+<text x="856" y="378.5" font-size="14" font-weight="400" text-anchor="end" fill="#1f2328">10</text>
+<text x="24" y="408.5" font-size="14" font-weight="400" text-anchor="start" fill="#1f2328">FFV1</text>
+<rect x="250" y="398" width="500" height="12" rx="6" fill="#eff2f5"/>
+<rect x="250" y="398" width="73.3" height="12" rx="6" fill="#afb8c1"/>
+<text x="856" y="408.5" font-size="14" font-weight="400" text-anchor="end" fill="#1f2328">9</text>
+<text x="24" y="438.5" font-size="14" font-weight="400" text-anchor="start" fill="#1f2328">x264, ultrafast</text>
+<rect x="250" y="428" width="500" height="12" rx="6" fill="#eff2f5"/>
+<rect x="250" y="428" width="306.7" height="12" rx="6" fill="#afb8c1"/>
+<text x="856" y="438.5" font-size="14" font-weight="400" text-anchor="end" fill="#1f2328">37</text>
+</svg>
