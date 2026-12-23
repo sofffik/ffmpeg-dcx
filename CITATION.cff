@@ -3,7 +3,7 @@ message: "If you use these codecs or cite their measurements, please cite this r
 title: "ffmpeg-dcx: lossless video, audio and float-depth codecs for FFmpeg"
 abstract: >-
   Three lossless codecs for FFmpeg 7.1: dcxv for 8- and 10-bit video, dcxa for 16/24/32-bit PCM audio, and dcx for
-  32-bit float depth. All three reconstruct the exact original bits. Measured against x264, x265, FFV1, AV1, VP9,
+  32-bit float depth. All three reconstruct the exact original bits. Measured against x264, x265, FFV1, JPEG XL, OpenEXR,
   FLAC, WavPack and Monkey's Audio on public test material, with the cases where they lose reported alongside the
   cases where they win.
 type: software

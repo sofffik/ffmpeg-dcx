@@ -13,8 +13,20 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/video-dark.svg">
-  <img src="docs/video-light.svg" width="880" alt="Size above dcxv: x264 veryslow +4.2 %, x265 +10.7 %, FFV1 +12.8 %, x264 ultrafast +23.4 %. Decoding: dcxv 51, x264 veryslow 10, x265 10, FFV1 9, x264 ultrafast 37 frames per second.">
+  <img src="docs/video-light.svg" width="880" alt="File size above dcxv on 14 clips: FFV1, long GOP, 4 slices +5.2 %, x264, veryslow +5.9 %, x265, veryslow +7.2 %, x265, medium +9.6 %, x264, ultrafast +25.5 %. Decoding frames per second on one thread: dcxv 53, FFV1, long GOP, 4 slices 8, x264, veryslow 6, x265, veryslow 9, x264, ultrafast 35.">
 </picture>
+
+dcxv is not the smallest on every clip: FFV1 with a long GOP is 0.6 % smaller on `riverbed`, and lossless x265 is 0.6-1.9 % smaller on `Boat`. FFV1
+and the fast x264 presets encode faster.
+
+## When to use it, and when not to
+
+| Use it | Do not use it |
+|---|---|
+| You archive 8- or 10-bit video and want small files that decode fast | Others must open the files: normal players and FFmpeg builds do not know these codecs, FFV1 and FLAC are the safe choice |
+| You store separated audio stems or loops | Your video is 12-bit or RGB, or your audio is floating-point |
+| You store 32-bit float depth maps, from rendering or simulation | Your depth comes from a camera as 16-bit numbers: FFV1 is smaller |
+| You can build FFmpeg from source | You need the fastest encoding |
 
 ## How it works
 
@@ -104,11 +116,17 @@ There is also a [Python package](python/README.md) and a C library ([`lib/`](lib
 
 | | Better than | Worse than |
 |---|---|---|
-| **dcxv** | Files 4-6 % smaller than x264 veryslow, 8-10 % than x265, 8-11 % than FFV1. Decodes 3-9 times faster than FFV1 | FFV1 and the fast x264 presets encode faster |
+| **dcxv** | On 14 clips together the files of FFV1 are 5.2 % bigger, of x264 veryslow 5.9 %, of x265 veryslow 7.2 %. Decodes 4-9 times faster than FFV1 | FFV1 and the fast x264 presets encode faster; FFV1 is smaller on 1 clip of 14, x265 on 1 |
 | **dcxa** | Files about 3 % smaller than FLAC and 1.5 % than WavPack on songs, 9 % and 10 % on separate stems | Monkey's Audio files are 0.8 % smaller on songs. FLAC decodes 4.5 times faster |
-| **dcx** | Files 60-73 % smaller than OpenEXR on 20 private float depth frames | 16-bit depth from cameras: FFV1 is smaller |
+| **dcx** | Smallest on all 23 scenes of MPI Sintel: JPEG XL is 10 % bigger, fpzip 13 %, pcodec 17 %, OpenEXR 151-178 % | fpzip encodes 2.5 times faster, pcodec decodes 30 times faster. For 16-bit depth from cameras FFV1 is smaller |
 
-Video: 14 clips at 1080p. Audio: 16 songs of MUSDB18-HQ and their 64 stems. All tables: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/depth-dark.svg">
+  <img src="docs/depth-light.svg" width="880" alt="File size above dcx: JPEG XL, effort 9 +10 %, fpzip +13 %, pcodec, level 12 +17 %, TIFF float, zstd 19 +35 %, OpenEXR, PIZ +151 %, OpenEXR, ZIP +178 %.">
+</picture>
+
+Video: 14 clips at 1080p. Audio: 16 songs of MUSDB18-HQ and their 64 stems. Depth: rendered maps, not camera depth. All tables, and
+the commands to repeat them: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 ## Documentation
 

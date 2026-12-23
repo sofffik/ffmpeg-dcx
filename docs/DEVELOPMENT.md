@@ -20,6 +20,9 @@
 | `dcx/*dec.c`, `dcx/*enc.c`, `dcx/dcx_formats.h` | FFmpeg decoders and encoders |
 | `apply.py` | adds the codecs to an FFmpeg 7.1 tree |
 | `lib/`, `python/`, `cli/dcx.c` | C library, Python package, stand-alone depth tool |
+| `test/cli_test.sh` | the depth tool: exact, and never loses a file; 12 checks |
+| `examples/` | three scripts that pack, unpack and compare |
+| `docs/make_charts.py` | charts and tables from the raw outputs in `research/fair-2026-12-23` |
 | `test/` | test clips (`bbb12.y4m`, a 10-bit clip made from it, `synth20.mp4` from `make_synth20.py`), test scripts, `v3_check.c` |
 | `research/` | every benchmark with its scripts and results |
 | `docs/` | method write-ups (`DCXA.md` and others) |

@@ -1,0 +1,16 @@
+# Changelog
+
+## Unreleased
+
+- **Corrected benchmarks.** FFV1 had been measured with `-g 1`. With a long GOP its files are 5 % bigger than those of dcxv, not 9-13 %. x265 was measured
+  with the preset veryslow as well. dcx was measured on public depth maps. Scripts and raw outputs: `research/fair-2026-12-23`.
+- **Fixed: `cli/dcx.c` could destroy files.** An output with the name of the input erased it, a failed run left a broken file in place of a good one, and a
+  full disk was reported as success. New test: `test/cli_test.sh`. The `.dcx` format is unchanged.
+- **Instructions that keep every bit.** FFmpeg converts 12-bit and RGB video, and writes 24-bit audio as 16-bit, without asking. The commands now prevent both.
+- New: `examples/`, `AGENTS.md`, animated diagrams. `LICENSE.md` names all three codecs and the test material of others.
+
+## 1.4.0 - 2026-12-03
+
+- dcxv bitstream 3 is the default: decodes 2-14 times faster than bitstream 2, files about 0.4 % larger. Older files keep decoding.
+
+Earlier versions: see the tags v1.0 to v1.2.1.

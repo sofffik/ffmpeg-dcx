@@ -1,0 +1,1212 @@
+== machine
+Linux ip-10-0-141-172 7.0.0-1018-aws #19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+nproc 4
+Architecture:                            x86_64
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) 6975P-C
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+dcx commit acf45b0
+== tools
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+warning: refs/tags/n7.1 507a51fbe9732f0f6f12f43ce12431e8faa834b7 is not a commit!
+Note: switching to 'b08d7969c550a804a59511c7b83f2dd8cc0499b8'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ffmpeg version n7.1 Copyright (c) 2000-2024 the FFmpeg developers
+ffmpeg version n7.1 Copyright (c) 2000-2024 the FFmpeg developers
+libx264:     Supported pixel formats: yuv420p yuvj420p yuv422p yuvj422p yuv444p yuvj444p nv12 nv16 nv21 yuv420p10le yuv422p10le yuv444p10le nv20le gray gray10le
+libx265:     Supported pixel formats: yuv420p yuvj420p yuv422p yuvj422p yuv444p yuvj444p gbrp yuv420p10le yuv422p10le yuv444p10le gbrp10le yuv420p12le yuv422p12le yuv444p12le gbrp12le gray gray10le gray12le
+C harness: /home/runner/work/video-bench-runner/video-bench-runner/w/work/decbench
+== FFmpeg tests (test/ci_test.sh) on /home/runner/work/video-bench-runner/video-bench-runner/w/work/ffsrc
+== clips (first 60 frames)
+Aerial3200_1920x1080_5994_10bit_420.y4m YUV4MPEG2 W1920 H1080 F60000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+Aerial3200_1920x1080_5994_10bit_420,10,dcxv_v2,114655445,4.915,5.417,20.90,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,dcxv_v3,114525576,4.909,3.828,13.49,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x264_veryslow,117464868,5.035,24.210,94.34,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x264_ultrafast,146403470,6.276,0.708,2.56,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x265_medium,117635918,5.043,24.159,92.24,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x265_veryslow,117494781,5.037,209.522,823.70,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,ffv1_g1_12,133036971,5.703,2.804,10.21,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,ffv1_g250_12,127545907,5.468,2.776,10.01,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,ffv1_g250_4,127364480,5.460,2.760,9.97,60,yes
+clip Aerial3200_1920x1080_5994_10bit_420 done 20:09:58
+Boat_1920x1080_5994_10bit_420.y4m YUV4MPEG2 W1920 H1080 F60000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+Boat_1920x1080_5994_10bit_420,10,dcxv_v2,103392893,4.432,5.103,19.96,60,yes
+Boat_1920x1080_5994_10bit_420,10,dcxv_v3,104146686,4.464,3.794,13.13,60,yes
+Boat_1920x1080_5994_10bit_420,10,x264_veryslow,106462519,4.564,20.365,79.12,60,yes
+Boat_1920x1080_5994_10bit_420,10,x264_ultrafast,133147811,5.708,0.693,2.54,60,yes
+Boat_1920x1080_5994_10bit_420,10,x265_medium,103511653,4.437,22.245,83.99,60,yes
+Boat_1920x1080_5994_10bit_420,10,x265_veryslow,102170630,4.380,180.600,703.67,60,yes
+Boat_1920x1080_5994_10bit_420,10,ffv1_g1_12,135571428,5.812,2.891,10.37,60,yes
+Boat_1920x1080_5994_10bit_420,10,ffv1_g250_12,126903777,5.440,2.871,10.16,60,yes
+Boat_1920x1080_5994_10bit_420,10,ffv1_g250_4,127284764,5.456,2.867,10.09,60,yes
+clip Boat_1920x1080_5994_10bit_420 done 20:21:03
+DinnerSceneCropped_1920x1080_2997fps_10bit_420.y4m YUV4MPEG2 W1920 H1080 F30000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,dcxv_v2,121641088,5.214,6.097,23.94,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,dcxv_v3,121227478,5.197,3.991,14.14,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x264_veryslow,134657557,5.772,45.182,177.28,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x264_ultrafast,154366085,6.617,0.713,2.58,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x265_medium,137876680,5.910,25.399,96.90,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x265_veryslow,135522042,5.809,299.445,1181.19,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,ffv1_g1_12,125075246,5.362,2.672,9.63,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,ffv1_g250_12,122076158,5.233,2.664,9.52,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,ffv1_g250_4,122007583,5.230,2.660,9.54,60,yes
+clip DinnerSceneCropped_1920x1080_2997fps_10bit_420 done 20:35:03
+FoodMarket_1920x1080_5994_10bit_420.y4m YUV4MPEG2 W1920 H1080 F60000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+FoodMarket_1920x1080_5994_10bit_420,10,dcxv_v2,119482164,5.122,6.059,23.81,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,dcxv_v3,119319288,5.115,4.149,14.55,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x264_veryslow,129280368,5.542,37.892,147.86,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x264_ultrafast,151696774,6.503,0.707,2.57,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x265_medium,132012782,5.659,24.608,93.92,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x265_veryslow,130437828,5.591,295.350,1160.55,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,ffv1_g1_12,124763932,5.348,2.648,9.59,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,ffv1_g250_12,120854684,5.181,2.631,9.46,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,ffv1_g250_4,120785635,5.178,2.632,9.40,60,yes
+clip FoodMarket_1920x1080_5994_10bit_420 done 20:48:44
+RitualDance_1920x1080_5994_10bit_420.y4m YUV4MPEG2 W1920 H1080 F60000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+RitualDance_1920x1080_5994_10bit_420,10,dcxv_v2,68696678,2.945,4.353,17.10,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,dcxv_v3,69294408,2.970,3.636,12.30,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x264_veryslow,74540024,3.195,27.865,108.68,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x264_ultrafast,87121817,3.735,0.579,2.07,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x265_medium,78431130,3.362,18.884,70.55,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x265_veryslow,75512821,3.237,252.359,984.06,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,ffv1_g1_12,73925734,3.169,1.832,6.24,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,ffv1_g250_12,71761543,3.076,1.826,6.19,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,ffv1_g250_4,72116741,3.091,2.010,6.01,60,yes
+clip RitualDance_1920x1080_5994_10bit_420 done 20:59:01
+ToddlerFountain_1920x1080_2997fps_10bit_420.y4m YUV4MPEG2 W1920 H1080 F30000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,dcxv_v2,128161838,5.494,6.797,26.59,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,dcxv_v3,128122668,5.492,4.429,15.28,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x264_veryslow,143462563,6.150,46.754,183.40,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x264_ultrafast,165525650,7.096,0.780,2.84,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x265_medium,151372247,6.489,24.950,95.25,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x265_veryslow,145039290,6.217,302.234,1192.95,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,ffv1_g1_12,135639395,5.814,2.846,10.30,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,ffv1_g250_12,128520763,5.509,2.816,10.11,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,ffv1_g250_4,128538888,5.510,2.866,10.04,60,yes
+clip ToddlerFountain_1920x1080_2997fps_10bit_420 done 21:13:36
+TunnelFlag_1920x1080_5994_10bit_420.y4m YUV4MPEG2 W1920 H1080 F60000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+TunnelFlag_1920x1080_5994_10bit_420,10,dcxv_v2,111173729,4.766,5.881,23.12,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,dcxv_v3,112040724,4.803,4.124,14.52,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x264_veryslow,114840728,4.923,26.657,104.29,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x264_ultrafast,141301788,6.057,0.724,2.63,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x265_medium,116656872,5.001,23.631,88.40,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x265_veryslow,114321638,4.901,285.836,1112.53,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,ffv1_g1_12,120721988,5.175,2.683,9.60,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,ffv1_g250_12,115273006,4.941,2.648,9.46,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,ffv1_g250_4,115906348,4.969,2.718,9.38,60,yes
+clip TunnelFlag_1920x1080_5994_10bit_420 done 21:26:58
+MeridianShore_1920x1080_5994_hdr10.y4m YUV4MPEG2 W1920 H1080 F60000:1001 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+MeridianShore_1920x1080_5994_hdr10,10,dcxv_v2,95580185,4.097,5.011,19.59,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,dcxv_v3,96243572,4.126,3.675,13.09,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x264_veryslow,102669419,4.401,27.692,108.63,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x264_ultrafast,118029108,5.060,0.663,2.42,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x265_medium,103970053,4.457,24.059,91.03,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x265_veryslow,103042862,4.417,217.659,851.36,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,ffv1_g1_12,102450018,4.392,2.243,8.10,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,ffv1_g250_12,99863766,4.281,2.248,8.02,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,ffv1_g250_4,99920427,4.283,2.369,7.92,60,yes
+clip MeridianShore_1920x1080_5994_hdr10 done 21:38:12
+SolLevanteDragons_1920x1080p24_hdr10.y4m YUV4MPEG2 W1920 H1080 F24:1 Ip A0:0 C420p10 XYSCSS=420P10 frames 60
+SolLevanteDragons_1920x1080p24_hdr10,10,dcxv_v2,80733097,3.461,5.146,20.27,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,dcxv_v3,81843691,3.508,4.147,14.97,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x264_veryslow,86249870,3.697,27.055,102.62,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x264_ultrafast,98993695,4.244,0.691,2.51,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x265_medium,91855049,3.938,22.846,86.46,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x265_veryslow,88253093,3.783,332.475,1298.68,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,ffv1_g1_12,82251980,3.526,1.980,6.66,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,ffv1_g250_12,81727552,3.503,1.969,6.66,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,ffv1_g250_4,81996396,3.515,1.955,6.58,60,yes
+clip SolLevanteDragons_1920x1080p24_hdr10 done 21:50:16
+
+## Summary
+files: 81, framemd5 equal to the source on every file: True 
+C harness: 99 decoder outputs hashed (every sample), all equal to the source hash and frame count: True 
+decode timing source: av, lib
+
+### File size: dcxv v2 in MB, the others against dcxv v2, 10-bit
+| clip | dcxv_v2 | dcxv_v3 | x264_veryslow | x264_ultrafast | x265_medium | x265_veryslow | ffv1_g1_12 | ffv1_g250_12 | ffv1_g250_4 |
+|---|---|---|---|---|---|---|---|---|---|
+| Aerial3200 | 114.66 MB | -0.11 % | +2.45 % | +27.69 % | +2.60 % | +2.48 % | +16.03 % | +11.24 % | +11.08 % |
+| Boat | 103.39 MB | +0.73 % | +2.97 % | +28.78 % | +0.11 % | -1.18 % | +31.12 % | +22.74 % | +23.11 % |
+| DinnerSceneCropped | 121.64 MB | -0.34 % | +10.70 % | +26.90 % | +13.35 % | +11.41 % | +2.82 % | +0.36 % | +0.30 % |
+| FoodMarket | 119.48 MB | -0.14 % | +8.20 % | +26.96 % | +10.49 % | +9.17 % | +4.42 % | +1.15 % | +1.09 % |
+| RitualDance | 68.70 MB | +0.87 % | +8.51 % | +26.82 % | +14.17 % | +9.92 % | +7.61 % | +4.46 % | +4.98 % |
+| ToddlerFountain | 128.16 MB | -0.03 % | +11.94 % | +29.15 % | +18.11 % | +13.17 % | +5.83 % | +0.28 % | +0.29 % |
+| TunnelFlag | 111.17 MB | +0.78 % | +3.30 % | +27.10 % | +4.93 % | +2.83 % | +8.59 % | +3.69 % | +4.26 % |
+| MeridianShore | 95.58 MB | +0.69 % | +7.42 % | +23.49 % | +8.78 % | +7.81 % | +7.19 % | +4.48 % | +4.54 % |
+| SolLevanteDragons | 80.73 MB | +1.38 % | +6.83 % | +22.62 % | +13.78 % | +9.31 % | +1.88 % | +1.23 % | +1.56 % |
+| **all** | **943.5 MB** | **+0.34 %** | **+7.01 %** | **+26.82 %** | **+9.52 %** | **+7.24 %** | **+9.53 %** | **+5.41 %** | **+5.55 %** |
+
+### Encode: frames/s (wall, all threads) / CPU seconds per frame, 10-bit
+| clip | dcxv_v2 | dcxv_v3 | x264_veryslow | x264_ultrafast | x265_medium | x265_veryslow | ffv1_g1_12 | ffv1_g250_12 | ffv1_g250_4 |
+|---|---|---|---|---|---|---|---|---|---|
+| Aerial3200 | 11.1 / 0.35 | 15.7 / 0.22 | 2.5 / 1.57 | 84.7 / 0.04 | 2.5 / 1.54 | 0.3 / 13.73 | 21.4 / 0.17 | 21.6 / 0.17 | 21.7 / 0.17 |
+| Boat | 11.8 / 0.33 | 15.8 / 0.22 | 2.9 / 1.32 | 86.6 / 0.04 | 2.7 / 1.40 | 0.3 / 11.73 | 20.8 / 0.17 | 20.9 / 0.17 | 20.9 / 0.17 |
+| DinnerSceneCropped | 9.8 / 0.40 | 15.0 / 0.24 | 1.3 / 2.95 | 84.2 / 0.04 | 2.4 / 1.61 | 0.2 / 19.69 | 22.5 / 0.16 | 22.5 / 0.16 | 22.6 / 0.16 |
+| FoodMarket | 9.9 / 0.40 | 14.5 / 0.24 | 1.6 / 2.46 | 84.9 / 0.04 | 2.4 / 1.57 | 0.2 / 19.34 | 22.7 / 0.16 | 22.8 / 0.16 | 22.8 / 0.16 |
+| RitualDance | 13.8 / 0.29 | 16.5 / 0.21 | 2.2 / 1.81 | 103.6 / 0.03 | 3.2 / 1.18 | 0.2 / 16.40 | 32.8 / 0.10 | 32.9 / 0.10 | 29.9 / 0.10 |
+| ToddlerFountain | 8.8 / 0.44 | 13.5 / 0.25 | 1.3 / 3.06 | 76.9 / 0.05 | 2.4 / 1.59 | 0.2 / 19.88 | 21.1 / 0.17 | 21.3 / 0.17 | 20.9 / 0.17 |
+| TunnelFlag | 10.2 / 0.39 | 14.5 / 0.24 | 2.3 / 1.74 | 82.9 / 0.04 | 2.5 / 1.47 | 0.2 / 18.54 | 22.4 / 0.16 | 22.7 / 0.16 | 22.1 / 0.16 |
+| MeridianShore | 12.0 / 0.33 | 16.3 / 0.22 | 2.2 / 1.81 | 90.5 / 0.04 | 2.5 / 1.52 | 0.3 / 14.19 | 26.7 / 0.13 | 26.7 / 0.13 | 25.3 / 0.13 |
+| SolLevanteDragons | 11.7 / 0.34 | 14.5 / 0.25 | 2.2 / 1.71 | 86.8 / 0.04 | 2.6 / 1.44 | 0.2 / 21.64 | 30.3 / 0.11 | 30.5 / 0.11 | 30.7 / 0.11 |
+| **all** | **10.8 / 0.36 (CPU 1.00x v2)** | **15.1 / 0.23 (CPU 0.64x v2)** | **1.9 / 2.05 (CPU 5.66x v2)** | **86.3 / 0.04 (CPU 0.12x v2)** | **2.6 / 1.48 (CPU 4.09x v2)** | **0.2 / 17.24 (CPU 47.67x v2)** | **23.9 / 0.15 (CPU 0.41x v2)** | **24.1 / 0.15 (CPU 0.41x v2)** | **23.6 / 0.15 (CPU 0.40x v2)** |
+
+### Decode frames/s: 1 thread / all threads (median of rounds; dcxv through libdcx), 10-bit
+| clip | dcxv_v2 | dcxv_v3 | x264_veryslow | x264_ultrafast | x265_medium | x265_veryslow | ffv1_g1_12 | ffv1_g250_12 | ffv1_g250_4 |
+|---|---|---|---|---|---|---|---|---|---|
+| Aerial3200 | 5.3 / 14.7 | 42.5 / 96.4 | 5.8 / 19.6 | 33.2 / 100.5 | 9.1 / 27.3 | 8.9 / 26.5 | 6.7 / 21.4 | 6.8 / 21.5 | 6.8 / 20.6 |
+| Boat | 5.6 / 15.7 | 44.3 / 99.0 | 6.5 / 21.7 | 34.4 / 103.6 | 9.4 / 27.7 | 8.9 / 26.3 | 6.6 / 20.6 | 6.7 / 20.9 | 6.7 / 19.2 |
+| DinnerSceneCropped | 4.8 / 13.2 | 60.1 / 129.4 | 4.7 / 16.5 | 33.7 / 102.9 | 8.3 / 24.7 | 7.9 / 22.7 | 7.1 / 22.5 | 7.2 / 22.6 | 7.2 / 21.3 |
+| FoodMarket | 4.9 / 13.5 | 54.7 / 120.0 | 4.9 / 17.0 | 33.9 / 102.6 | 8.4 / 25.3 | 8.0 / 22.7 | 7.2 / 22.7 | 7.2 / 22.8 | 7.2 / 21.8 |
+| RitualDance | 7.0 / 18.5 | 58.9 / 125.9 | 10.1 / 33.9 | 44.6 / 136.3 | 11.6 / 34.3 | 11.1 / 32.3 | 11.2 / 35.0 | 11.3 / 35.5 | 11.3 / 29.7 |
+| ToddlerFountain | 4.4 / 12.1 | 62.1 / 125.7 | 4.5 / 15.8 | 32.0 / 97.4 | 7.5 / 22.6 | 7.4 / 21.7 | 6.6 / 20.8 | 6.7 / 21.2 | 6.7 / 20.0 |
+| TunnelFlag | 4.9 / 13.5 | 47.9 / 109.5 | 5.9 / 20.1 | 32.9 / 99.9 | 8.6 / 25.3 | 8.1 / 24.2 | 7.1 / 22.1 | 7.2 / 22.8 | 7.2 / 21.1 |
+| MeridianShore | 5.9 / 16.2 | 47.7 / 108.2 | 6.9 / 23.3 | 35.1 / 107.6 | 9.3 / 27.9 | 8.9 / 26.2 | 8.5 / 26.6 | 8.5 / 27.3 | 8.5 / 24.4 |
+| SolLevanteDragons | 6.6 / 18.4 | 73.8 / 148.7 | 9.2 / 31.2 | 36.7 / 114.2 | 9.8 / 28.8 | 9.3 / 27.1 | 10.2 / 32.6 | 10.3 / 33.0 | 10.2 / 30.3 |
+| **all** | **5.4 / 14.8** | **53.1 / 116.1** | **6.0 / 20.7** | **34.9 / 106.2** | **9.0 / 26.8** | **8.6 / 25.2** | **7.7 / 24.1** | **7.7 / 24.4** | **7.7 / 22.6** |
+
+### dcxv through the FFmpeg decoder (libavcodec), frames/s 1 thread / all threads
+| clip | dcxv_v2 | dcxv_v3 |
+|---|---|---|
+| Aerial3200 | 5.7 / 15.6 | 44.5 / 102.4 |
+| Boat | 5.9 / 16.3 | 47.8 / 107.5 |
+| DinnerSceneCropped | 5.1 / 13.8 | 61.6 / 139.9 |
+| FoodMarket | 5.2 / 13.9 | 56.5 / 128.9 |
+| RitualDance | 7.5 / 19.6 | 60.6 / 132.5 |
+| ToddlerFountain | 4.7 / 12.5 | 64.1 / 135.2 |
+| TunnelFlag | 5.2 / 14.0 | 50.5 / 117.1 |
+| MeridianShore | 6.3 / 17.2 | 50.2 / 115.5 |
+| SolLevanteDragons | 7.2 / 19.3 | 73.6 / 162.8 |
+
+### dcxv v3 decode speed against the others, one thread (v3 fps / other fps)
+| clip | dcxv_v2 | x264_veryslow | x264_ultrafast | x265_medium | x265_veryslow | ffv1_g1_12 | ffv1_g250_12 | ffv1_g250_4 |
+|---|---|---|---|---|---|---|---|---|
+| Aerial3200 | 8.03x | 7.33x | 1.28x | 4.68x | 4.78x | 6.29x | 6.26x | 6.24x |
+| Boat | 7.92x | 6.84x | 1.29x | 4.72x | 4.99x | 6.71x | 6.64x | 6.63x |
+| DinnerSceneCropped | 12.57x | 12.84x | 1.78x | 7.28x | 7.62x | 8.45x | 8.40x | 8.37x |
+| FoodMarket | 11.18x | 11.17x | 1.62x | 6.52x | 6.87x | 7.65x | 7.60x | 7.58x |
+| RitualDance | 8.37x | 5.83x | 1.32x | 5.08x | 5.30x | 5.25x | 5.23x | 5.23x |
+| ToddlerFountain | 14.10x | 13.80x | 1.94x | 8.29x | 8.44x | 9.36x | 9.29x | 9.26x |
+| TunnelFlag | 9.73x | 8.11x | 1.46x | 5.58x | 5.89x | 6.71x | 6.67x | 6.68x |
+| MeridianShore | 8.09x | 6.90x | 1.36x | 5.13x | 5.34x | 5.62x | 5.59x | 5.58x |
+| SolLevanteDragons | 11.20x | 8.00x | 2.01x | 7.52x | 7.97x | 7.22x | 7.20x | 7.21x |
+== raw
+clip,bits,codec,bytes,bits_per_sample,enc_wall_s,enc_cpu_s,frames,bitexact
+Aerial3200_1920x1080_5994_10bit_420,10,dcxv_v2,114655445,4.915,5.417,20.90,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,dcxv_v3,114525576,4.909,3.828,13.49,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x264_veryslow,117464868,5.035,24.210,94.34,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x264_ultrafast,146403470,6.276,0.708,2.56,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x265_medium,117635918,5.043,24.159,92.24,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,x265_veryslow,117494781,5.037,209.522,823.70,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,ffv1_g1_12,133036971,5.703,2.804,10.21,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,ffv1_g250_12,127545907,5.468,2.776,10.01,60,yes
+Aerial3200_1920x1080_5994_10bit_420,10,ffv1_g250_4,127364480,5.460,2.760,9.97,60,yes
+Boat_1920x1080_5994_10bit_420,10,dcxv_v2,103392893,4.432,5.103,19.96,60,yes
+Boat_1920x1080_5994_10bit_420,10,dcxv_v3,104146686,4.464,3.794,13.13,60,yes
+Boat_1920x1080_5994_10bit_420,10,x264_veryslow,106462519,4.564,20.365,79.12,60,yes
+Boat_1920x1080_5994_10bit_420,10,x264_ultrafast,133147811,5.708,0.693,2.54,60,yes
+Boat_1920x1080_5994_10bit_420,10,x265_medium,103511653,4.437,22.245,83.99,60,yes
+Boat_1920x1080_5994_10bit_420,10,x265_veryslow,102170630,4.380,180.600,703.67,60,yes
+Boat_1920x1080_5994_10bit_420,10,ffv1_g1_12,135571428,5.812,2.891,10.37,60,yes
+Boat_1920x1080_5994_10bit_420,10,ffv1_g250_12,126903777,5.440,2.871,10.16,60,yes
+Boat_1920x1080_5994_10bit_420,10,ffv1_g250_4,127284764,5.456,2.867,10.09,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,dcxv_v2,121641088,5.214,6.097,23.94,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,dcxv_v3,121227478,5.197,3.991,14.14,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x264_veryslow,134657557,5.772,45.182,177.28,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x264_ultrafast,154366085,6.617,0.713,2.58,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x265_medium,137876680,5.910,25.399,96.90,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,x265_veryslow,135522042,5.809,299.445,1181.19,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,ffv1_g1_12,125075246,5.362,2.672,9.63,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,ffv1_g250_12,122076158,5.233,2.664,9.52,60,yes
+DinnerSceneCropped_1920x1080_2997fps_10bit_420,10,ffv1_g250_4,122007583,5.230,2.660,9.54,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,dcxv_v2,119482164,5.122,6.059,23.81,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,dcxv_v3,119319288,5.115,4.149,14.55,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x264_veryslow,129280368,5.542,37.892,147.86,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x264_ultrafast,151696774,6.503,0.707,2.57,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x265_medium,132012782,5.659,24.608,93.92,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,x265_veryslow,130437828,5.591,295.350,1160.55,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,ffv1_g1_12,124763932,5.348,2.648,9.59,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,ffv1_g250_12,120854684,5.181,2.631,9.46,60,yes
+FoodMarket_1920x1080_5994_10bit_420,10,ffv1_g250_4,120785635,5.178,2.632,9.40,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,dcxv_v2,68696678,2.945,4.353,17.10,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,dcxv_v3,69294408,2.970,3.636,12.30,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x264_veryslow,74540024,3.195,27.865,108.68,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x264_ultrafast,87121817,3.735,0.579,2.07,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x265_medium,78431130,3.362,18.884,70.55,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,x265_veryslow,75512821,3.237,252.359,984.06,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,ffv1_g1_12,73925734,3.169,1.832,6.24,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,ffv1_g250_12,71761543,3.076,1.826,6.19,60,yes
+RitualDance_1920x1080_5994_10bit_420,10,ffv1_g250_4,72116741,3.091,2.010,6.01,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,dcxv_v2,128161838,5.494,6.797,26.59,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,dcxv_v3,128122668,5.492,4.429,15.28,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x264_veryslow,143462563,6.150,46.754,183.40,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x264_ultrafast,165525650,7.096,0.780,2.84,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x265_medium,151372247,6.489,24.950,95.25,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,x265_veryslow,145039290,6.217,302.234,1192.95,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,ffv1_g1_12,135639395,5.814,2.846,10.30,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,ffv1_g250_12,128520763,5.509,2.816,10.11,60,yes
+ToddlerFountain_1920x1080_2997fps_10bit_420,10,ffv1_g250_4,128538888,5.510,2.866,10.04,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,dcxv_v2,111173729,4.766,5.881,23.12,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,dcxv_v3,112040724,4.803,4.124,14.52,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x264_veryslow,114840728,4.923,26.657,104.29,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x264_ultrafast,141301788,6.057,0.724,2.63,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x265_medium,116656872,5.001,23.631,88.40,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,x265_veryslow,114321638,4.901,285.836,1112.53,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,ffv1_g1_12,120721988,5.175,2.683,9.60,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,ffv1_g250_12,115273006,4.941,2.648,9.46,60,yes
+TunnelFlag_1920x1080_5994_10bit_420,10,ffv1_g250_4,115906348,4.969,2.718,9.38,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,dcxv_v2,95580185,4.097,5.011,19.59,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,dcxv_v3,96243572,4.126,3.675,13.09,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x264_veryslow,102669419,4.401,27.692,108.63,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x264_ultrafast,118029108,5.060,0.663,2.42,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x265_medium,103970053,4.457,24.059,91.03,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,x265_veryslow,103042862,4.417,217.659,851.36,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,ffv1_g1_12,102450018,4.392,2.243,8.10,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,ffv1_g250_12,99863766,4.281,2.248,8.02,60,yes
+MeridianShore_1920x1080_5994_hdr10,10,ffv1_g250_4,99920427,4.283,2.369,7.92,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,dcxv_v2,80733097,3.461,5.146,20.27,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,dcxv_v3,81843691,3.508,4.147,14.97,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x264_veryslow,86249870,3.697,27.055,102.62,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x264_ultrafast,98993695,4.244,0.691,2.51,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x265_medium,91855049,3.938,22.846,86.46,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,x265_veryslow,88253093,3.783,332.475,1298.68,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,ffv1_g1_12,82251980,3.526,1.980,6.66,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,ffv1_g250_12,81727552,3.503,1.969,6.66,60,yes
+SolLevanteDragons_1920x1080p24_hdr10,10,ffv1_g250_4,81996396,3.515,1.955,6.58,60,yes
+SRCHASH Aerial3200_1920x1080_5994_10bit_420.y4m av de4ee52712125e70 60
+HASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 av de4ee52712125e70 60
+LIBHASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 1 60 10.4712 10.4708
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 1 60 11.1836 11.1831
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 1 60 3.8214 14.8516
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 1 60 4.0139 15.7459
+HASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 av de4ee52712125e70 60
+LIBHASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 1 60 1.3237 1.3237
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 1 60 1.4088 1.4087
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 1 60 0.5855 2.2041
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 1 60 0.6221 2.3117
+HASH Aerial3200_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 1 60 8.8929 8.8924
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 1 60 2.8002 10.8512
+HASH Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 1 60 8.8631 8.8626
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 1 60 2.7921 10.7899
+HASH Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 1 60 8.8124 8.8120
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 1 60 2.9371 10.5677
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 1 60 1.7915 1.7914
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 1 60 0.5880 2.2366
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 1 60 10.3431 10.3426
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 1 60 3.0100 11.6959
+HASH Aerial3200_1920x1080_5994_10bit_420__x265_medium.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x265_medium.mkv av 1 1 60 6.5436 6.5431
+TIME Aerial3200_1920x1080_5994_10bit_420__x265_medium.mkv av 0 1 60 2.1295 7.9762
+HASH Aerial3200_1920x1080_5994_10bit_420__x265_veryslow.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 1 60 6.7347 6.7343
+TIME Aerial3200_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 1 60 2.2599 8.3365
+HASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 av de4ee52712125e70 60
+LIBHASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 2 60 10.6133 10.6127
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 2 60 11.3493 11.3485
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 2 60 3.8426 15.0650
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 2 60 4.0694 15.8997
+HASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 av de4ee52712125e70 60
+LIBHASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 2 60 1.3481 1.3480
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 2 60 1.4127 1.4127
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 2 60 0.5862 2.2005
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 2 60 0.6227 2.3119
+HASH Aerial3200_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 2 60 8.8990 8.8984
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 2 60 2.7981 10.8848
+HASH Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 2 60 8.8502 8.8496
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 2 60 2.8313 10.8014
+HASH Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 2 60 8.8377 8.8372
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 2 60 2.9195 10.6452
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 2 60 1.8046 1.8045
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 2 60 0.6079 2.2544
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 2 60 10.4229 10.4219
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 2 60 3.0578 11.8907
+HASH Aerial3200_1920x1080_5994_10bit_420__x265_medium.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x265_medium.mkv av 1 2 60 6.6058 6.6053
+TIME Aerial3200_1920x1080_5994_10bit_420__x265_medium.mkv av 0 2 60 2.1962 8.1919
+HASH Aerial3200_1920x1080_5994_10bit_420__x265_veryslow.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 2 60 6.7570 6.7564
+TIME Aerial3200_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 2 60 2.3029 8.3598
+HASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 av de4ee52712125e70 60
+LIBHASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 3 60 10.6054 10.6046
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 3 60 11.3484 11.3476
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 3 60 3.8749 15.1752
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 3 60 4.1114 16.0971
+HASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 av de4ee52712125e70 60
+LIBHASH Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 3 60 1.3654 1.3653
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 3 60 1.4417 1.4416
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 3 60 0.5864 2.2204
+TIME Aerial3200_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 3 60 0.6210 2.3152
+HASH Aerial3200_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 3 60 8.8826 8.8819
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 3 60 2.8482 10.8553
+HASH Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 3 60 8.8355 8.8348
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 3 60 2.7923 10.7801
+HASH Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 3 60 8.8155 8.8148
+TIME Aerial3200_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 3 60 2.9191 10.6105
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 3 60 1.8930 1.8928
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 3 60 0.5973 2.2536
+HASH Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 3 60 10.3534 10.3527
+TIME Aerial3200_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 3 60 3.0753 11.8567
+HASH Aerial3200_1920x1080_5994_10bit_420__x265_medium.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x265_medium.mkv av 1 3 60 6.6474 6.6466
+TIME Aerial3200_1920x1080_5994_10bit_420__x265_medium.mkv av 0 3 60 2.2138 8.1859
+HASH Aerial3200_1920x1080_5994_10bit_420__x265_veryslow.mkv av de4ee52712125e70 60
+TIME Aerial3200_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 3 60 6.7770 6.7764
+TIME Aerial3200_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 3 60 2.2556 8.3316
+SRCHASH Boat_1920x1080_5994_10bit_420.y4m av bfc62d8a48da5001 60
+HASH Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 av bfc62d8a48da5001 60
+LIBHASH Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 1 60 10.1027 10.1022
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 1 60 10.6925 10.6919
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 1 60 3.6566 14.1949
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 1 60 3.8097 14.8705
+HASH Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 av bfc62d8a48da5001 60
+LIBHASH Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 1 60 1.2481 1.2480
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 1 60 1.3526 1.3525
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 1 60 0.5592 2.1020
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 1 60 0.6028 2.2588
+HASH Boat_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 1 60 9.0981 9.0974
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 1 60 3.0271 11.0775
+HASH Boat_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 1 60 9.0117 9.0110
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 1 60 2.8664 11.0549
+HASH Boat_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 1 60 9.0140 9.0135
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 1 60 3.1492 10.7335
+HASH Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 1 60 1.7488 1.7487
+TIME Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 1 60 0.5892 2.1683
+HASH Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 1 60 9.3157 9.3150
+TIME Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 1 60 2.7656 10.6003
+HASH Boat_1920x1080_5994_10bit_420__x265_medium.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x265_medium.mkv av 1 1 60 6.3972 6.3963
+TIME Boat_1920x1080_5994_10bit_420__x265_medium.mkv av 0 1 60 2.1642 8.0574
+HASH Boat_1920x1080_5994_10bit_420__x265_veryslow.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 1 60 6.7679 6.7675
+TIME Boat_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 1 60 2.2605 8.4057
+HASH Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 av bfc62d8a48da5001 60
+LIBHASH Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 2 60 10.1593 10.1587
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 2 60 10.8113 10.8106
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 2 60 3.7121 14.3708
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 2 60 3.8701 15.0635
+HASH Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 av bfc62d8a48da5001 60
+LIBHASH Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 2 60 1.2553 1.2552
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 2 60 1.3554 1.3553
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 2 60 0.5582 2.1049
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 2 60 0.6088 2.2508
+HASH Boat_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 2 60 9.1154 9.1148
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 2 60 2.9139 11.1249
+HASH Boat_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 2 60 8.9916 8.9910
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 2 60 2.8444 10.9562
+HASH Boat_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 2 60 8.9614 8.9609
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 2 60 3.0934 10.6795
+HASH Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 2 60 1.7441 1.7440
+TIME Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 2 60 0.5794 2.1623
+HASH Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 2 60 9.2372 9.2365
+TIME Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 2 60 2.7575 10.4858
+HASH Boat_1920x1080_5994_10bit_420__x265_medium.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x265_medium.mkv av 1 2 60 6.3452 6.3448
+TIME Boat_1920x1080_5994_10bit_420__x265_medium.mkv av 0 2 60 2.1664 7.8574
+HASH Boat_1920x1080_5994_10bit_420__x265_veryslow.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 2 60 6.6695 6.6692
+TIME Boat_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 2 60 2.2843 8.3097
+HASH Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 av bfc62d8a48da5001 60
+LIBHASH Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 3 60 10.1474 10.1469
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 3 60 10.7302 10.7295
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 3 60 3.6718 14.2306
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 3 60 3.8144 14.9221
+HASH Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 av bfc62d8a48da5001 60
+LIBHASH Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 3 60 1.2710 1.2708
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 3 60 1.3869 1.3868
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 3 60 0.5484 2.1091
+TIME Boat_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 3 60 0.6062 2.2509
+HASH Boat_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 3 60 9.0984 9.0980
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 3 60 2.8940 11.1022
+HASH Boat_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 3 60 9.0028 9.0023
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 3 60 2.8675 10.9577
+HASH Boat_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 3 60 8.9813 8.9808
+TIME Boat_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 3 60 3.1266 10.6942
+HASH Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 3 60 1.7433 1.7432
+TIME Boat_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 3 60 0.5791 2.1588
+HASH Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 3 60 9.2658 9.2652
+TIME Boat_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 3 60 2.7711 10.5238
+HASH Boat_1920x1080_5994_10bit_420__x265_medium.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x265_medium.mkv av 1 3 60 6.3919 6.3916
+TIME Boat_1920x1080_5994_10bit_420__x265_medium.mkv av 0 3 60 2.1784 7.9899
+HASH Boat_1920x1080_5994_10bit_420__x265_veryslow.mkv av bfc62d8a48da5001 60
+TIME Boat_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 3 60 6.8066 6.8062
+TIME Boat_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 3 60 2.2937 8.3648
+SRCHASH DinnerSceneCropped_1920x1080_2997fps_10bit_420.y4m av 65d7f5b1c6e3b4bd 60
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 65d7f5b1c6e3b4bd 60
+LIBHASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 1 1 60 11.7840 11.7830
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 1 1 60 12.6659 12.6652
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 0 1 60 4.3850 17.2420
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 0 1 60 4.5415 17.8518
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 65d7f5b1c6e3b4bd 60
+LIBHASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 1 1 60 0.9734 0.9734
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 1 1 60 0.9979 0.9979
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 0 1 60 0.4288 1.6260
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 0 1 60 0.4638 1.6903
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 1 1 60 8.4506 8.4502
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 0 1 60 2.6384 10.3220
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 1 1 60 8.4135 8.4131
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 0 1 60 2.6631 10.2207
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 1 1 60 8.3574 8.3569
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 0 1 60 2.7841 10.0200
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 1 1 60 1.7811 1.7810
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 0 1 60 0.5813 2.1799
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 1 1 60 12.8526 12.8517
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 0 1 60 3.6268 14.1664
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_medium.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_medium.mkv av 1 1 60 7.2673 7.2670
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_medium.mkv av 0 1 60 2.4264 9.0453
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 1 1 60 7.7100 7.7096
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 0 1 60 2.6653 9.8218
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 65d7f5b1c6e3b4bd 60
+LIBHASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 1 2 60 11.7120 11.7112
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 1 2 60 12.5387 12.5380
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 0 2 60 4.3340 16.9851
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 0 2 60 4.5433 17.8251
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 65d7f5b1c6e3b4bd 60
+LIBHASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 1 2 60 0.9776 0.9776
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 1 2 60 1.0027 1.0026
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 0 2 60 0.4258 1.6277
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 0 2 60 0.4638 1.6883
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 1 2 60 8.4325 8.4312
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 0 2 60 2.7017 10.2604
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 1 2 60 8.3813 8.3810
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 0 2 60 2.6420 10.1888
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 1 2 60 8.3593 8.3589
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 0 2 60 2.8170 9.9871
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 1 2 60 1.7785 1.7784
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 0 2 60 0.5830 2.1665
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 1 2 60 12.7954 12.7946
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 0 2 60 3.6512 14.0511
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_medium.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_medium.mkv av 1 2 60 7.1591 7.1586
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_medium.mkv av 0 2 60 2.4279 8.9410
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 1 2 60 7.5446 7.5444
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 0 2 60 2.6415 9.7307
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 65d7f5b1c6e3b4bd 60
+LIBHASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 1 3 60 11.4404 11.4397
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 1 3 60 12.2415 12.2410
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 0 3 60 4.2858 16.7981
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 0 3 60 4.4477 17.5380
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 65d7f5b1c6e3b4bd 60
+LIBHASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 1 3 60 0.9682 0.9681
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 1 3 60 0.9926 0.9925
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 0 3 60 0.4298 1.6176
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 0 3 60 0.4602 1.6860
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 1 3 60 8.4252 8.4247
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 0 3 60 2.6723 10.2400
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 1 3 60 8.3637 8.3634
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 0 3 60 2.6579 10.1798
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 1 3 60 8.3461 8.3456
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 0 3 60 2.8345 9.9788
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 1 3 60 1.7747 1.7746
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 0 3 60 0.5873 2.1613
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 1 3 60 12.8159 12.8152
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 0 3 60 3.6393 14.1196
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_medium.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_medium.mkv av 1 3 60 7.3066 7.3063
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_medium.mkv av 0 3 60 2.4040 9.0116
+HASH DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 65d7f5b1c6e3b4bd 60
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 1 3 60 7.6084 7.6079
+TIME DinnerSceneCropped_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 0 3 60 2.6486 9.8125
+SRCHASH FoodMarket_1920x1080_5994_10bit_420.y4m av a03bc2d6ad4e0af2 60
+HASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 av a03bc2d6ad4e0af2 60
+LIBHASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 1 60 11.7090 11.7084
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 1 60 12.4948 12.4940
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 1 60 4.3320 16.7080
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 1 60 4.4821 17.3980
+HASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 av a03bc2d6ad4e0af2 60
+LIBHASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 1 60 1.0300 1.0300
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 1 60 1.0665 1.0665
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 1 60 0.4671 1.7685
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 1 60 0.5014 1.8417
+HASH FoodMarket_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 1 60 8.3826 8.3820
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 1 60 2.6308 10.2190
+HASH FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 1 60 8.3359 8.3354
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 1 60 2.6389 10.1071
+HASH FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 1 60 8.3012 8.3006
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 1 60 2.7434 9.9804
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 1 60 1.7712 1.7711
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 1 60 0.5830 2.1773
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 1 60 12.2479 12.2471
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 1 60 3.5105 13.5974
+HASH FoodMarket_1920x1080_5994_10bit_420__x265_medium.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x265_medium.mkv av 1 1 60 7.1353 7.1349
+TIME FoodMarket_1920x1080_5994_10bit_420__x265_medium.mkv av 0 1 60 2.3624 8.9260
+HASH FoodMarket_1920x1080_5994_10bit_420__x265_veryslow.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 1 60 7.4348 7.4345
+TIME FoodMarket_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 1 60 2.6425 9.5997
+HASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 av a03bc2d6ad4e0af2 60
+LIBHASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 2 60 11.5690 11.5685
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 2 60 12.2348 12.2342
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 2 60 4.2876 16.5849
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 2 60 4.4441 17.2441
+HASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 av a03bc2d6ad4e0af2 60
+LIBHASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 2 60 1.0623 1.0622
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 2 60 1.0962 1.0962
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 2 60 0.4654 1.7667
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 2 60 0.5000 1.8386
+HASH FoodMarket_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 2 60 8.3849 8.3844
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 2 60 2.6990 10.1918
+HASH FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 2 60 8.3271 8.3266
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 2 60 2.6266 10.1246
+HASH FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 2 60 8.3041 8.3036
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 2 60 2.7494 9.9879
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 2 60 1.7662 1.7662
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 2 60 0.5902 2.1771
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 2 60 12.2213 12.2205
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 2 60 3.5454 13.6253
+HASH FoodMarket_1920x1080_5994_10bit_420__x265_medium.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x265_medium.mkv av 1 2 60 7.1489 7.1486
+TIME FoodMarket_1920x1080_5994_10bit_420__x265_medium.mkv av 0 2 60 2.3672 8.9263
+HASH FoodMarket_1920x1080_5994_10bit_420__x265_veryslow.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 2 60 7.5842 7.5838
+TIME FoodMarket_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 2 60 2.6074 9.6769
+HASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 av a03bc2d6ad4e0af2 60
+LIBHASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 3 60 11.5646 11.5636
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 3 60 12.2502 12.2497
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 3 60 4.3011 16.6288
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 3 60 4.4205 17.2176
+HASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 av a03bc2d6ad4e0af2 60
+LIBHASH FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 3 60 1.0642 1.0642
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 3 60 1.0982 1.0982
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 3 60 0.4631 1.7682
+TIME FoodMarket_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 3 60 0.5000 1.8338
+HASH FoodMarket_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 3 60 8.3534 8.3529
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 3 60 2.6430 10.1726
+HASH FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 3 60 8.3379 8.3374
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 3 60 2.6371 10.2121
+HASH FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 3 60 8.3482 8.3478
+TIME FoodMarket_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 3 60 2.7511 10.0814
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 3 60 1.7751 1.7751
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 3 60 0.5849 2.1926
+HASH FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 3 60 12.3980 12.3972
+TIME FoodMarket_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 3 60 3.5359 13.8597
+HASH FoodMarket_1920x1080_5994_10bit_420__x265_medium.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x265_medium.mkv av 1 3 60 7.2831 7.2828
+TIME FoodMarket_1920x1080_5994_10bit_420__x265_medium.mkv av 0 3 60 2.3929 8.9433
+HASH FoodMarket_1920x1080_5994_10bit_420__x265_veryslow.mkv av a03bc2d6ad4e0af2 60
+TIME FoodMarket_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 3 60 7.5255 7.5252
+TIME FoodMarket_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 3 60 2.6627 9.6573
+SRCHASH RitualDance_1920x1080_5994_10bit_420.y4m av fc03038aabdbe46a 60
+HASH RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 av fc03038aabdbe46a 60
+LIBHASH RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 1 60 7.9633 7.9627
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 1 60 8.5211 8.5204
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 1 60 3.0668 11.6736
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 1 60 3.2447 12.1744
+HASH RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 av fc03038aabdbe46a 60
+LIBHASH RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 1 60 0.9901 0.9900
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 1 60 1.0119 1.0118
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 1 60 0.4518 1.6622
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 1 60 0.4765 1.7384
+HASH RitualDance_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 1 60 5.3459 5.3456
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 1 60 1.6925 6.5081
+HASH RitualDance_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 1 60 5.3243 5.3238
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 1 60 1.6970 6.4468
+HASH RitualDance_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 1 60 5.3165 5.3161
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 1 60 2.0229 6.1439
+HASH RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 1 60 1.3465 1.3464
+TIME RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 1 60 0.4402 1.6355
+HASH RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 1 60 5.9504 5.9499
+TIME RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 1 60 1.7697 6.7992
+HASH RitualDance_1920x1080_5994_10bit_420__x265_medium.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x265_medium.mkv av 1 1 60 5.1633 5.1629
+TIME RitualDance_1920x1080_5994_10bit_420__x265_medium.mkv av 0 1 60 1.7313 6.4498
+HASH RitualDance_1920x1080_5994_10bit_420__x265_veryslow.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 1 60 5.3914 5.3910
+TIME RitualDance_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 1 60 1.8492 6.8676
+HASH RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 av fc03038aabdbe46a 60
+LIBHASH RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 2 60 7.9692 7.9687
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 2 60 8.4822 8.4815
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 2 60 3.0150 11.4968
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 2 60 3.2170 12.0230
+HASH RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 av fc03038aabdbe46a 60
+LIBHASH RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 2 60 1.0033 1.0033
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 2 60 1.0409 1.0408
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 2 60 0.4529 1.6612
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 2 60 0.4776 1.7383
+HASH RitualDance_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 2 60 5.3566 5.3562
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 2 60 1.7135 6.5145
+HASH RitualDance_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 2 60 5.2986 5.2983
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 2 60 1.6910 6.4598
+HASH RitualDance_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 2 60 5.3274 5.3269
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 2 60 2.0171 6.1426
+HASH RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 2 60 1.3547 1.3547
+TIME RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 2 60 0.4415 1.6356
+HASH RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 2 60 5.9294 5.9291
+TIME RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 2 60 1.7789 6.7770
+HASH RitualDance_1920x1080_5994_10bit_420__x265_medium.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x265_medium.mkv av 1 2 60 5.1764 5.1760
+TIME RitualDance_1920x1080_5994_10bit_420__x265_medium.mkv av 0 2 60 1.7517 6.4668
+HASH RitualDance_1920x1080_5994_10bit_420__x265_veryslow.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 2 60 5.3918 5.3913
+TIME RitualDance_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 2 60 1.8652 6.9021
+HASH RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 av fc03038aabdbe46a 60
+LIBHASH RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 3 60 7.9883 7.9877
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 3 60 8.5213 8.5207
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 3 60 3.0708 11.6551
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 3 60 3.2616 12.1812
+HASH RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 av fc03038aabdbe46a 60
+LIBHASH RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 3 60 0.9895 0.9894
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 3 60 1.0182 1.0181
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 3 60 0.4599 1.6611
+TIME RitualDance_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 3 60 0.4767 1.7362
+HASH RitualDance_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 3 60 5.3494 5.3491
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 3 60 1.7365 6.5047
+HASH RitualDance_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 3 60 5.3271 5.3267
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 3 60 1.6844 6.4782
+HASH RitualDance_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 3 60 5.3323 5.3319
+TIME RitualDance_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 3 60 2.0180 6.1512
+HASH RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 3 60 1.3447 1.3446
+TIME RitualDance_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 3 60 0.4371 1.6293
+HASH RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 3 60 5.9329 5.9326
+TIME RitualDance_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 3 60 1.7678 6.7621
+HASH RitualDance_1920x1080_5994_10bit_420__x265_medium.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x265_medium.mkv av 1 3 60 5.1726 5.1724
+TIME RitualDance_1920x1080_5994_10bit_420__x265_medium.mkv av 0 3 60 1.7763 6.4655
+HASH RitualDance_1920x1080_5994_10bit_420__x265_veryslow.mkv av fc03038aabdbe46a 60
+TIME RitualDance_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 3 60 5.4369 5.4365
+TIME RitualDance_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 3 60 1.8562 6.8947
+SRCHASH ToddlerFountain_1920x1080_2997fps_10bit_420.y4m av f06f47f0d35dd276 60
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av f06f47f0d35dd276 60
+LIBHASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 1 1 60 12.8312 12.8303
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 1 1 60 13.7946 13.7940
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 0 1 60 4.8238 18.8505
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 0 1 60 4.9977 19.6533
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av f06f47f0d35dd276 60
+LIBHASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 1 1 60 0.9697 0.9696
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 1 1 60 0.9951 0.9950
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 0 1 60 0.4450 1.6018
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 0 1 60 0.4773 1.6778
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 1 1 60 9.0473 9.0470
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 0 1 60 2.9769 10.9508
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 1 1 60 8.9696 8.9692
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 0 1 60 2.8340 10.9286
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 1 1 60 8.9140 8.9135
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 0 1 60 2.9939 10.7298
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 1 1 60 1.8728 1.8727
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 0 1 60 0.6150 2.2859
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 1 1 60 13.2813 13.2806
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 0 1 60 3.8000 14.7089
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x265_medium.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265_medium.mkv av 1 1 60 7.9283 7.9278
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265_medium.mkv av 0 1 60 2.6266 9.9357
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 1 1 60 8.1517 8.1514
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 0 1 60 2.7754 10.4415
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av f06f47f0d35dd276 60
+LIBHASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 1 2 60 12.6387 12.6381
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 1 2 60 13.6194 13.6188
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 0 2 60 4.7744 18.6301
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 0 2 60 4.9550 19.4671
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av f06f47f0d35dd276 60
+LIBHASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 1 2 60 0.9361 0.9360
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 1 2 60 0.9659 0.9658
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 0 2 60 0.4428 1.6102
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 0 2 60 0.4785 1.6805
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 1 2 60 9.0392 9.0389
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 0 2 60 2.8652 11.0322
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 1 2 60 8.9611 8.9606
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 0 2 60 2.8409 10.8909
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 1 2 60 8.9474 8.9471
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 0 2 60 2.9927 10.7459
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 1 2 60 1.8744 1.8743
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 0 2 60 0.6175 2.2862
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 1 2 60 13.3316 13.3308
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 0 2 60 3.8682 14.7080
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x265_medium.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265_medium.mkv av 1 2 60 8.0026 8.0020
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265_medium.mkv av 0 2 60 2.6543 9.9645
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 1 2 60 8.1062 8.1059
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 0 2 60 2.7402 10.4893
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av f06f47f0d35dd276 60
+LIBHASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 1 3 60 12.7312 12.7307
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 1 3 60 13.5820 13.5814
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 av 0 3 60 4.7893 18.6411
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v2.mp4 lib 0 3 60 4.9259 19.3978
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av f06f47f0d35dd276 60
+LIBHASH ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 1 3 60 0.9331 0.9331
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 1 3 60 0.9646 0.9645
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 av 0 3 60 0.4439 1.6037
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__dcxv_v3.mp4 lib 0 3 60 0.4755 1.6789
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 1 3 60 9.0346 9.0341
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g1_12.mkv av 0 3 60 2.8886 11.0256
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 1 3 60 8.9912 8.9906
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_12.mkv av 0 3 60 2.8211 10.9570
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 1 3 60 8.9610 8.9603
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__ffv1_g250_4.mkv av 0 3 60 2.9932 10.8137
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 1 3 60 1.8776 1.8775
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_ultrafast.mkv av 0 3 60 0.6163 2.3056
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 1 3 60 13.3728 13.3719
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x264_veryslow.mkv av 0 3 60 3.8023 14.7816
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x265_medium.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265_medium.mkv av 1 3 60 8.0181 8.0177
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265_medium.mkv av 0 3 60 2.6995 9.8774
+HASH ToddlerFountain_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av f06f47f0d35dd276 60
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 1 3 60 8.1984 8.1978
+TIME ToddlerFountain_1920x1080_2997fps_10bit_420__x265_veryslow.mkv av 0 3 60 2.7632 10.4800
+SRCHASH TunnelFlag_1920x1080_5994_10bit_420.y4m av f44db88594630eea 60
+HASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 av f44db88594630eea 60
+LIBHASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 1 60 11.5576 11.5565
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 1 60 12.1728 12.1717
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 1 60 4.2499 16.5232
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 1 60 4.4482 17.2867
+HASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 av f44db88594630eea 60
+LIBHASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 1 60 1.1956 1.1955
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 1 60 1.2514 1.2514
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 1 60 0.5209 1.9304
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 1 60 0.5476 2.0206
+HASH TunnelFlag_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 1 60 8.3965 8.3961
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 1 60 2.7113 10.1634
+HASH TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 1 60 8.3219 8.3214
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 1 60 2.6414 10.0811
+HASH TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 1 60 8.3096 8.3091
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 1 60 2.8675 9.8995
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 1 60 1.8173 1.8172
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 1 60 0.5996 2.2442
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 1 60 10.1500 10.1494
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 1 60 2.9801 11.5110
+HASH TunnelFlag_1920x1080_5994_10bit_420__x265_medium.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265_medium.mkv av 1 1 60 6.9839 6.9834
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265_medium.mkv av 0 1 60 2.3687 8.7784
+HASH TunnelFlag_1920x1080_5994_10bit_420__x265_veryslow.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 1 60 7.3738 7.3730
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 1 60 2.4815 9.3058
+HASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 av f44db88594630eea 60
+LIBHASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 2 60 11.5890 11.5884
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 2 60 12.1807 12.1798
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 2 60 4.2710 16.5467
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 2 60 4.4405 17.2763
+HASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 av f44db88594630eea 60
+LIBHASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 2 60 1.1889 1.1888
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 2 60 1.2537 1.2535
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 2 60 0.5122 1.9401
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 2 60 0.5498 2.0291
+HASH TunnelFlag_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 2 60 8.4232 8.4227
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 2 60 2.6683 10.1954
+HASH TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 2 60 8.3750 8.3744
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 2 60 2.6336 10.1780
+HASH TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 2 60 8.3915 8.3908
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 2 60 2.8468 9.9914
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 2 60 1.8405 1.8404
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 2 60 0.6133 2.2582
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 2 60 10.2322 10.2316
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 2 60 3.0218 11.6602
+HASH TunnelFlag_1920x1080_5994_10bit_420__x265_medium.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265_medium.mkv av 1 2 60 6.9987 6.9981
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265_medium.mkv av 0 2 60 2.4042 8.8628
+HASH TunnelFlag_1920x1080_5994_10bit_420__x265_veryslow.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 2 60 7.4647 7.4641
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 2 60 2.5393 9.2727
+HASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 av f44db88594630eea 60
+LIBHASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 1 3 60 11.6543 11.6534
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 1 3 60 12.1528 12.1519
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 av 0 3 60 4.2879 16.6549
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v2.mp4 lib 0 3 60 4.4597 17.3371
+HASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 av f44db88594630eea 60
+LIBHASH TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 1 3 60 1.1775 1.1774
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 1 3 60 1.2394 1.2393
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 av 0 3 60 0.5092 1.9365
+TIME TunnelFlag_1920x1080_5994_10bit_420__dcxv_v3.mp4 lib 0 3 60 0.5480 2.0199
+HASH TunnelFlag_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 1 3 60 8.3955 8.3949
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g1_12.mkv av 0 3 60 2.7164 10.1820
+HASH TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 1 3 60 8.3453 8.3448
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_12.mkv av 0 3 60 2.6289 10.1298
+HASH TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 1 3 60 8.3631 8.3625
+TIME TunnelFlag_1920x1080_5994_10bit_420__ffv1_g250_4.mkv av 0 3 60 2.8390 9.9895
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 1 3 60 1.8227 1.8226
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_ultrafast.mkv av 0 3 60 0.6009 2.2499
+HASH TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av 1 3 60 10.1438 10.1432
+TIME TunnelFlag_1920x1080_5994_10bit_420__x264_veryslow.mkv av 0 3 60 2.9623 11.5315
+HASH TunnelFlag_1920x1080_5994_10bit_420__x265_medium.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265_medium.mkv av 1 3 60 6.9803 6.9800
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265_medium.mkv av 0 3 60 2.3579 8.6846
+HASH TunnelFlag_1920x1080_5994_10bit_420__x265_veryslow.mkv av f44db88594630eea 60
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265_veryslow.mkv av 1 3 60 7.3293 7.3289
+TIME TunnelFlag_1920x1080_5994_10bit_420__x265_veryslow.mkv av 0 3 60 2.4781 9.2325
+SRCHASH MeridianShore_1920x1080_5994_hdr10.y4m av 10708da4e58436ca 60
+HASH MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 av 10708da4e58436ca 60
+LIBHASH MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 av 1 1 60 9.5171 9.5166
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 lib 1 1 60 10.1703 10.1696
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 av 0 1 60 3.4843 13.4264
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 lib 0 1 60 3.6630 14.0500
+HASH MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 av 10708da4e58436ca 60
+LIBHASH MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 av 1 1 60 1.1942 1.1942
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 lib 1 1 60 1.2582 1.2582
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 av 0 1 60 0.5194 1.9611
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 lib 0 1 60 0.5547 2.0601
+HASH MeridianShore_1920x1080_5994_hdr10__ffv1_g1_12.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g1_12.mkv av 1 1 60 7.0678 7.0672
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g1_12.mkv av 0 1 60 2.2553 8.4967
+HASH MeridianShore_1920x1080_5994_hdr10__ffv1_g250_12.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g250_12.mkv av 1 1 60 7.0289 7.0285
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g250_12.mkv av 0 1 60 2.2001 8.4792
+HASH MeridianShore_1920x1080_5994_hdr10__ffv1_g250_4.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g250_4.mkv av 1 1 60 7.0112 7.0108
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g250_4.mkv av 0 1 60 2.4690 8.2394
+HASH MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 1 1 60 1.7101 1.7100
+TIME MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 0 1 60 0.5568 2.0731
+HASH MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 1 1 60 8.6769 8.6764
+TIME MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 0 1 60 2.5717 9.8986
+HASH MeridianShore_1920x1080_5994_hdr10__x265_medium.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x265_medium.mkv av 1 1 60 6.4504 6.4500
+TIME MeridianShore_1920x1080_5994_hdr10__x265_medium.mkv av 0 1 60 2.2242 8.0914
+HASH MeridianShore_1920x1080_5994_hdr10__x265_veryslow.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x265_veryslow.mkv av 1 1 60 6.7246 6.7243
+TIME MeridianShore_1920x1080_5994_hdr10__x265_veryslow.mkv av 0 1 60 2.2925 8.4600
+HASH MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 av 10708da4e58436ca 60
+LIBHASH MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 av 1 2 60 9.5427 9.5420
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 lib 1 2 60 10.1777 10.1769
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 av 0 2 60 3.4736 13.4521
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 lib 0 2 60 3.6973 14.1256
+HASH MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 av 10708da4e58436ca 60
+LIBHASH MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 av 1 2 60 1.1593 1.1592
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 lib 1 2 60 1.2307 1.2306
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 av 0 2 60 0.5186 1.9608
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 lib 0 2 60 0.5523 2.0554
+HASH MeridianShore_1920x1080_5994_hdr10__ffv1_g1_12.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g1_12.mkv av 1 2 60 7.0630 7.0626
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g1_12.mkv av 0 2 60 2.2175 8.5350
+HASH MeridianShore_1920x1080_5994_hdr10__ffv1_g250_12.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g250_12.mkv av 1 2 60 7.0261 7.0258
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g250_12.mkv av 0 2 60 2.1932 8.4755
+HASH MeridianShore_1920x1080_5994_hdr10__ffv1_g250_4.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g250_4.mkv av 1 2 60 7.0212 7.0209
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g250_4.mkv av 0 2 60 2.4355 8.2485
+HASH MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 1 2 60 1.7099 1.7098
+TIME MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 0 2 60 0.5617 2.0704
+HASH MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 1 2 60 8.5980 8.5975
+TIME MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 0 2 60 2.5763 9.8445
+HASH MeridianShore_1920x1080_5994_hdr10__x265_medium.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x265_medium.mkv av 1 2 60 6.3363 6.3358
+TIME MeridianShore_1920x1080_5994_hdr10__x265_medium.mkv av 0 2 60 2.1249 7.9545
+HASH MeridianShore_1920x1080_5994_hdr10__x265_veryslow.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x265_veryslow.mkv av 1 2 60 6.7791 6.7787
+TIME MeridianShore_1920x1080_5994_hdr10__x265_veryslow.mkv av 0 2 60 2.2978 8.4731
+HASH MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 av 10708da4e58436ca 60
+LIBHASH MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 av 1 3 60 9.5219 9.5213
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 lib 1 3 60 10.1773 10.1767
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 av 0 3 60 3.4856 13.5274
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v2.mp4 lib 0 3 60 3.7195 14.1837
+HASH MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 av 10708da4e58436ca 60
+LIBHASH MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 av 1 3 60 1.1974 1.1973
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 lib 1 3 60 1.2641 1.2641
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 av 0 3 60 0.5195 1.9614
+TIME MeridianShore_1920x1080_5994_hdr10__dcxv_v3.mp4 lib 0 3 60 0.5602 2.0600
+HASH MeridianShore_1920x1080_5994_hdr10__ffv1_g1_12.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g1_12.mkv av 1 3 60 7.0709 7.0706
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g1_12.mkv av 0 3 60 2.2703 8.4879
+HASH MeridianShore_1920x1080_5994_hdr10__ffv1_g250_12.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g250_12.mkv av 1 3 60 7.0328 7.0324
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g250_12.mkv av 0 3 60 2.2187 8.4795
+HASH MeridianShore_1920x1080_5994_hdr10__ffv1_g250_4.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g250_4.mkv av 1 3 60 7.0275 7.0270
+TIME MeridianShore_1920x1080_5994_hdr10__ffv1_g250_4.mkv av 0 3 60 2.4626 8.2573
+HASH MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 1 3 60 1.7174 1.7172
+TIME MeridianShore_1920x1080_5994_hdr10__x264_ultrafast.mkv av 0 3 60 0.5575 2.0841
+HASH MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 1 3 60 8.7033 8.7028
+TIME MeridianShore_1920x1080_5994_hdr10__x264_veryslow.mkv av 0 3 60 2.5816 9.9801
+HASH MeridianShore_1920x1080_5994_hdr10__x265_medium.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x265_medium.mkv av 1 3 60 6.4671 6.4666
+TIME MeridianShore_1920x1080_5994_hdr10__x265_medium.mkv av 0 3 60 2.1511 7.8951
+HASH MeridianShore_1920x1080_5994_hdr10__x265_veryslow.mkv av 10708da4e58436ca 60
+TIME MeridianShore_1920x1080_5994_hdr10__x265_veryslow.mkv av 1 3 60 6.6682 6.6676
+TIME MeridianShore_1920x1080_5994_hdr10__x265_veryslow.mkv av 0 3 60 2.2631 8.3468
+SRCHASH SolLevanteDragons_1920x1080p24_hdr10.y4m av 16d6c69be09ee005 60
+HASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 av 16d6c69be09ee005 60
+LIBHASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 av 1 1 60 8.3383 8.3377
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 lib 1 1 60 9.1150 9.1143
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 av 0 1 60 3.0997 12.1266
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 lib 0 1 60 3.2890 12.7239
+HASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 av 16d6c69be09ee005 60
+LIBHASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 av 1 1 60 0.8157 0.8157
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 lib 1 1 60 0.8185 0.8184
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 av 0 1 60 0.3685 1.3989
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 lib 0 1 60 0.4036 1.4540
+HASH SolLevanteDragons_1920x1080p24_hdr10__ffv1_g1_12.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g1_12.mkv av 1 1 60 5.8679 5.8675
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g1_12.mkv av 0 1 60 1.8115 7.0154
+HASH SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_12.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_12.mkv av 1 1 60 5.8446 5.8443
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_12.mkv av 0 1 60 1.8209 6.9621
+HASH SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_4.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_4.mkv av 1 1 60 5.8595 5.8592
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_4.mkv av 0 1 60 1.9867 6.7971
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 1 1 60 1.6263 1.6263
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 0 1 60 0.5299 1.9391
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 1 1 60 6.4812 6.4809
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 0 1 60 1.9217 7.4143
+HASH SolLevanteDragons_1920x1080p24_hdr10__x265_medium.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265_medium.mkv av 1 1 60 6.1395 6.1392
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265_medium.mkv av 0 1 60 2.0866 7.7518
+HASH SolLevanteDragons_1920x1080p24_hdr10__x265_veryslow.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265_veryslow.mkv av 1 1 60 6.4976 6.4972
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265_veryslow.mkv av 0 1 60 2.2230 8.3524
+HASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 av 16d6c69be09ee005 60
+LIBHASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 av 1 2 60 8.3408 8.3404
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 lib 1 2 60 9.0966 9.0961
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 av 0 2 60 3.1185 12.1776
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 lib 0 2 60 3.2691 12.7157
+HASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 av 16d6c69be09ee005 60
+LIBHASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 av 1 2 60 0.8187 0.8187
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 lib 1 2 60 0.7830 0.7830
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 av 0 2 60 0.3699 1.4027
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 lib 0 2 60 0.4038 1.4498
+HASH SolLevanteDragons_1920x1080p24_hdr10__ffv1_g1_12.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g1_12.mkv av 1 2 60 5.8861 5.8857
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g1_12.mkv av 0 2 60 1.8394 6.9932
+HASH SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_12.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_12.mkv av 1 2 60 5.8732 5.8728
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_12.mkv av 0 2 60 1.8165 6.9316
+HASH SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_4.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_4.mkv av 1 2 60 5.8791 5.8787
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_4.mkv av 0 2 60 1.9808 6.7945
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 1 2 60 1.6359 1.6358
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 0 2 60 0.5254 1.9614
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 1 2 60 6.5049 6.5045
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 0 2 60 1.9682 7.4538
+HASH SolLevanteDragons_1920x1080p24_hdr10__x265_medium.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265_medium.mkv av 1 2 60 6.1105 6.1100
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265_medium.mkv av 0 2 60 2.0820 7.7233
+HASH SolLevanteDragons_1920x1080p24_hdr10__x265_veryslow.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265_veryslow.mkv av 1 2 60 6.4347 6.4343
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265_veryslow.mkv av 0 2 60 2.2004 8.3393
+HASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 av 16d6c69be09ee005 60
+LIBHASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 av 1 3 60 8.3040 8.3034
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 lib 1 3 60 9.1015 9.1007
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 av 0 3 60 3.1068 12.1525
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v2.mp4 lib 0 3 60 3.2674 12.7077
+HASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 av 16d6c69be09ee005 60
+LIBHASH SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 av 1 3 60 0.8114 0.8113
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 lib 1 3 60 0.8125 0.8125
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 av 0 3 60 0.3653 1.4003
+TIME SolLevanteDragons_1920x1080p24_hdr10__dcxv_v3.mp4 lib 0 3 60 0.4025 1.4518
+HASH SolLevanteDragons_1920x1080p24_hdr10__ffv1_g1_12.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g1_12.mkv av 1 3 60 5.8640 5.8635
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g1_12.mkv av 0 3 60 1.8751 6.9353
+HASH SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_12.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_12.mkv av 1 3 60 5.8520 5.8515
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_12.mkv av 0 3 60 1.8200 6.9352
+HASH SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_4.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_4.mkv av 1 3 60 5.8529 5.8525
+TIME SolLevanteDragons_1920x1080p24_hdr10__ffv1_g250_4.mkv av 0 3 60 1.9655 6.8165
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 1 3 60 1.6429 1.6428
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_ultrafast.mkv av 0 3 60 0.5192 1.9642
+HASH SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 1 3 60 6.5028 6.5023
+TIME SolLevanteDragons_1920x1080p24_hdr10__x264_veryslow.mkv av 0 3 60 1.9207 7.4449
+HASH SolLevanteDragons_1920x1080p24_hdr10__x265_medium.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265_medium.mkv av 1 3 60 6.1094 6.1089
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265_medium.mkv av 0 3 60 2.1165 7.7039
+HASH SolLevanteDragons_1920x1080p24_hdr10__x265_veryslow.mkv av 16d6c69be09ee005 60
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265_veryslow.mkv av 1 3 60 6.4786 6.4779
+TIME SolLevanteDragons_1920x1080p24_hdr10__x265_veryslow.mkv av 0 3 60 2.2123 8.3522
+== done 21:50:16

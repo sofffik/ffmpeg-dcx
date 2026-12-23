@@ -1,0 +1,712 @@
+== machine
+Linux runnervmdxvd2 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+nproc 4
+Architecture:                            x86_64
+CPU(s):                                  4
+Model name:                              AMD EPYC 9V74 80-Core Processor
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+dcx commit acf45b0
+== tools
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+warning: refs/tags/n7.1 507a51fbe9732f0f6f12f43ce12431e8faa834b7 is not a commit!
+Note: switching to 'b08d7969c550a804a59511c7b83f2dd8cc0499b8'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ffmpeg version n7.1 Copyright (c) 2000-2024 the FFmpeg developers
+ffmpeg version n7.1 Copyright (c) 2000-2024 the FFmpeg developers
+libx264:     Supported pixel formats: yuv420p yuvj420p yuv422p yuvj422p yuv444p yuvj444p nv12 nv16 nv21 yuv420p10le yuv422p10le yuv444p10le nv20le gray gray10le
+libx265:     Supported pixel formats: yuv420p yuvj420p yuv422p yuvj422p yuv444p yuvj444p gbrp yuv420p10le yuv422p10le yuv444p10le gbrp10le yuv420p12le yuv422p12le yuv444p12le gbrp12le gray gray10le gray12le
+C harness: /home/runner/work/video-bench-runner/video-bench-runner/w/work/decbench
+== FFmpeg tests (test/ci_test.sh) on /home/runner/work/video-bench-runner/video-bench-runner/w/work/ffsrc
+== clips (first 60 frames)
+crowd_run_1080p50.y4m YUV4MPEG2 W1920 H1080 F50:1 Ip A1:1 frames 60
+crowd_run_1080p50,8,dcxv_v2,93678957,4.016,4.699,18.07,60,yes
+crowd_run_1080p50,8,dcxv_v3,93935253,4.027,3.750,12.53,60,yes
+crowd_run_1080p50,8,x264_veryslow,94553776,4.053,17.966,69.92,60,yes
+crowd_run_1080p50,8,x264_ultrafast,115722421,4.961,0.540,1.97,60,yes
+crowd_run_1080p50,8,x265_medium,96284233,4.127,23.755,89.35,60,yes
+crowd_run_1080p50,8,x265_veryslow,94965057,4.071,220.031,854.02,60,yes
+crowd_run_1080p50,8,ffv1_g1_12,110306438,4.728,2.417,8.71,60,yes
+crowd_run_1080p50,8,ffv1_g250_12,102473467,4.393,2.414,8.61,60,yes
+crowd_run_1080p50,8,ffv1_g250_4,102330362,4.387,2.385,8.46,60,yes
+clip crowd_run_1080p50 done 20:08:37
+park_joy_1080p50.y4m YUV4MPEG2 W1920 H1080 F50:1 Ip A1:1 frames 60
+park_joy_1080p50,8,dcxv_v2,89785009,3.849,4.688,18.27,60,yes
+park_joy_1080p50,8,dcxv_v3,90298840,3.871,3.790,12.69,60,yes
+park_joy_1080p50,8,x264_veryslow,91481882,3.922,19.746,77.05,60,yes
+park_joy_1080p50,8,x264_ultrafast,110224300,4.725,0.531,1.95,60,yes
+park_joy_1080p50,8,x265_medium,92637172,3.971,23.949,90.55,60,yes
+park_joy_1080p50,8,x265_veryslow,91583623,3.926,237.393,922.37,60,yes
+park_joy_1080p50,8,ffv1_g1_12,104711641,4.489,2.406,8.43,60,yes
+park_joy_1080p50,8,ffv1_g250_12,97729309,4.189,2.384,8.35,60,yes
+park_joy_1080p50,8,ffv1_g250_4,97543387,4.181,2.431,8.16,60,yes
+clip park_joy_1080p50 done 20:19:52
+pedestrian_area_1080p25.y4m YUV4MPEG2 W1920 H1080 F25:1 Ip A1:1 frames 60
+pedestrian_area_1080p25,8,dcxv_v2,53656578,2.300,3.644,14.38,60,yes
+pedestrian_area_1080p25,8,dcxv_v3,54259189,2.326,3.342,11.44,60,yes
+pedestrian_area_1080p25,8,x264_veryslow,58829462,2.522,19.403,76.17,60,yes
+pedestrian_area_1080p25,8,x264_ultrafast,69220075,2.967,0.453,1.61,60,yes
+pedestrian_area_1080p25,8,x265_medium,63449758,2.720,21.617,81.53,60,yes
+pedestrian_area_1080p25,8,x265_veryslow,62108166,2.662,213.262,833.44,60,yes
+pedestrian_area_1080p25,8,ffv1_g1_12,57892903,2.482,1.662,5.68,60,yes
+pedestrian_area_1080p25,8,ffv1_g250_12,54496624,2.336,1.679,5.66,60,yes
+pedestrian_area_1080p25,8,ffv1_g250_4,54469875,2.335,1.652,5.52,60,yes
+clip pedestrian_area_1080p25 done 20:28:55
+riverbed_1080p25.y4m YUV4MPEG2 W1920 H1080 F25:1 Ip A1:1 frames 60
+riverbed_1080p25,8,dcxv_v2,67363926,2.888,4.261,16.77,60,yes
+riverbed_1080p25,8,dcxv_v3,67808856,2.907,3.648,12.63,60,yes
+riverbed_1080p25,8,x264_veryslow,76753201,3.290,22.944,89.43,60,yes
+riverbed_1080p25,8,x264_ultrafast,86607078,3.713,0.508,1.85,60,yes
+riverbed_1080p25,8,x265_medium,94476872,4.050,21.971,82.50,60,yes
+riverbed_1080p25,8,x265_veryslow,88005078,3.773,242.159,943.95,60,yes
+riverbed_1080p25,8,ffv1_g1_12,72120793,3.092,1.798,6.38,60,yes
+riverbed_1080p25,8,ffv1_g250_12,67589129,2.897,1.816,6.36,60,yes
+riverbed_1080p25,8,ffv1_g250_4,67410659,2.890,1.795,6.24,60,yes
+clip riverbed_1080p25 done 20:39:16
+OldTownCross_1920x1080p50.y4m YUV4MPEG2 W1920 H1080 F50:1 Ip A1:1 C420jpeg XYSCSS=420JPEG frames 60
+OldTownCross_1920x1080p50,8,dcxv_v2,92479860,3.964,4.071,15.98,60,yes
+OldTownCross_1920x1080p50,8,dcxv_v3,92624953,3.971,3.483,12.00,60,yes
+OldTownCross_1920x1080p50,8,x264_veryslow,94301538,4.042,21.458,83.50,60,yes
+OldTownCross_1920x1080p50,8,x264_ultrafast,110992244,4.758,0.526,1.92,60,yes
+OldTownCross_1920x1080p50,8,x265_medium,94859461,4.066,25.781,98.70,60,yes
+OldTownCross_1920x1080p50,8,x265_veryslow,94645004,4.057,208.079,817.77,60,yes
+OldTownCross_1920x1080p50,8,ffv1_g1_12,105287337,4.513,2.324,8.38,60,yes
+OldTownCross_1920x1080p50,8,ffv1_g250_12,97961601,4.199,2.347,8.36,60,yes
+OldTownCross_1920x1080p50,8,ffv1_g250_4,97769183,4.191,2.337,8.17,60,yes
+clip OldTownCross_1920x1080p50 done 20:49:43
+
+## Summary
+files: 45, framemd5 equal to the source on every file: True 
+C harness: 55 decoder outputs hashed (every sample), all equal to the source hash and frame count: True 
+decode timing source: av, lib
+
+### File size: dcxv v2 in MB, the others against dcxv v2, 8-bit
+| clip | dcxv_v2 | dcxv_v3 | x264_veryslow | x264_ultrafast | x265_medium | x265_veryslow | ffv1_g1_12 | ffv1_g250_12 | ffv1_g250_4 |
+|---|---|---|---|---|---|---|---|---|---|
+| crowd | 93.68 MB | +0.27 % | +0.93 % | +23.53 % | +2.78 % | +1.37 % | +17.75 % | +9.39 % | +9.24 % |
+| park | 89.79 MB | +0.57 % | +1.89 % | +22.76 % | +3.18 % | +2.00 % | +16.62 % | +8.85 % | +8.64 % |
+| pedestrian | 53.66 MB | +1.12 % | +9.64 % | +29.01 % | +18.25 % | +15.75 % | +7.90 % | +1.57 % | +1.52 % |
+| riverbed | 67.36 MB | +0.66 % | +13.94 % | +28.57 % | +40.25 % | +30.64 % | +7.06 % | +0.33 % | +0.07 % |
+| OldTownCross | 92.48 MB | +0.16 % | +1.97 % | +20.02 % | +2.57 % | +2.34 % | +13.85 % | +5.93 % | +5.72 % |
+| **all** | **397.0 MB** | **+0.49 %** | **+4.78 %** | **+24.13 %** | **+11.27 %** | **+8.65 %** | **+13.44 %** | **+5.87 %** | **+5.68 %** |
+
+### Encode: frames/s (wall, all threads) / CPU seconds per frame, 8-bit
+| clip | dcxv_v2 | dcxv_v3 | x264_veryslow | x264_ultrafast | x265_medium | x265_veryslow | ffv1_g1_12 | ffv1_g250_12 | ffv1_g250_4 |
+|---|---|---|---|---|---|---|---|---|---|
+| crowd | 12.8 / 0.30 | 16.0 / 0.21 | 3.3 / 1.17 | 111.1 / 0.03 | 2.5 / 1.49 | 0.3 / 14.23 | 24.8 / 0.15 | 24.9 / 0.14 | 25.2 / 0.14 |
+| park | 12.8 / 0.30 | 15.8 / 0.21 | 3.0 / 1.28 | 113.0 / 0.03 | 2.5 / 1.51 | 0.3 / 15.37 | 24.9 / 0.14 | 25.2 / 0.14 | 24.7 / 0.14 |
+| pedestrian | 16.5 / 0.24 | 18.0 / 0.19 | 3.1 / 1.27 | 132.5 / 0.03 | 2.8 / 1.36 | 0.3 / 13.89 | 36.1 / 0.09 | 35.7 / 0.09 | 36.3 / 0.09 |
+| riverbed | 14.1 / 0.28 | 16.4 / 0.21 | 2.6 / 1.49 | 118.1 / 0.03 | 2.7 / 1.38 | 0.2 / 15.73 | 33.4 / 0.11 | 33.0 / 0.11 | 33.4 / 0.10 |
+| OldTownCross | 14.7 / 0.27 | 17.2 / 0.20 | 2.8 / 1.39 | 114.1 / 0.03 | 2.3 / 1.65 | 0.3 / 13.63 | 25.8 / 0.14 | 25.6 / 0.14 | 25.7 / 0.14 |
+| **all** | **14.0 / 0.28 (CPU 1.00x v2)** | **16.7 / 0.20 (CPU 0.73x v2)** | **3.0 / 1.32 (CPU 4.75x v2)** | **117.3 / 0.03 (CPU 0.11x v2)** | **2.6 / 1.48 (CPU 5.30x v2)** | **0.3 / 14.57 (CPU 52.37x v2)** | **28.3 / 0.13 (CPU 0.45x v2)** | **28.2 / 0.12 (CPU 0.45x v2)** | **28.3 / 0.12 (CPU 0.44x v2)** |
+
+### Decode frames/s: 1 thread / all threads (median of rounds; dcxv through libdcx), 8-bit
+| clip | dcxv_v2 | dcxv_v3 | x264_veryslow | x264_ultrafast | x265_medium | x265_veryslow | ffv1_g1_12 | ffv1_g250_12 | ffv1_g250_4 |
+|---|---|---|---|---|---|---|---|---|---|
+| crowd | 5.1 / 14.5 | 34.8 / 94.6 | 8.7 / 30.0 | 34.9 / 104.3 | 10.5 / 30.8 | 10.1 / 29.3 | 7.6 / 24.7 | 7.7 / 24.8 | 7.8 / 24.0 |
+| park | 5.0 / 13.8 | 38.6 / 104.2 | 9.1 / 30.9 | 35.4 / 106.7 | 10.8 / 31.8 | 10.4 / 30.3 | 7.9 / 25.4 | 7.9 / 25.5 | 8.1 / 23.3 |
+| pedestrian | 6.9 / 19.1 | 47.1 / 121.6 | 15.4 / 52.4 | 46.8 / 143.1 | 12.9 / 37.5 | 12.4 / 36.1 | 11.9 / 38.0 | 12.1 / 38.3 | 12.3 / 35.3 |
+| riverbed | 5.9 / 16.2 | 53.7 / 133.7 | 11.8 / 40.3 | 41.4 / 126.5 | 10.1 / 29.8 | 9.7 / 27.7 | 10.4 / 33.4 | 10.7 / 33.9 | 10.9 / 32.2 |
+| OldTownCross | 5.7 / 15.8 | 33.4 / 91.4 | 8.9 / 30.7 | 35.8 / 110.8 | 11.3 / 33.6 | 11.2 / 32.8 | 7.9 / 25.4 | 8.0 / 25.8 | 8.2 / 24.6 |
+| **all** | **5.6 / 15.7** | **40.2 / 106.8** | **10.3 / 35.2** | **38.4 / 116.6** | **11.0 / 32.5** | **10.7 / 31.0** | **8.8 / 28.5** | **8.9 / 28.8** | **9.1 / 27.1** |
+
+### dcxv through the FFmpeg decoder (libavcodec), frames/s 1 thread / all threads
+| clip | dcxv_v2 | dcxv_v3 |
+|---|---|---|
+| crowd | 5.7 / 16.0 | 37.4 / 101.2 |
+| park | 5.5 / 14.9 | 40.9 / 111.6 |
+| pedestrian | 7.4 / 20.6 | 48.9 / 128.4 |
+| riverbed | 6.3 / 17.4 | 53.9 / 142.2 |
+| OldTownCross | 6.5 / 17.9 | 36.7 / 100.0 |
+
+### dcxv v3 decode speed against the others, one thread (v3 fps / other fps)
+| clip | dcxv_v2 | x264_veryslow | x264_ultrafast | x265_medium | x265_veryslow | ffv1_g1_12 | ffv1_g250_12 | ffv1_g250_4 |
+|---|---|---|---|---|---|---|---|---|
+| crowd | 6.79x | 3.99x | 1.00x | 3.32x | 3.43x | 4.56x | 4.54x | 4.44x |
+| park | 7.80x | 4.26x | 1.09x | 3.59x | 3.72x | 4.91x | 4.88x | 4.79x |
+| pedestrian | 6.87x | 3.05x | 1.01x | 3.64x | 3.81x | 3.97x | 3.90x | 3.84x |
+| riverbed | 9.12x | 4.55x | 1.30x | 5.30x | 5.51x | 5.16x | 5.04x | 4.94x |
+| OldTownCross | 5.87x | 3.75x | 0.93x | 2.96x | 2.98x | 4.24x | 4.19x | 4.09x |
+== raw
+clip,bits,codec,bytes,bits_per_sample,enc_wall_s,enc_cpu_s,frames,bitexact
+crowd_run_1080p50,8,dcxv_v2,93678957,4.016,4.699,18.07,60,yes
+crowd_run_1080p50,8,dcxv_v3,93935253,4.027,3.750,12.53,60,yes
+crowd_run_1080p50,8,x264_veryslow,94553776,4.053,17.966,69.92,60,yes
+crowd_run_1080p50,8,x264_ultrafast,115722421,4.961,0.540,1.97,60,yes
+crowd_run_1080p50,8,x265_medium,96284233,4.127,23.755,89.35,60,yes
+crowd_run_1080p50,8,x265_veryslow,94965057,4.071,220.031,854.02,60,yes
+crowd_run_1080p50,8,ffv1_g1_12,110306438,4.728,2.417,8.71,60,yes
+crowd_run_1080p50,8,ffv1_g250_12,102473467,4.393,2.414,8.61,60,yes
+crowd_run_1080p50,8,ffv1_g250_4,102330362,4.387,2.385,8.46,60,yes
+park_joy_1080p50,8,dcxv_v2,89785009,3.849,4.688,18.27,60,yes
+park_joy_1080p50,8,dcxv_v3,90298840,3.871,3.790,12.69,60,yes
+park_joy_1080p50,8,x264_veryslow,91481882,3.922,19.746,77.05,60,yes
+park_joy_1080p50,8,x264_ultrafast,110224300,4.725,0.531,1.95,60,yes
+park_joy_1080p50,8,x265_medium,92637172,3.971,23.949,90.55,60,yes
+park_joy_1080p50,8,x265_veryslow,91583623,3.926,237.393,922.37,60,yes
+park_joy_1080p50,8,ffv1_g1_12,104711641,4.489,2.406,8.43,60,yes
+park_joy_1080p50,8,ffv1_g250_12,97729309,4.189,2.384,8.35,60,yes
+park_joy_1080p50,8,ffv1_g250_4,97543387,4.181,2.431,8.16,60,yes
+pedestrian_area_1080p25,8,dcxv_v2,53656578,2.300,3.644,14.38,60,yes
+pedestrian_area_1080p25,8,dcxv_v3,54259189,2.326,3.342,11.44,60,yes
+pedestrian_area_1080p25,8,x264_veryslow,58829462,2.522,19.403,76.17,60,yes
+pedestrian_area_1080p25,8,x264_ultrafast,69220075,2.967,0.453,1.61,60,yes
+pedestrian_area_1080p25,8,x265_medium,63449758,2.720,21.617,81.53,60,yes
+pedestrian_area_1080p25,8,x265_veryslow,62108166,2.662,213.262,833.44,60,yes
+pedestrian_area_1080p25,8,ffv1_g1_12,57892903,2.482,1.662,5.68,60,yes
+pedestrian_area_1080p25,8,ffv1_g250_12,54496624,2.336,1.679,5.66,60,yes
+pedestrian_area_1080p25,8,ffv1_g250_4,54469875,2.335,1.652,5.52,60,yes
+riverbed_1080p25,8,dcxv_v2,67363926,2.888,4.261,16.77,60,yes
+riverbed_1080p25,8,dcxv_v3,67808856,2.907,3.648,12.63,60,yes
+riverbed_1080p25,8,x264_veryslow,76753201,3.290,22.944,89.43,60,yes
+riverbed_1080p25,8,x264_ultrafast,86607078,3.713,0.508,1.85,60,yes
+riverbed_1080p25,8,x265_medium,94476872,4.050,21.971,82.50,60,yes
+riverbed_1080p25,8,x265_veryslow,88005078,3.773,242.159,943.95,60,yes
+riverbed_1080p25,8,ffv1_g1_12,72120793,3.092,1.798,6.38,60,yes
+riverbed_1080p25,8,ffv1_g250_12,67589129,2.897,1.816,6.36,60,yes
+riverbed_1080p25,8,ffv1_g250_4,67410659,2.890,1.795,6.24,60,yes
+OldTownCross_1920x1080p50,8,dcxv_v2,92479860,3.964,4.071,15.98,60,yes
+OldTownCross_1920x1080p50,8,dcxv_v3,92624953,3.971,3.483,12.00,60,yes
+OldTownCross_1920x1080p50,8,x264_veryslow,94301538,4.042,21.458,83.50,60,yes
+OldTownCross_1920x1080p50,8,x264_ultrafast,110992244,4.758,0.526,1.92,60,yes
+OldTownCross_1920x1080p50,8,x265_medium,94859461,4.066,25.781,98.70,60,yes
+OldTownCross_1920x1080p50,8,x265_veryslow,94645004,4.057,208.079,817.77,60,yes
+OldTownCross_1920x1080p50,8,ffv1_g1_12,105287337,4.513,2.324,8.38,60,yes
+OldTownCross_1920x1080p50,8,ffv1_g250_12,97961601,4.199,2.347,8.36,60,yes
+OldTownCross_1920x1080p50,8,ffv1_g250_4,97769183,4.191,2.337,8.17,60,yes
+SRCHASH crowd_run_1080p50.y4m av 8c42a46edff41ac7 60
+HASH crowd_run_1080p50__dcxv_v2.mp4 av 8c42a46edff41ac7 60
+LIBHASH crowd_run_1080p50__dcxv_v2.mp4 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__dcxv_v2.mp4 av 1 1 60 10.5323 10.5317
+TIME crowd_run_1080p50__dcxv_v2.mp4 lib 1 1 60 11.7129 11.7123
+TIME crowd_run_1080p50__dcxv_v2.mp4 av 0 1 60 3.7042 14.3029
+TIME crowd_run_1080p50__dcxv_v2.mp4 lib 0 1 60 4.1697 16.0954
+HASH crowd_run_1080p50__dcxv_v3.mp4 av 8c42a46edff41ac7 60
+LIBHASH crowd_run_1080p50__dcxv_v3.mp4 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__dcxv_v3.mp4 av 1 1 60 1.6061 1.6060
+TIME crowd_run_1080p50__dcxv_v3.mp4 lib 1 1 60 1.7257 1.7256
+TIME crowd_run_1080p50__dcxv_v3.mp4 av 0 1 60 0.5922 2.2719
+TIME crowd_run_1080p50__dcxv_v3.mp4 lib 0 1 60 0.6319 2.4212
+HASH crowd_run_1080p50__ffv1_g1_12.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__ffv1_g1_12.mkv av 1 1 60 7.8482 7.8480
+TIME crowd_run_1080p50__ffv1_g1_12.mkv av 0 1 60 2.4335 9.3352
+HASH crowd_run_1080p50__ffv1_g250_12.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__ffv1_g250_12.mkv av 1 1 60 7.8279 7.8277
+TIME crowd_run_1080p50__ffv1_g250_12.mkv av 0 1 60 2.4312 9.2950
+HASH crowd_run_1080p50__ffv1_g250_4.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__ffv1_g250_4.mkv av 1 1 60 7.6404 7.6399
+TIME crowd_run_1080p50__ffv1_g250_4.mkv av 0 1 60 2.5235 8.9876
+HASH crowd_run_1080p50__x264_ultrafast.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_ultrafast.mkv av 1 1 60 1.7202 1.7201
+TIME crowd_run_1080p50__x264_ultrafast.mkv av 0 1 60 0.5760 2.1145
+HASH crowd_run_1080p50__x264_veryslow.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_veryslow.mkv av 1 1 60 6.8715 6.8713
+TIME crowd_run_1080p50__x264_veryslow.mkv av 0 1 60 1.9925 7.7672
+HASH crowd_run_1080p50__x265_medium.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x265_medium.mkv av 1 1 60 5.7327 5.7325
+TIME crowd_run_1080p50__x265_medium.mkv av 0 1 60 1.9496 7.2836
+HASH crowd_run_1080p50__x265_veryslow.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x265_veryslow.mkv av 1 1 60 5.9318 5.9316
+TIME crowd_run_1080p50__x265_veryslow.mkv av 0 1 60 2.0471 7.5072
+HASH crowd_run_1080p50__dcxv_v2.mp4 av 8c42a46edff41ac7 60
+LIBHASH crowd_run_1080p50__dcxv_v2.mp4 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__dcxv_v2.mp4 av 1 2 60 10.5127 10.5120
+TIME crowd_run_1080p50__dcxv_v2.mp4 lib 1 2 60 11.7501 11.7493
+TIME crowd_run_1080p50__dcxv_v2.mp4 av 0 2 60 3.7613 14.5220
+TIME crowd_run_1080p50__dcxv_v2.mp4 lib 0 2 60 4.1317 15.9882
+HASH crowd_run_1080p50__dcxv_v3.mp4 av 8c42a46edff41ac7 60
+LIBHASH crowd_run_1080p50__dcxv_v3.mp4 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__dcxv_v3.mp4 av 1 2 60 1.5982 1.5982
+TIME crowd_run_1080p50__dcxv_v3.mp4 lib 1 2 60 1.7174 1.7173
+TIME crowd_run_1080p50__dcxv_v3.mp4 av 0 2 60 0.5930 2.2755
+TIME crowd_run_1080p50__dcxv_v3.mp4 lib 0 2 60 0.6345 2.4219
+HASH crowd_run_1080p50__ffv1_g1_12.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__ffv1_g1_12.mkv av 1 2 60 7.8968 7.8965
+TIME crowd_run_1080p50__ffv1_g1_12.mkv av 0 2 60 2.4320 9.3772
+HASH crowd_run_1080p50__ffv1_g250_12.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__ffv1_g250_12.mkv av 1 2 60 7.8531 7.8525
+TIME crowd_run_1080p50__ffv1_g250_12.mkv av 0 2 60 2.4194 9.3913
+HASH crowd_run_1080p50__ffv1_g250_4.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__ffv1_g250_4.mkv av 1 2 60 7.6614 7.6610
+TIME crowd_run_1080p50__ffv1_g250_4.mkv av 0 2 60 2.4979 9.0674
+HASH crowd_run_1080p50__x264_ultrafast.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_ultrafast.mkv av 1 2 60 1.7238 1.7237
+TIME crowd_run_1080p50__x264_ultrafast.mkv av 0 2 60 0.5753 2.1218
+HASH crowd_run_1080p50__x264_veryslow.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_veryslow.mkv av 1 2 60 6.8784 6.8782
+TIME crowd_run_1080p50__x264_veryslow.mkv av 0 2 60 1.9989 7.7598
+HASH crowd_run_1080p50__x265_medium.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x265_medium.mkv av 1 2 60 5.7535 5.7531
+TIME crowd_run_1080p50__x265_medium.mkv av 0 2 60 1.9947 7.2603
+HASH crowd_run_1080p50__x265_veryslow.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x265_veryslow.mkv av 1 2 60 5.9234 5.9231
+TIME crowd_run_1080p50__x265_veryslow.mkv av 0 2 60 2.0702 7.5829
+HASH crowd_run_1080p50__dcxv_v2.mp4 av 8c42a46edff41ac7 60
+LIBHASH crowd_run_1080p50__dcxv_v2.mp4 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__dcxv_v2.mp4 av 1 3 60 10.5213 10.5208
+TIME crowd_run_1080p50__dcxv_v2.mp4 lib 1 3 60 11.7137 11.7131
+TIME crowd_run_1080p50__dcxv_v2.mp4 av 0 3 60 3.7607 14.3938
+TIME crowd_run_1080p50__dcxv_v2.mp4 lib 0 3 60 4.1371 15.9957
+HASH crowd_run_1080p50__dcxv_v3.mp4 av 8c42a46edff41ac7 60
+LIBHASH crowd_run_1080p50__dcxv_v3.mp4 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__dcxv_v3.mp4 av 1 3 60 1.6031 1.6031
+TIME crowd_run_1080p50__dcxv_v3.mp4 lib 1 3 60 1.7340 1.7339
+TIME crowd_run_1080p50__dcxv_v3.mp4 av 0 3 60 0.5929 2.2709
+TIME crowd_run_1080p50__dcxv_v3.mp4 lib 0 3 60 0.6347 2.4236
+HASH crowd_run_1080p50__ffv1_g1_12.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__ffv1_g1_12.mkv av 1 3 60 7.8691 7.8673
+TIME crowd_run_1080p50__ffv1_g1_12.mkv av 0 3 60 2.4149 9.2445
+HASH crowd_run_1080p50__ffv1_g250_12.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__ffv1_g250_12.mkv av 1 3 60 7.8045 7.8041
+TIME crowd_run_1080p50__ffv1_g250_12.mkv av 0 3 60 2.4185 9.3606
+HASH crowd_run_1080p50__ffv1_g250_4.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__ffv1_g250_4.mkv av 1 3 60 7.6626 7.6622
+TIME crowd_run_1080p50__ffv1_g250_4.mkv av 0 3 60 2.4970 9.0200
+HASH crowd_run_1080p50__x264_ultrafast.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_ultrafast.mkv av 1 3 60 1.7192 1.7192
+TIME crowd_run_1080p50__x264_ultrafast.mkv av 0 3 60 0.5589 2.1247
+HASH crowd_run_1080p50__x264_veryslow.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x264_veryslow.mkv av 1 3 60 6.8960 6.8955
+TIME crowd_run_1080p50__x264_veryslow.mkv av 0 3 60 2.0181 7.7634
+HASH crowd_run_1080p50__x265_medium.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x265_medium.mkv av 1 3 60 5.7327 5.7325
+TIME crowd_run_1080p50__x265_medium.mkv av 0 3 60 1.9391 7.2382
+HASH crowd_run_1080p50__x265_veryslow.mkv av 8c42a46edff41ac7 60
+TIME crowd_run_1080p50__x265_veryslow.mkv av 1 3 60 5.9149 5.9148
+TIME crowd_run_1080p50__x265_veryslow.mkv av 0 3 60 2.0369 7.5166
+SRCHASH park_joy_1080p50.y4m av bdff5fcbe33fc226 60
+HASH park_joy_1080p50__dcxv_v2.mp4 av bdff5fcbe33fc226 60
+LIBHASH park_joy_1080p50__dcxv_v2.mp4 bdff5fcbe33fc226 60
+TIME park_joy_1080p50__dcxv_v2.mp4 av 1 1 60 10.9840 10.9835
+TIME park_joy_1080p50__dcxv_v2.mp4 lib 1 1 60 12.1011 12.1006
+TIME park_joy_1080p50__dcxv_v2.mp4 av 0 1 60 3.9764 14.9976
+TIME park_joy_1080p50__dcxv_v2.mp4 lib 0 1 60 4.3312 16.5289
+HASH park_joy_1080p50__dcxv_v3.mp4 av bdff5fcbe33fc226 60
+LIBHASH park_joy_1080p50__dcxv_v3.mp4 bdff5fcbe33fc226 60
+TIME park_joy_1080p50__dcxv_v3.mp4 av 1 1 60 1.4640 1.4638
+TIME park_joy_1080p50__dcxv_v3.mp4 lib 1 1 60 1.5541 1.5541
+TIME park_joy_1080p50__dcxv_v3.mp4 av 0 1 60 0.5355 2.0822
+TIME park_joy_1080p50__dcxv_v3.mp4 lib 0 1 60 0.5759 2.2040
+HASH park_joy_1080p50__ffv1_g1_12.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__ffv1_g1_12.mkv av 1 1 60 7.6152 7.6145
+TIME park_joy_1080p50__ffv1_g1_12.mkv av 0 1 60 2.3641 8.9349
+HASH park_joy_1080p50__ffv1_g250_12.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__ffv1_g250_12.mkv av 1 1 60 7.6082 7.6078
+TIME park_joy_1080p50__ffv1_g250_12.mkv av 0 1 60 2.3582 8.9984
+HASH park_joy_1080p50__ffv1_g250_4.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__ffv1_g250_4.mkv av 1 1 60 7.4514 7.4512
+TIME park_joy_1080p50__ffv1_g250_4.mkv av 0 1 60 2.5730 8.6377
+HASH park_joy_1080p50__x264_ultrafast.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_ultrafast.mkv av 1 1 60 1.7204 1.7203
+TIME park_joy_1080p50__x264_ultrafast.mkv av 0 1 60 0.5662 2.0883
+HASH park_joy_1080p50__x264_veryslow.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_veryslow.mkv av 1 1 60 6.6223 6.6218
+TIME park_joy_1080p50__x264_veryslow.mkv av 0 1 60 1.9592 7.4759
+HASH park_joy_1080p50__x265_medium.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x265_medium.mkv av 1 1 60 5.5765 5.5762
+TIME park_joy_1080p50__x265_medium.mkv av 0 1 60 1.9087 7.0254
+HASH park_joy_1080p50__x265_veryslow.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x265_veryslow.mkv av 1 1 60 5.8202 5.8200
+TIME park_joy_1080p50__x265_veryslow.mkv av 0 1 60 2.0144 7.3413
+HASH park_joy_1080p50__dcxv_v2.mp4 av bdff5fcbe33fc226 60
+LIBHASH park_joy_1080p50__dcxv_v2.mp4 bdff5fcbe33fc226 60
+TIME park_joy_1080p50__dcxv_v2.mp4 av 1 2 60 11.0504 11.0500
+TIME park_joy_1080p50__dcxv_v2.mp4 lib 1 2 60 12.1900 12.1895
+TIME park_joy_1080p50__dcxv_v2.mp4 av 0 2 60 4.0325 15.2428
+TIME park_joy_1080p50__dcxv_v2.mp4 lib 0 2 60 4.3918 16.6886
+HASH park_joy_1080p50__dcxv_v3.mp4 av bdff5fcbe33fc226 60
+LIBHASH park_joy_1080p50__dcxv_v3.mp4 bdff5fcbe33fc226 60
+TIME park_joy_1080p50__dcxv_v3.mp4 av 1 2 60 1.4725 1.4724
+TIME park_joy_1080p50__dcxv_v3.mp4 lib 1 2 60 1.5721 1.5721
+TIME park_joy_1080p50__dcxv_v3.mp4 av 0 2 60 0.5425 2.0753
+TIME park_joy_1080p50__dcxv_v3.mp4 lib 0 2 60 0.5740 2.2084
+HASH park_joy_1080p50__ffv1_g1_12.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__ffv1_g1_12.mkv av 1 2 60 7.6422 7.6371
+TIME park_joy_1080p50__ffv1_g1_12.mkv av 0 2 60 2.3495 9.0676
+HASH park_joy_1080p50__ffv1_g250_12.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__ffv1_g250_12.mkv av 1 2 60 7.5914 7.5911
+TIME park_joy_1080p50__ffv1_g250_12.mkv av 0 2 60 2.3518 9.0396
+HASH park_joy_1080p50__ffv1_g250_4.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__ffv1_g250_4.mkv av 1 2 60 7.4364 7.4362
+TIME park_joy_1080p50__ffv1_g250_4.mkv av 0 2 60 2.5911 8.6017
+HASH park_joy_1080p50__x264_ultrafast.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_ultrafast.mkv av 1 2 60 1.6941 1.6941
+TIME park_joy_1080p50__x264_ultrafast.mkv av 0 2 60 0.5622 2.0939
+HASH park_joy_1080p50__x264_veryslow.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_veryslow.mkv av 1 2 60 6.6280 6.6277
+TIME park_joy_1080p50__x264_veryslow.mkv av 0 2 60 1.9390 7.4703
+HASH park_joy_1080p50__x265_medium.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x265_medium.mkv av 1 2 60 5.6013 5.6010
+TIME park_joy_1080p50__x265_medium.mkv av 0 2 60 1.8890 7.0553
+HASH park_joy_1080p50__x265_veryslow.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x265_veryslow.mkv av 1 2 60 5.7869 5.7866
+TIME park_joy_1080p50__x265_veryslow.mkv av 0 2 60 1.9662 7.3647
+HASH park_joy_1080p50__dcxv_v2.mp4 av bdff5fcbe33fc226 60
+LIBHASH park_joy_1080p50__dcxv_v2.mp4 bdff5fcbe33fc226 60
+TIME park_joy_1080p50__dcxv_v2.mp4 av 1 3 60 11.0004 10.9998
+TIME park_joy_1080p50__dcxv_v2.mp4 lib 1 3 60 12.1188 12.1182
+TIME park_joy_1080p50__dcxv_v2.mp4 av 0 3 60 4.0152 15.1098
+TIME park_joy_1080p50__dcxv_v2.mp4 lib 0 3 60 4.3620 16.6301
+HASH park_joy_1080p50__dcxv_v3.mp4 av bdff5fcbe33fc226 60
+LIBHASH park_joy_1080p50__dcxv_v3.mp4 bdff5fcbe33fc226 60
+TIME park_joy_1080p50__dcxv_v3.mp4 av 1 3 60 1.4678 1.4677
+TIME park_joy_1080p50__dcxv_v3.mp4 lib 1 3 60 1.5481 1.5480
+TIME park_joy_1080p50__dcxv_v3.mp4 av 0 3 60 0.5375 2.0765
+TIME park_joy_1080p50__dcxv_v3.mp4 lib 0 3 60 0.5779 2.2057
+HASH park_joy_1080p50__ffv1_g1_12.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__ffv1_g1_12.mkv av 1 3 60 7.6236 7.6211
+TIME park_joy_1080p50__ffv1_g1_12.mkv av 0 3 60 2.3637 9.0108
+HASH park_joy_1080p50__ffv1_g250_12.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__ffv1_g250_12.mkv av 1 3 60 7.5852 7.5850
+TIME park_joy_1080p50__ffv1_g250_12.mkv av 0 3 60 2.3311 8.9795
+HASH park_joy_1080p50__ffv1_g250_4.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__ffv1_g250_4.mkv av 1 3 60 7.4237 7.4234
+TIME park_joy_1080p50__ffv1_g250_4.mkv av 0 3 60 2.5607 8.6129
+HASH park_joy_1080p50__x264_ultrafast.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_ultrafast.mkv av 1 3 60 1.6863 1.6863
+TIME park_joy_1080p50__x264_ultrafast.mkv av 0 3 60 0.5559 2.0993
+HASH park_joy_1080p50__x264_veryslow.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x264_veryslow.mkv av 1 3 60 6.6324 6.6322
+TIME park_joy_1080p50__x264_veryslow.mkv av 0 3 60 1.9336 7.4720
+HASH park_joy_1080p50__x265_medium.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x265_medium.mkv av 1 3 60 5.5785 5.5783
+TIME park_joy_1080p50__x265_medium.mkv av 0 3 60 1.8709 7.0499
+HASH park_joy_1080p50__x265_veryslow.mkv av bdff5fcbe33fc226 60
+TIME park_joy_1080p50__x265_veryslow.mkv av 1 3 60 5.7804 5.7800
+TIME park_joy_1080p50__x265_veryslow.mkv av 0 3 60 1.9807 7.3463
+SRCHASH pedestrian_area_1080p25.y4m av b84b34d1be55b4ca 60
+HASH pedestrian_area_1080p25__dcxv_v2.mp4 av b84b34d1be55b4ca 60
+LIBHASH pedestrian_area_1080p25__dcxv_v2.mp4 b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 av 1 1 60 8.0745 8.0733
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 lib 1 1 60 8.7501 8.7498
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 av 0 1 60 2.9134 11.3364
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 lib 0 1 60 3.1486 12.3452
+HASH pedestrian_area_1080p25__dcxv_v3.mp4 av b84b34d1be55b4ca 60
+LIBHASH pedestrian_area_1080p25__dcxv_v3.mp4 b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 av 1 1 60 1.2292 1.2291
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 lib 1 1 60 1.2798 1.2797
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 av 0 1 60 0.4694 1.7807
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 lib 0 1 60 0.4934 1.8664
+HASH pedestrian_area_1080p25__ffv1_g1_12.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__ffv1_g1_12.mkv av 1 1 60 5.0661 5.0657
+TIME pedestrian_area_1080p25__ffv1_g1_12.mkv av 0 1 60 1.5787 6.0215
+HASH pedestrian_area_1080p25__ffv1_g250_12.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__ffv1_g250_12.mkv av 1 1 60 4.9658 4.9656
+TIME pedestrian_area_1080p25__ffv1_g250_12.mkv av 0 1 60 1.5647 6.0063
+HASH pedestrian_area_1080p25__ffv1_g250_4.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__ffv1_g250_4.mkv av 1 1 60 4.8754 4.8751
+TIME pedestrian_area_1080p25__ffv1_g250_4.mkv av 0 1 60 1.6854 5.7776
+HASH pedestrian_area_1080p25__x264_ultrafast.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_ultrafast.mkv av 1 1 60 1.2824 1.2824
+TIME pedestrian_area_1080p25__x264_ultrafast.mkv av 0 1 60 0.4193 1.5787
+HASH pedestrian_area_1080p25__x264_veryslow.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_veryslow.mkv av 1 1 60 3.8906 3.8903
+TIME pedestrian_area_1080p25__x264_veryslow.mkv av 0 1 60 1.1433 4.4502
+HASH pedestrian_area_1080p25__x265_medium.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x265_medium.mkv av 1 1 60 4.6425 4.6422
+TIME pedestrian_area_1080p25__x265_medium.mkv av 0 1 60 1.6063 5.8114
+HASH pedestrian_area_1080p25__x265_veryslow.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x265_veryslow.mkv av 1 1 60 4.8422 4.8417
+TIME pedestrian_area_1080p25__x265_veryslow.mkv av 0 1 60 1.7361 6.2447
+HASH pedestrian_area_1080p25__dcxv_v2.mp4 av b84b34d1be55b4ca 60
+LIBHASH pedestrian_area_1080p25__dcxv_v2.mp4 b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 av 1 2 60 8.0794 8.0792
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 lib 1 2 60 8.7461 8.7458
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 av 0 2 60 2.9191 11.4225
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 lib 0 2 60 3.1547 12.3634
+HASH pedestrian_area_1080p25__dcxv_v3.mp4 av b84b34d1be55b4ca 60
+LIBHASH pedestrian_area_1080p25__dcxv_v3.mp4 b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 av 1 2 60 1.2256 1.2255
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 lib 1 2 60 1.2677 1.2676
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 av 0 2 60 0.4673 1.7639
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 lib 0 2 60 0.4904 1.8540
+HASH pedestrian_area_1080p25__ffv1_g1_12.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__ffv1_g1_12.mkv av 1 2 60 5.0573 5.0571
+TIME pedestrian_area_1080p25__ffv1_g1_12.mkv av 0 2 60 1.6265 5.9603
+HASH pedestrian_area_1080p25__ffv1_g250_12.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__ffv1_g250_12.mkv av 1 2 60 4.9764 4.9761
+TIME pedestrian_area_1080p25__ffv1_g250_12.mkv av 0 2 60 1.5594 5.9663
+HASH pedestrian_area_1080p25__ffv1_g250_4.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__ffv1_g250_4.mkv av 1 2 60 4.8850 4.8848
+TIME pedestrian_area_1080p25__ffv1_g250_4.mkv av 0 2 60 1.7001 5.7639
+HASH pedestrian_area_1080p25__x264_ultrafast.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_ultrafast.mkv av 1 2 60 1.2776 1.2776
+TIME pedestrian_area_1080p25__x264_ultrafast.mkv av 0 2 60 0.4167 1.5866
+HASH pedestrian_area_1080p25__x264_veryslow.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_veryslow.mkv av 1 2 60 3.8953 3.8952
+TIME pedestrian_area_1080p25__x264_veryslow.mkv av 0 2 60 1.1441 4.4395
+HASH pedestrian_area_1080p25__x265_medium.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x265_medium.mkv av 1 2 60 4.6330 4.6328
+TIME pedestrian_area_1080p25__x265_medium.mkv av 0 2 60 1.6001 5.7946
+HASH pedestrian_area_1080p25__x265_veryslow.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x265_veryslow.mkv av 1 2 60 4.8538 4.8536
+TIME pedestrian_area_1080p25__x265_veryslow.mkv av 0 2 60 1.6488 6.1329
+HASH pedestrian_area_1080p25__dcxv_v2.mp4 av b84b34d1be55b4ca 60
+LIBHASH pedestrian_area_1080p25__dcxv_v2.mp4 b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 av 1 3 60 8.1017 8.1012
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 lib 1 3 60 8.7396 8.7390
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 av 0 3 60 2.8988 11.2878
+TIME pedestrian_area_1080p25__dcxv_v2.mp4 lib 0 3 60 3.1475 12.2755
+HASH pedestrian_area_1080p25__dcxv_v3.mp4 av b84b34d1be55b4ca 60
+LIBHASH pedestrian_area_1080p25__dcxv_v3.mp4 b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 av 1 3 60 1.2259 1.2259
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 lib 1 3 60 1.2736 1.2735
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 av 0 3 60 0.4655 1.7677
+TIME pedestrian_area_1080p25__dcxv_v3.mp4 lib 0 3 60 0.4973 1.8665
+HASH pedestrian_area_1080p25__ffv1_g1_12.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__ffv1_g1_12.mkv av 1 3 60 5.0539 5.0536
+TIME pedestrian_area_1080p25__ffv1_g1_12.mkv av 0 3 60 1.5736 6.0085
+HASH pedestrian_area_1080p25__ffv1_g250_12.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__ffv1_g250_12.mkv av 1 3 60 4.9679 4.9677
+TIME pedestrian_area_1080p25__ffv1_g250_12.mkv av 0 3 60 1.5677 5.9952
+HASH pedestrian_area_1080p25__ffv1_g250_4.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__ffv1_g250_4.mkv av 1 3 60 4.8862 4.8860
+TIME pedestrian_area_1080p25__ffv1_g250_4.mkv av 0 3 60 1.7272 5.7205
+HASH pedestrian_area_1080p25__x264_ultrafast.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_ultrafast.mkv av 1 3 60 1.2882 1.2882
+TIME pedestrian_area_1080p25__x264_ultrafast.mkv av 0 3 60 0.4272 1.5791
+HASH pedestrian_area_1080p25__x264_veryslow.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x264_veryslow.mkv av 1 3 60 3.8820 3.8819
+TIME pedestrian_area_1080p25__x264_veryslow.mkv av 0 3 60 1.1540 4.4453
+HASH pedestrian_area_1080p25__x265_medium.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x265_medium.mkv av 1 3 60 4.6389 4.6388
+TIME pedestrian_area_1080p25__x265_medium.mkv av 0 3 60 1.5882 5.7798
+HASH pedestrian_area_1080p25__x265_veryslow.mkv av b84b34d1be55b4ca 60
+TIME pedestrian_area_1080p25__x265_veryslow.mkv av 1 3 60 4.8789 4.8787
+TIME pedestrian_area_1080p25__x265_veryslow.mkv av 0 3 60 1.6625 6.1658
+SRCHASH riverbed_1080p25.y4m av 10bca4fadf32eeb7 60
+HASH riverbed_1080p25__dcxv_v2.mp4 av 10bca4fadf32eeb7 60
+LIBHASH riverbed_1080p25__dcxv_v2.mp4 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__dcxv_v2.mp4 av 1 1 60 9.4392 9.4389
+TIME riverbed_1080p25__dcxv_v2.mp4 lib 1 1 60 10.2010 10.2007
+TIME riverbed_1080p25__dcxv_v2.mp4 av 0 1 60 3.4024 13.3025
+TIME riverbed_1080p25__dcxv_v2.mp4 lib 0 1 60 3.6806 14.4379
+HASH riverbed_1080p25__dcxv_v3.mp4 av 10bca4fadf32eeb7 60
+LIBHASH riverbed_1080p25__dcxv_v3.mp4 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__dcxv_v3.mp4 av 1 1 60 1.1126 1.1125
+TIME riverbed_1080p25__dcxv_v3.mp4 lib 1 1 60 1.1107 1.1107
+TIME riverbed_1080p25__dcxv_v3.mp4 av 0 1 60 0.4218 1.6267
+TIME riverbed_1080p25__dcxv_v3.mp4 lib 0 1 60 0.4460 1.7198
+HASH riverbed_1080p25__ffv1_g1_12.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__ffv1_g1_12.mkv av 1 1 60 5.7495 5.7493
+TIME riverbed_1080p25__ffv1_g1_12.mkv av 0 1 60 1.7649 6.7990
+HASH riverbed_1080p25__ffv1_g250_12.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__ffv1_g250_12.mkv av 1 1 60 5.6255 5.6253
+TIME riverbed_1080p25__ffv1_g250_12.mkv av 0 1 60 1.7698 6.7352
+HASH riverbed_1080p25__ffv1_g250_4.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__ffv1_g250_4.mkv av 1 1 60 5.5166 5.5163
+TIME riverbed_1080p25__ffv1_g250_4.mkv av 0 1 60 1.8648 6.5467
+HASH riverbed_1080p25__x264_ultrafast.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_ultrafast.mkv av 1 1 60 1.4480 1.4479
+TIME riverbed_1080p25__x264_ultrafast.mkv av 0 1 60 0.4689 1.7615
+HASH riverbed_1080p25__x264_veryslow.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_veryslow.mkv av 1 1 60 5.1081 5.1080
+TIME riverbed_1080p25__x264_veryslow.mkv av 0 1 60 1.4883 5.7568
+HASH riverbed_1080p25__x265_medium.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x265_medium.mkv av 1 1 60 5.9315 5.9311
+TIME riverbed_1080p25__x265_medium.mkv av 0 1 60 2.0135 7.5155
+HASH riverbed_1080p25__x265_veryslow.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x265_veryslow.mkv av 1 1 60 6.1424 6.1413
+TIME riverbed_1080p25__x265_veryslow.mkv av 0 1 60 2.1690 7.9851
+HASH riverbed_1080p25__dcxv_v2.mp4 av 10bca4fadf32eeb7 60
+LIBHASH riverbed_1080p25__dcxv_v2.mp4 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__dcxv_v2.mp4 av 1 2 60 9.4693 9.4689
+TIME riverbed_1080p25__dcxv_v2.mp4 lib 1 2 60 10.2435 10.2430
+TIME riverbed_1080p25__dcxv_v2.mp4 av 0 2 60 3.4605 13.5274
+TIME riverbed_1080p25__dcxv_v2.mp4 lib 0 2 60 3.7045 14.5409
+HASH riverbed_1080p25__dcxv_v3.mp4 av 10bca4fadf32eeb7 60
+LIBHASH riverbed_1080p25__dcxv_v3.mp4 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__dcxv_v3.mp4 av 1 2 60 1.1115 1.1114
+TIME riverbed_1080p25__dcxv_v3.mp4 lib 1 2 60 1.1181 1.1180
+TIME riverbed_1080p25__dcxv_v3.mp4 av 0 2 60 0.4310 1.6492
+TIME riverbed_1080p25__dcxv_v3.mp4 lib 0 2 60 0.4753 1.7829
+HASH riverbed_1080p25__ffv1_g1_12.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__ffv1_g1_12.mkv av 1 2 60 5.7725 5.7688
+TIME riverbed_1080p25__ffv1_g1_12.mkv av 0 2 60 1.8530 6.8012
+HASH riverbed_1080p25__ffv1_g250_12.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__ffv1_g250_12.mkv av 1 2 60 5.6363 5.6360
+TIME riverbed_1080p25__ffv1_g250_12.mkv av 0 2 60 1.7904 6.8363
+HASH riverbed_1080p25__ffv1_g250_4.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__ffv1_g250_4.mkv av 1 2 60 5.5261 5.5259
+TIME riverbed_1080p25__ffv1_g250_4.mkv av 0 2 60 1.8592 6.5540
+HASH riverbed_1080p25__x264_ultrafast.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_ultrafast.mkv av 1 2 60 1.4482 1.4481
+TIME riverbed_1080p25__x264_ultrafast.mkv av 0 2 60 0.4802 1.7665
+HASH riverbed_1080p25__x264_veryslow.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_veryslow.mkv av 1 2 60 5.0901 5.0898
+TIME riverbed_1080p25__x264_veryslow.mkv av 0 2 60 1.4825 5.7620
+HASH riverbed_1080p25__x265_medium.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x265_medium.mkv av 1 2 60 5.9034 5.9028
+TIME riverbed_1080p25__x265_medium.mkv av 0 2 60 2.0435 7.5738
+HASH riverbed_1080p25__x265_veryslow.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x265_veryslow.mkv av 1 2 60 6.2033 6.2029
+TIME riverbed_1080p25__x265_veryslow.mkv av 0 2 60 2.1772 7.9829
+HASH riverbed_1080p25__dcxv_v2.mp4 av 10bca4fadf32eeb7 60
+LIBHASH riverbed_1080p25__dcxv_v2.mp4 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__dcxv_v2.mp4 av 1 3 60 9.4852 9.4848
+TIME riverbed_1080p25__dcxv_v2.mp4 lib 1 3 60 10.2006 10.1991
+TIME riverbed_1080p25__dcxv_v2.mp4 av 0 3 60 3.4508 13.4641
+TIME riverbed_1080p25__dcxv_v2.mp4 lib 0 3 60 3.7276 14.6063
+HASH riverbed_1080p25__dcxv_v3.mp4 av 10bca4fadf32eeb7 60
+LIBHASH riverbed_1080p25__dcxv_v3.mp4 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__dcxv_v3.mp4 av 1 3 60 1.1205 1.1204
+TIME riverbed_1080p25__dcxv_v3.mp4 lib 1 3 60 1.1300 1.1300
+TIME riverbed_1080p25__dcxv_v3.mp4 av 0 3 60 0.4217 1.6390
+TIME riverbed_1080p25__dcxv_v3.mp4 lib 0 3 60 0.4486 1.7159
+HASH riverbed_1080p25__ffv1_g1_12.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__ffv1_g1_12.mkv av 1 3 60 5.7650 5.7629
+TIME riverbed_1080p25__ffv1_g1_12.mkv av 0 3 60 1.7962 6.8028
+HASH riverbed_1080p25__ffv1_g250_12.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__ffv1_g250_12.mkv av 1 3 60 5.6326 5.6325
+TIME riverbed_1080p25__ffv1_g250_12.mkv av 0 3 60 1.7691 6.8056
+HASH riverbed_1080p25__ffv1_g250_4.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__ffv1_g250_4.mkv av 1 3 60 5.5278 5.5274
+TIME riverbed_1080p25__ffv1_g250_4.mkv av 0 3 60 1.8778 6.5414
+HASH riverbed_1080p25__x264_ultrafast.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_ultrafast.mkv av 1 3 60 1.4463 1.4462
+TIME riverbed_1080p25__x264_ultrafast.mkv av 0 3 60 0.4743 1.7603
+HASH riverbed_1080p25__x264_veryslow.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x264_veryslow.mkv av 1 3 60 5.0921 5.0919
+TIME riverbed_1080p25__x264_veryslow.mkv av 0 3 60 1.5145 5.7589
+HASH riverbed_1080p25__x265_medium.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x265_medium.mkv av 1 3 60 5.9229 5.9227
+TIME riverbed_1080p25__x265_medium.mkv av 0 3 60 2.0135 7.5133
+HASH riverbed_1080p25__x265_veryslow.mkv av 10bca4fadf32eeb7 60
+TIME riverbed_1080p25__x265_veryslow.mkv av 1 3 60 6.1574 6.1570
+TIME riverbed_1080p25__x265_veryslow.mkv av 0 3 60 2.1536 7.9910
+SRCHASH OldTownCross_1920x1080p50.y4m av 728e8aca31e1e95d 60
+HASH OldTownCross_1920x1080p50__dcxv_v2.mp4 av 728e8aca31e1e95d 60
+LIBHASH OldTownCross_1920x1080p50__dcxv_v2.mp4 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 av 1 1 60 9.2244 9.2241
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 lib 1 1 60 10.5464 10.5459
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 av 0 1 60 3.3448 13.0619
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 lib 0 1 60 3.8044 14.8895
+HASH OldTownCross_1920x1080p50__dcxv_v3.mp4 av 728e8aca31e1e95d 60
+LIBHASH OldTownCross_1920x1080p50__dcxv_v3.mp4 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 av 1 1 60 1.6234 1.6234
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 lib 1 1 60 1.7644 1.7643
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 av 0 1 60 0.5945 2.2836
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 lib 0 1 60 0.6545 2.4911
+HASH OldTownCross_1920x1080p50__ffv1_g1_12.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__ffv1_g1_12.mkv av 1 1 60 7.5807 7.5804
+TIME OldTownCross_1920x1080p50__ffv1_g1_12.mkv av 0 1 60 2.2937 8.9534
+HASH OldTownCross_1920x1080p50__ffv1_g250_12.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__ffv1_g250_12.mkv av 1 1 60 7.5213 7.5208
+TIME OldTownCross_1920x1080p50__ffv1_g250_12.mkv av 0 1 60 2.3283 8.9422
+HASH OldTownCross_1920x1080p50__ffv1_g250_4.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__ffv1_g250_4.mkv av 1 1 60 7.3512 7.3508
+TIME OldTownCross_1920x1080p50__ffv1_g250_4.mkv av 0 1 60 2.4375 8.6912
+HASH OldTownCross_1920x1080p50__x264_ultrafast.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_ultrafast.mkv av 1 1 60 1.6875 1.6874
+TIME OldTownCross_1920x1080p50__x264_ultrafast.mkv av 0 1 60 0.5414 2.0565
+HASH OldTownCross_1920x1080p50__x264_veryslow.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_veryslow.mkv av 1 1 60 6.7493 6.7490
+TIME OldTownCross_1920x1080p50__x264_veryslow.mkv av 0 1 60 1.9488 7.6208
+HASH OldTownCross_1920x1080p50__x265_medium.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x265_medium.mkv av 1 1 60 5.3286 5.3284
+TIME OldTownCross_1920x1080p50__x265_medium.mkv av 0 1 60 1.8043 6.7439
+HASH OldTownCross_1920x1080p50__x265_veryslow.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x265_veryslow.mkv av 1 1 60 5.3641 5.3637
+TIME OldTownCross_1920x1080p50__x265_veryslow.mkv av 0 1 60 1.8306 6.7269
+HASH OldTownCross_1920x1080p50__dcxv_v2.mp4 av 728e8aca31e1e95d 60
+LIBHASH OldTownCross_1920x1080p50__dcxv_v2.mp4 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 av 1 2 60 9.2133 9.2131
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 lib 1 2 60 10.5218 10.5214
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 av 0 2 60 3.3485 13.0694
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 lib 0 2 60 3.8067 14.8925
+HASH OldTownCross_1920x1080p50__dcxv_v3.mp4 av 728e8aca31e1e95d 60
+LIBHASH OldTownCross_1920x1080p50__dcxv_v3.mp4 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 av 1 2 60 1.6354 1.6353
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 lib 1 2 60 1.7978 1.7977
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 av 0 2 60 0.6001 2.3041
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 lib 0 2 60 0.6617 2.5070
+HASH OldTownCross_1920x1080p50__ffv1_g1_12.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__ffv1_g1_12.mkv av 1 2 60 7.6180 7.6144
+TIME OldTownCross_1920x1080p50__ffv1_g1_12.mkv av 0 2 60 2.3794 9.0273
+HASH OldTownCross_1920x1080p50__ffv1_g250_12.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__ffv1_g250_12.mkv av 1 2 60 7.5295 7.5292
+TIME OldTownCross_1920x1080p50__ffv1_g250_12.mkv av 0 2 60 2.2889 8.9046
+HASH OldTownCross_1920x1080p50__ffv1_g250_4.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__ffv1_g250_4.mkv av 1 2 60 7.3366 7.3362
+TIME OldTownCross_1920x1080p50__ffv1_g250_4.mkv av 0 2 60 2.4375 8.6633
+HASH OldTownCross_1920x1080p50__x264_ultrafast.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_ultrafast.mkv av 1 2 60 1.6764 1.6763
+TIME OldTownCross_1920x1080p50__x264_ultrafast.mkv av 0 2 60 0.5458 2.0575
+HASH OldTownCross_1920x1080p50__x264_veryslow.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_veryslow.mkv av 1 2 60 6.7447 6.7445
+TIME OldTownCross_1920x1080p50__x264_veryslow.mkv av 0 2 60 1.9593 7.5784
+HASH OldTownCross_1920x1080p50__x265_medium.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x265_medium.mkv av 1 2 60 5.3077 5.3074
+TIME OldTownCross_1920x1080p50__x265_medium.mkv av 0 2 60 1.7878 6.6257
+HASH OldTownCross_1920x1080p50__x265_veryslow.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x265_veryslow.mkv av 1 2 60 5.3987 5.3985
+TIME OldTownCross_1920x1080p50__x265_veryslow.mkv av 0 2 60 1.8405 6.7582
+HASH OldTownCross_1920x1080p50__dcxv_v2.mp4 av 728e8aca31e1e95d 60
+LIBHASH OldTownCross_1920x1080p50__dcxv_v2.mp4 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 av 1 3 60 9.2469 9.2465
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 lib 1 3 60 10.5452 10.5447
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 av 0 3 60 3.3668 13.0746
+TIME OldTownCross_1920x1080p50__dcxv_v2.mp4 lib 0 3 60 3.8253 14.9086
+HASH OldTownCross_1920x1080p50__dcxv_v3.mp4 av 728e8aca31e1e95d 60
+LIBHASH OldTownCross_1920x1080p50__dcxv_v3.mp4 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 av 1 3 60 1.6556 1.6554
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 lib 1 3 60 1.8008 1.8007
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 av 0 3 60 0.6080 2.3413
+TIME OldTownCross_1920x1080p50__dcxv_v3.mp4 lib 0 3 60 0.6565 2.4996
+HASH OldTownCross_1920x1080p50__ffv1_g1_12.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__ffv1_g1_12.mkv av 1 3 60 7.6219 7.6184
+TIME OldTownCross_1920x1080p50__ffv1_g1_12.mkv av 0 3 60 2.3620 9.0566
+HASH OldTownCross_1920x1080p50__ffv1_g250_12.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__ffv1_g250_12.mkv av 1 3 60 7.5438 7.5434
+TIME OldTownCross_1920x1080p50__ffv1_g250_12.mkv av 0 3 60 2.3433 9.0548
+HASH OldTownCross_1920x1080p50__ffv1_g250_4.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__ffv1_g250_4.mkv av 1 3 60 7.3677 7.3674
+TIME OldTownCross_1920x1080p50__ffv1_g250_4.mkv av 0 3 60 2.4111 8.7751
+HASH OldTownCross_1920x1080p50__x264_ultrafast.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_ultrafast.mkv av 1 3 60 1.6700 1.6700
+TIME OldTownCross_1920x1080p50__x264_ultrafast.mkv av 0 3 60 0.5403 2.0629
+HASH OldTownCross_1920x1080p50__x264_veryslow.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x264_veryslow.mkv av 1 3 60 6.7451 6.7448
+TIME OldTownCross_1920x1080p50__x264_veryslow.mkv av 0 3 60 1.9522 7.5689
+HASH OldTownCross_1920x1080p50__x265_medium.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x265_medium.mkv av 1 3 60 5.3204 5.3202
+TIME OldTownCross_1920x1080p50__x265_medium.mkv av 0 3 60 1.7606 6.6615
+HASH OldTownCross_1920x1080p50__x265_veryslow.mkv av 728e8aca31e1e95d 60
+TIME OldTownCross_1920x1080p50__x265_veryslow.mkv av 1 3 60 5.3642 5.3640
+TIME OldTownCross_1920x1080p50__x265_veryslow.mkv av 0 3 60 1.8201 6.6817
+== done 20:49:43

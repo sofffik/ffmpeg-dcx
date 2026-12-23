@@ -1,0 +1,42 @@
+name: bench
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [video8, video10, depth]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: sources
+        run: |
+          git clone -q https://github.com/sofffik/ffmpeg-dcx src && git -C src log -1 --format=%h > src/COMMIT && mv src w/dcxsrc
+      - name: run
+        shell: bash
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set +e
+          case "$PART" in
+            video8)  CLIPS10="" SKIP_CI=1 REPS=3 bash w/run.sh > result.txt 2>&1 ;;
+            video10) CLIPS8="" SKIP_CI=1 REPS=3 bash w/run.sh > result.txt 2>&1 ;;
+            depth)
+              { lscpu | grep 'Model name'; cat w/dcxsrc/COMMIT
+                python3 -m venv v && v/bin/pip -q install numpy OpenEXR imagecodecs tifffile zstandard fpzip pcodec
+                gcc -O2 -ffp-contract=off -shared -fPIC -o libdcx.so w/dcxsrc/lib/dcx.c -lpthread
+                curl -sSL --retry 5 -o s.zip https://files.is.tue.mpg.de/jwulff/sintel/MPI-Sintel-depth-training-20150305.zip
+                v/bin/python w/depth.py s.zip ./libdcx.so; } > result.txt 2>&1 ;;
+          esac
+          tail -40 result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ matrix.part }}
+          path: result.txt
