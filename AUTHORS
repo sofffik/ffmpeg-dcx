@@ -1,9 +1,9 @@
-dcx and dcxv lossless codecs
+dcx, dcxv and dcxa lossless codecs
 
 Author and copyright holder:
   Sofia Budman
 
-Design and implementation of the dcx depth coder, the dcxv video coder, their FFmpeg integration,
+Design and implementation of the dcx depth coder, the dcxv video coder, the dcxa audio coder, their FFmpeg integration,
 the command-line tool, the tests and the research in research/ (2026).
 
 AI assistance (Claude, Anthropic) was used for parts of the implementation, testing and measurement,

@@ -13,8 +13,9 @@ library (`lib/`, libdcx) and a Python package (`python/`, NumPy) whose packets a
 encoders.
 
 ```bash
-ffmpeg -i film.y4m -c:v dcxv -g 250 -slices 12 film.mp4     # lossless video, plays in ffplay
+ffmpeg -i film.y4m -pix_fmt + -c:v dcxv -g 250 film.mp4     # lossless video; "-pix_fmt +" stops instead of converting 12-bit or RGB
 ffmpeg -i song.wav -c:a dcxa song.mp4                        # lossless audio
+ffmpeg -i song.mp4 -c:a pcm_s24le back.wav                   # 24-bit back; without pcm_s24le FFmpeg writes 16-bit and loses bits
 ffmpeg -i stem.wav -c:a dcxa -repeat 1 stem.mp4              # stems and loops: smaller, slower to encode
 ffmpeg -f rawvideo -pix_fmt grayf32le -s 960x540 -r 60 -i depth.raw -c:v dcx depth.mp4   # float depth
 ffmpeg -i film.y4m -c:v dcxv -dcxv_version 2 film_v2.mp4     # smallest file instead of fastest decode
@@ -89,4 +90,4 @@ Big Buck Bunny 1080p, all 14,315 frames bit-exact.
 - [LICENSE.md](https://github.com/sofffik/ffmpeg-dcx/blob/main/LICENSE.md): GPL-2.0-or-later or a commercial licence
 - [mlcodec](https://github.com/sofffik/mlcodec): the same author's lossless codec for machine-learning weights, checkpoints and GGUF repositories
 
-Code written with AI coding assistants under the author's direction.
+Built with AI coding agents under the author's direction. Design, research questions and validation are the author's.

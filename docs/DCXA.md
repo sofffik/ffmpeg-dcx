@@ -22,7 +22,7 @@ of all on separated stems.
 ffmpeg -i in.wav -c:a dcxa out.mp4                          # bitstream version 3 (the default since 2026-12-03)
 ffmpeg -i in.wav -c:a dcxa -dcxa_version 2 out.mp4          # version 2: also read by dcxa decoders built before version 3
 ffmpeg -i stem.wav -c:a dcxa -repeat 1 out.mp4              # stems and loops: the repeat stage
-ffmpeg -i out.mp4 back.wav                                  # decode; add -c:a pcm_s24le for 24-bit
+ffmpeg -i out.mp4 -c:a pcm_s16le back.wav                   # decode 16-bit; for 24-bit pcm_s24le, or bits are lost
 ```
 
 | option | default | meaning |

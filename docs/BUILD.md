@@ -11,14 +11,14 @@ git clone https://github.com/sofffik/ffmpeg-dcx.git && cd ffmpeg-dcx
 git clone --depth 1 --branch n7.1 https://github.com/FFmpeg/FFmpeg.git ffmpeg
 python3 apply.py ffmpeg
 cd ffmpeg
-./configure --extra-cflags=-ffp-contract=off          # add --enable-ffplay if SDL2 is installed
+./configure --enable-gpl --extra-cflags=-ffp-contract=off          # add --enable-ffplay if SDL2 is installed
 make -j"$(nproc)"
 ./ffmpeg -hide_banner -encoders | grep dcx            # lists dcx, dcxv and dcxa
 bash ../test/ci_test.sh .                             # video and depth tests: 28 PASS
 bash ../test/ci_test_audio.sh .                       # audio tests: 18 PASS
 ```
 
-The full build keeps all of FFmpeg's own codecs, so the dcx family works next to H.264, AV1, FFV1 and the rest.
+`--enable-gpl` is needed because these codecs are under the GPL. The full build keeps all of FFmpeg's own codecs, so the dcx family works next to H.264, AV1, FFV1 and the rest.
 
 ## macOS
 
@@ -27,7 +27,7 @@ brew install nasm pkg-config sdl2 python
 git clone https://github.com/sofffik/ffmpeg-dcx.git && cd ffmpeg-dcx
 git clone --depth 1 --branch n7.1 https://github.com/FFmpeg/FFmpeg.git ffmpeg
 python3 apply.py ffmpeg
-cd ffmpeg && ./configure --extra-cflags=-ffp-contract=off && make -j"$(sysctl -n hw.ncpu)"
+cd ffmpeg && ./configure --enable-gpl --extra-cflags=-ffp-contract=off && make -j"$(sysctl -n hw.ncpu)"
 ```
 
 ## Windows

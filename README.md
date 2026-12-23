@@ -28,7 +28,8 @@ together with AVX2 or NEON instructions.
 
 ## Install
 
-On Linux and macOS, this downloads FFmpeg 7.1, adds the codecs, builds it and runs the tests:
+On Linux and macOS you need git, Python 3, make, a C compiler and, on x86-64, nasm. This downloads FFmpeg 7.1, adds the codecs,
+builds it and runs the tests:
 
 ```bash
 git clone https://github.com/sofffik/ffmpeg-dcx
@@ -36,36 +37,47 @@ cd ffmpeg-dcx
 ./rebuild.sh
 ```
 
-Windows, required packages and manual steps: [docs/BUILD.md](docs/BUILD.md).
+The new program is `./ffmpeg/ffmpeg`. Your installed FFmpeg does not change and does not know these codecs. Windows and package names:
+[docs/BUILD.md](docs/BUILD.md).
 
 ## Quick start
 
 ```bash
-ffmpeg -i film.y4m -c:v dcxv -g 250 film.mp4     # video, a keyframe every 250 frames
-ffmpeg -i song.wav -c:a dcxa song.mp4            # audio
+./ffmpeg/ffmpeg -i film.y4m -pix_fmt + -c:v dcxv -g 250 film.mp4     # video, a keyframe every 250 frames
+./ffmpeg/ffmpeg -i song.wav -c:a dcxa song.mp4                       # audio
+./ffmpeg/ffmpeg -i song.mp4 -c:a pcm_s16le back.wav                  # 16-bit audio back; pcm_s24le for 24-bit
 ```
+
+**FFmpeg converts formats without asking, and a conversion loses bits:**
+
+- **Video:** keep `-pix_fmt +`. It stops with an error when the input is not 8- or 10-bit YUV or grey. Without it, 12-bit and RGB
+  video is converted first.
+- **Audio:** name the format when you decode. Without `-c:a pcm_s24le`, FFmpeg writes a 16-bit WAV from a 24-bit file. Do not give
+  dcxa floating-point audio.
 
 Float depth comes in as raw frames, so FFmpeg needs their size and rate:
 
 ```bash
-ffmpeg -f rawvideo -pix_fmt grayf32le -s 960x540 -r 60 -i depth.raw -c:v dcx depth.mp4
+./ffmpeg/ffmpeg -f rawvideo -pix_fmt grayf32le -s 960x540 -r 60 -i depth.raw -c:v dcx depth.mp4
 ```
 
-`ffplay` and `ffmpeg` from this build play and decode the files. Other FFmpeg builds cannot read them.
+Scripts that pack a file, unpack it and compare every sample: [`examples/`](examples). `ffplay` and `ffmpeg` from this build play and decode the files. Other FFmpeg builds cannot read them.
 
 <details>
 <summary><b>More examples and options</b></summary>
 
+`ffmpeg` below means `./ffmpeg/ffmpeg` from this build.
+
 ```bash
 # video, lossless, plays in ffplay
-ffmpeg -i film.y4m -c:v dcxv -g 250 -slices 12 film.mp4
+ffmpeg -i film.y4m -pix_fmt + -c:v dcxv -g 250 -slices 12 film.mp4
 ffplay film.mp4
 
 # 10-bit works the same way (yuv420p10le, yuv422p10le, yuv444p10le, gray10le)
-ffmpeg -i master10.y4m -c:v dcxv -g 250 -slices 12 master10.mp4
+ffmpeg -i master10.y4m -pix_fmt + -c:v dcxv -g 250 -slices 12 master10.mp4
 
 # smallest file instead of fastest decode
-ffmpeg -i film.y4m -c:v dcxv -dcxv_version 2 film_v2.mp4
+ffmpeg -i film.y4m -pix_fmt + -c:v dcxv -dcxv_version 2 film_v2.mp4
 
 # 32-bit float depth
 ffmpeg -f rawvideo -pix_fmt grayf32le -s 960x540 -r 60 -i depth.raw -c:v dcx depth.mp4
@@ -74,7 +86,7 @@ ffmpeg -i depth.mp4 -f rawvideo -pix_fmt grayf32le depth_out.raw
 # audio, lossless
 ffmpeg -i song.wav -c:a dcxa song.mp4
 ffmpeg -i stem.wav -c:a dcxa -repeat 1 stem.mp4        # stems and loops: smaller, slower to encode
-ffmpeg -i song.mp4 song_out.wav
+ffmpeg -i song24.mp4 -c:a pcm_s24le song24_out.wav      # 24-bit: name the format
 ```
 
 - `-g`: frames per group (keyframe interval, seek points).
@@ -112,4 +124,5 @@ Video: 14 clips at 1080p. Audio: 16 songs of MUSDB18-HQ and their 64 stems. All 
 [GPL-2.0-or-later](COPYING.GPLv2), or a commercial licence from the author: see [LICENSE.md](LICENSE.md).
 
 Copyright © 2026 Sofia Budman. Not part of official FFmpeg. The test clip `test/bbb12.y4m` is from Big Buck Bunny, © 2008 Blender
-Foundation, CC-BY 3.0. Code is written with AI coding assistants under the author's direction.
+Foundation, CC-BY 3.0.
+Built with AI coding agents under my direction. Design, research questions and validation are mine.

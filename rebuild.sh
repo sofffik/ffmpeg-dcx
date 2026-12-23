@@ -26,6 +26,8 @@ done
 say() { printf '\n== %s\n' "$*"; }
 PY="$(command -v python3 || command -v python || true)"
 [ -n "$PY" ] || { echo "python3 is needed"; exit 1; }
+for t in git make; do command -v $t >/dev/null || { echo "$t is needed, see docs/BUILD.md"; exit 1; }; done
+command -v cc >/dev/null || command -v gcc >/dev/null || command -v clang >/dev/null || { echo "a C compiler is needed, see docs/BUILD.md"; exit 1; }
 JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)"
 
 cd "$HERE"
@@ -76,5 +78,6 @@ echo "encoders: $(./ffmpeg -hide_banner -encoders 2>/dev/null | awk '$2 ~ /^dcx/
 if [ "$TEST" = 1 ]; then
   say "6/6 running the tests"
   bash "$HERE/test/ci_test.sh" "$SRC"
+  bash "$HERE/test/ci_test_audio.sh" "$SRC"
 fi
 say "done: $SRC/ffmpeg"
