@@ -16,6 +16,16 @@
   <img src="docs/video-light.svg" width="880" alt="Size above dcxv: x264 veryslow +4.2 %, x265 +10.7 %, FFV1 +12.8 %, x264 ultrafast +23.4 %. Decoding: dcxv 51, x264 veryslow 10, x265 10, FFV1 9, x264 ultrafast 37 frames per second.">
 </picture>
 
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
+  <img src="docs/how-it-works-light.svg" width="880" alt="Each codec predicts the next value from data that is already decoded and stores only the error: dcxv from its own or the previous frame, dcxa from earlier samples, dcx from neighbouring values. The decoder repeats the prediction and adds the error.">
+</picture>
+
+The decoder repeats the prediction by itself, so no predictor has to be stored for audio. dcxv decodes eight picture rows
+together with AVX2 or NEON instructions.
+
 ## Install
 
 On Linux and macOS, this downloads FFmpeg 7.1, adds the codecs, builds it and runs the tests:
