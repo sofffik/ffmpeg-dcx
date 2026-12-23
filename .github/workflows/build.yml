@@ -44,6 +44,7 @@ jobs:
           ./dcxcli encode /tmp/a.raw 960 540 /tmp/a.dcx -j 4
           ./dcxcli verify /tmp/a.raw /tmp/a.dcx
           ./dcxcli info /tmp/a.dcx
+          bash test/cli_test.sh ./dcxcli
       - name: Save patch and binaries
         if: always()
         run: |

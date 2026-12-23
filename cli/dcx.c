@@ -33,6 +33,7 @@ static int dcx_thread_start(dcx_thread *t, LPTHREAD_START_ROUTINE fn, void *arg)
 static void dcx_thread_join(dcx_thread t) { WaitForSingleObject(t, INFINITE); CloseHandle(t); }
 #else
 #include <pthread.h>
+#include <sys/stat.h>
 typedef pthread_t dcx_thread;
 #define DCX_THREAD_FN void *
 static int dcx_thread_start(dcx_thread *t, void *(*fn)(void *), void *arg) { return pthread_create(t, NULL, fn, arg); }
@@ -106,22 +107,70 @@ static int read_samples(FILE *f, DcxBuf *smp, int *cut)
     return n;
 }
 
+/* ---- output files: written beside the target as <name>.part and renamed only when complete, so that a failed run
+   never damages a file that was there, and an input is never its own output ---- */
+static int same_file(const char *a, const char *b)
+{
+#ifdef _WIN32
+    BY_HANDLE_FILE_INFORMATION x, y; int r = 0;        /* the file itself, not its name: short names, links, case */
+    HANDLE f = CreateFileA(a, 0, 7, NULL, OPEN_EXISTING, 0, NULL), g = CreateFileA(b, 0, 7, NULL, OPEN_EXISTING, 0, NULL);
+    if (f != INVALID_HANDLE_VALUE && g != INVALID_HANDLE_VALUE && GetFileInformationByHandle(f, &x) && GetFileInformationByHandle(g, &y))
+        r = x.dwVolumeSerialNumber == y.dwVolumeSerialNumber && x.nFileIndexHigh == y.nFileIndexHigh && x.nFileIndexLow == y.nFileIndexLow;
+    if (f != INVALID_HANDLE_VALUE) CloseHandle(f);
+    if (g != INVALID_HANDLE_VALUE) CloseHandle(g);
+    return r;
+#else
+    struct stat x, y; return !stat(a, &x) && !stat(b, &y) && x.st_dev == y.st_dev && x.st_ino == y.st_ino;
+#endif
+}
+typedef struct Out { FILE *f; const char *path; char *tmp; } Out;
+static int out_open(Out *o, const char *in, const char *path)
+{
+    o->f = NULL; o->path = path; o->tmp = NULL;
+    if (same_file(in, path)) { fprintf(stderr, "%s is the input: choose another output name\n", path); return -1; }
+    o->tmp = (char *)malloc(strlen(path) + 6);
+    if (o->tmp) { strcpy(o->tmp, path); strcat(o->tmp, ".part"); if (!same_file(in, o->tmp)) o->f = fopen(o->tmp, "wb"); }
+    if (!o->f) { fprintf(stderr, "cannot write %s.part\n", path); free(o->tmp); return -1; }
+    return 0;
+}
+static int out_close(Out *o, int ok)
+{
+    int good = !ferror(o->f);
+    if (fclose(o->f)) good = 0;
+    if (ok && !good) fprintf(stderr, "writing %s failed (is the disk full?)\n", o->path);
+    good = good && ok;
+#ifdef _WIN32
+    if (good && !MoveFileExA(o->tmp, o->path, MOVEFILE_REPLACE_EXISTING)) { fprintf(stderr, "cannot rename %s\n", o->tmp); good = 0; }
+#else
+    if (good && rename(o->tmp, o->path)) { fprintf(stderr, "cannot rename %s\n", o->tmp); good = 0; }
+#endif
+    if (!good) remove(o->tmp);
+    free(o->tmp); return good ? 0 : 3;
+}
+
 static int cmd_encode(const char *in, int W, int H, const char *out, int J)
 {
-    size_t N = (size_t)W * H, got; FILE *fi = fopen(in, "rb"), *fo; uint32_t *raw; DcxBuf smp[CHUNK];
+    size_t N = (size_t)W * H, got; FILE *fi, *fo; Out o; uint32_t *raw; DcxBuf smp[CHUNK];
     long long frames = 0, inb = 0, outb = 16; double t0 = wall_s(); int i, n;
-    if (!fi) { fprintf(stderr, "cannot open %s\n", in); return 2; }
-    fo = fopen(out, "wb"); if (!fo) { fprintf(stderr, "cannot write %s\n", out); return 2; }
+    if (W < 1 || H < 1) { fprintf(stderr, "width and height must be positive\n"); return 1; }
+    fi = fopen(in, "rb"); if (!fi) { fprintf(stderr, "cannot open %s\n", in); return 2; }
+    if (out_open(&o, in, out)) { fclose(fi); return 2; }
+    fo = o.f;
     fwrite("DCX1", 1, 4, fo); put32(fo, (uint32_t)W); put32(fo, (uint32_t)H); put32(fo, 0);
     raw = (uint32_t *)malloc(N * 4 * CHUNK);
     for (;;) {
-        got = fread(raw, N * 4, CHUNK, fi); n = (int)got;
+        got = raw ? fread(raw, 1, N * 4 * CHUNK, fi) : 1; n = (int)(got / (N * 4));
+        if (!raw || got % (N * 4) || ferror(fi)) {
+            fprintf(stderr, raw ? "%s does not hold whole frames of %dx%d float32\n" : "%s: out of memory at %dx%d\n", in, W, H);
+            fclose(fi); out_close(&o, 0); free(raw); return 3;
+        }
         if (n == 0) break;
-        if (run_chunk(W, H, n, J, raw, smp, 0) < 0) { fprintf(stderr, "encode failed\n"); return 3; }
+        if (run_chunk(W, H, n, J, raw, smp, 0) < 0) { fprintf(stderr, "encode failed\n"); fclose(fi); out_close(&o, 0); return 3; }
         for (i = 0; i < n; i++) { put32(fo, (uint32_t)smp[i].n); fwrite(smp[i].d, 1, smp[i].n, fo); outb += 4 + (long long)smp[i].n; free(smp[i].d); }
         fflush(fo); frames += n; inb += (long long)n * N * 4;
     }
-    fclose(fi); fclose(fo); free(raw);
+    fclose(fi); free(raw);
+    if (out_close(&o, 1)) return 3;
     printf("encoded %lld frames %dx%d: %lld -> %lld bytes (%.2fx, %.3f bits/pixel), %.1f fps with %d threads\n",
            frames, W, H, inb, outb, outb ? (double)inb / outb : 0, frames ? outb * 8.0 / (frames * (double)N) : 0, frames / (wall_s() - t0), J);
     return 0;
@@ -129,15 +178,15 @@ static int cmd_encode(const char *in, int W, int H, const char *out, int J)
 
 static int cmd_decode(const char *in, const char *out, int J, const char *cmp)
 {
-    FILE *fi, *fo = NULL, *fc = NULL; uint32_t W, H, *raw, *ref = NULL; size_t N; DcxBuf smp[CHUNK];
+    FILE *fi, *fo = NULL, *fc = NULL; Out o; uint32_t W, H, *raw, *ref = NULL; size_t N; DcxBuf smp[CHUNK];
     long long frames = 0, bad = 0; int i, n, cut = 0; double t0 = wall_s();
     if (open_dcx(in, &fi, &W, &H)) return 2;
     N = (size_t)W * H;
-    if (out) { fo = fopen(out, "wb"); if (!fo) { fprintf(stderr, "cannot write %s\n", out); return 2; } }
+    if (out) { if (out_open(&o, in, out)) { fclose(fi); return 2; } fo = o.f; }
     if (cmp) { fc = fopen(cmp, "rb"); if (!fc) { fprintf(stderr, "cannot open %s\n", cmp); return 2; } ref = (uint32_t *)malloc(N * 4); }
     raw = (uint32_t *)malloc(N * 4 * CHUNK);
     while ((n = read_samples(fi, smp, &cut)) > 0) {
-        if (run_chunk((int)W, (int)H, n, J, raw, smp, 1) < 0) { fprintf(stderr, "corrupt frame near %lld\n", frames); return 3; }
+        if (run_chunk((int)W, (int)H, n, J, raw, smp, 1) < 0) { fprintf(stderr, "corrupt frame near %lld\n", frames); fclose(fi); if (fo) out_close(&o, 0); return 3; }
         for (i = 0; i < n; i++) {
             if (fo) fwrite(raw + i * N, 4, N, fo);
             if (fc && (fread(ref, 4, N, fc) != N || memcmp(ref, raw + i * N, N * 4))) bad++;
@@ -146,7 +195,8 @@ static int cmd_decode(const char *in, const char *out, int J, const char *cmp)
         frames += n;
         if (cut) break;
     }
-    fclose(fi); if (fo) fclose(fo); if (fc) fclose(fc); free(raw); free(ref);
+    fclose(fi); if (fc) fclose(fc); free(raw); free(ref);
+    if (fo && out_close(&o, 1)) return 3;
     if (cmp) printf("verified %lld frames %ux%u: %lld differ%s -> %s\n", frames, W, H, bad, cut ? " (file cut short, partial last frame ignored)" : "", bad ? "FAIL" : "PASS bit-exact");
     else printf("decoded %lld frames %ux%u, %.1f fps with %d threads%s\n", frames, W, H, frames / (wall_s() - t0), J, cut ? " (file cut short, partial last frame ignored)" : "");
     return bad ? 4 : 0;
