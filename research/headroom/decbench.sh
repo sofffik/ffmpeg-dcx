@@ -3,7 +3,7 @@
 # Decode: median of 3 runs, 1 thread and all threads, timed by ffmpeg -benchmark (rtime of the decode loop).
 # Output lines: clip codec frames bytes enc_ms dec1_ms decN_ms exact
 SP="$(cd "$(dirname "$0")/.." && pwd)"
-FF="/c/Users/Sofi Budman/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0.2-full_build/bin/ffmpeg.exe"
+FF="${FFMPEG:-ffmpeg}"   # FFmpeg 9.0.2 full build in the measured runs
 DX="/c/tmp/ffmpeg-dcx/out-win/ffmpeg.exe"
 O="$SP/dec"; mkdir -p "$O"
 md(){ "$1" -hide_banner -loglevel error -i "$2" -frames:v "$3" -pix_fmt "$4" -f framemd5 - | grep -v '^#' | awk -F, '{print $NF}' | tr -d '\r' | sha256sum | cut -c1-16; }

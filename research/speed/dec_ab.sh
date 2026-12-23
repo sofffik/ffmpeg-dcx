@@ -1,7 +1,7 @@
 #!/bin/bash
 # Old vs new FFmpeg decode of the same dcxv files: 3 alternating pairs, 1 thread and all threads; new output checked against the source.
 SP="$(cd "$(dirname "$0")/.." && pwd)"
-FF="/c/Users/Sofi Budman/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0.2-full_build/bin/ffmpeg.exe"
+FF="${FFMPEG:-ffmpeg}"   # FFmpeg 9.0.2 full build in the measured runs
 OLD=/c/tmp/ffmpeg-dcx/out-win/ffmpeg.exe; NEW=/c/tmp/dcxbuild/out-win-bf/ffmpeg.exe
 md(){ "$1" -hide_banner -loglevel error -i "$2" -frames:v "$3" -pix_fmt "$4" -f framemd5 - | grep -v '^#' | awk -F, '{print $NF}' | tr -d '\r' | sha256sum | cut -c1-16; }
 rt(){ "$@" 2>&1 | tr -d '\r' | grep -o 'rtime=[0-9.]*s' | tail -1 | sed 's/rtime=//; s/s$//'; }
