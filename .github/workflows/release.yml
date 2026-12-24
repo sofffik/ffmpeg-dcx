@@ -35,7 +35,7 @@ jobs:
           CIBW_ARCHS_LINUX: "x86_64 aarch64"
           CIBW_ARCHS_MACOS: "universal2"
           CIBW_ARCHS_WINDOWS: "AMD64"
-          CIBW_TEST_REQUIRES: numpy
+          CIBW_TEST_REQUIRES: "numpy==2.2.*"      # newer ones have no wheel for the manylinux2014 image
           CIBW_TEST_COMMAND: "python {package}/tests/test_dcx.py"
       - uses: actions/upload-artifact@v4
         with:
