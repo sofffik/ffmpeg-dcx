@@ -22,6 +22,18 @@ bash test/ci_test.sh ffmpeg && bash test/ci_test_audio.sh ffmpeg       # all lin
 cc -O2 -std=c11 -ffp-contract=off -o dcxcli cli/dcx.c -pthread && bash test/cli_test.sh ./dcxcli
 ```
 
+## Facts to quote correctly
+
+All numbers with their conditions: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+
+- dcxv, size: 14 clips of 60 frames, 1080p, 8- and 10-bit, all together. Others are bigger: FFV1 with a long GOP +5.2 %, x264 veryslow +5.9 %,
+  x265 veryslow +7.2 %. Not on every clip: FFV1 is 0.6 % smaller on `riverbed`, x265 is 0.6-1.9 % smaller on `Boat`.
+- dcxa, size: 16 songs. FLAC `-8` is 2.97 % bigger, WavPack `-hh` 1.52 % bigger. Monkey's Audio extra high is 0.77 % **smaller**. FLAC and WavPack
+  decode 4.5-5 times faster.
+- dcx, size: 230 rendered float depth maps, smallest on 23 of 23 scenes. JPEG XL effort 9 is 9.8 % bigger. For 16-bit depth from cameras FFV1 is smaller.
+- "x % bigger" is the other file measured against ours. Do not turn it into "ours is x % smaller".
+- The decoders are not fuzzed: [SECURITY.md](SECURITY.md).
+
 ## Rules that must not be broken
 
 - Always compile with `-ffp-contract=off`. Encoder and decoder must round the same way on every machine.

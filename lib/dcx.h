@@ -37,7 +37,7 @@ extern "C" {
 #endif
 
 #define DCX_VERSION_MAJOR 1
-#define DCX_VERSION_MINOR 4
+#define DCX_VERSION_MINOR 5
 #define DCX_VERSION_PATCH 0
 
 #define DCX_E_ARG     (-1)    /* invalid argument */

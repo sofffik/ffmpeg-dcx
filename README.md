@@ -136,6 +136,8 @@ the commands to repeat them: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 | [Benchmarks](docs/BENCHMARKS.md) | Results per codec and machine |
 | [dcxa design](docs/DCXA.md) | How the audio codec works |
 | [Tests and source files](docs/DEVELOPMENT.md) | Working on the code |
+| [Contributing](CONTRIBUTING.md) | Reporting a problem, changing the code |
+| [Security](SECURITY.md) | Reporting a security problem, files from strangers |
 
 ## Licence
 
