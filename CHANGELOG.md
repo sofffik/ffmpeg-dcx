@@ -4,6 +4,8 @@
 
 - **New: NEON decoder for dcxv bitstream 3 on ARM64.** On a Neoverse-N2 it is 1.88-2.31x faster than the scalar decoder. On Apple silicon the scalar
   decoder stays the default. Figures and limits: `docs/BENCHMARKS.md`.
+- **Fixed: dcxv did not work when built with GCC 10 or older on x86-64** (for example Ubuntu 20.04, Debian 11). The AVX2 decoder used an instruction
+  name that these compilers do not have. The decoded output is the same.
 - **Corrected benchmarks.** FFV1 had been measured with `-g 1`. With a long GOP its files are 5 % bigger than those of dcxv, not 9-13 %. x265 was measured
   with the preset veryslow as well. dcx was measured on public depth maps. Scripts and raw outputs: `research/fair-2026-12-23`.
 - **Fixed: `cli/dcx.c` could destroy files.** An output with the name of the input erased it, a failed run left a broken file in place of a good one, and a
