@@ -9,6 +9,7 @@
 - **Fixed: `cli/dcx.c` could destroy files.** An output with the name of the input erased it, a failed run left a broken file in place of a good one, and a
   full disk was reported as success. New test: `test/cli_test.sh`. The `.dcx` format is unchanged.
 - **Instructions that keep every bit.** FFmpeg converts 12-bit and RGB video, and writes 24-bit audio as 16-bit, without asking. The commands now prevent both.
+- `dcx-ffmpeg-n7.1.patch` was made again: the old one had neither dcxa nor bitstream 3.
 - New: `examples/`, `AGENTS.md`, animated diagrams. `LICENSE.md` names all three codecs and the test material of others.
 
 ## 1.4.0 - 2026-12-03
