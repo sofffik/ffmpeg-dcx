@@ -7,7 +7,7 @@ name = "ffmpeg-dcx"
 version = "1.5.1"
 description = "Lossless depth map compression (32-bit float) and lossless 8/10-bit video compression for NumPy"
 keywords = ["depth map compression", "lossless compression", "lossless video codec", "float32", "rgbd", "depth", "video", "numpy"]
-readme = "README.md"
+dynamic = ["readme"]
 requires-python = ">=3.8"
 dependencies = ["numpy"]
 license = { text = "GPL-2.0-or-later OR LicenseRef-dcx-commercial" }

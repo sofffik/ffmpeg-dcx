@@ -42,4 +42,14 @@ class PlatformWheel(bdist_wheel):
         return 'py3', 'none', plat
 
 
-setup(distclass=BinaryDistribution, cmdclass={'build_py': BuildPyWithLib, 'bdist_wheel': PlatformWheel})
+def pypi_readme():
+    """README.md for the PyPI page, where the package is installed by name."""
+    with open(os.path.join(HERE, 'README.md'), encoding='utf-8') as f:
+        text = f.read()
+    install = ('## Install\n\n```bash\npip install ffmpeg-dcx\n```\n\nThe module is `import dcx`. Ready packages exist for Linux (x86-64 and ARM64), macOS '
+               'and 64-bit Windows. The codecs also work inside FFmpeg, and there is a lossless audio codec there: '
+               '[the repository](https://github.com/sofffik/ffmpeg-dcx).\n\n')
+    return text.replace('## Install (from the repository)', install + '## Install from the repository', 1)
+
+
+setup(long_description=pypi_readme(), long_description_content_type='text/markdown', distclass=BinaryDistribution, cmdclass={'build_py': BuildPyWithLib, 'bdist_wheel': PlatformWheel})
