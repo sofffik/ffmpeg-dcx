@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1 - 2026-12-30
+
+- The Python package is on PyPI as `ffmpeg-dcx` (`import dcx` as before): `pip install ffmpeg-dcx`.
+- Fixed: a library built with Zig, as on Windows, used every instruction of the processor that built it and could stop with an illegal instruction on another
+  computer. The files are the same.
+
 ## 1.5.0 - 2026-12-24
 
 - **New: NEON decoder for dcxv bitstream 3 on ARM64.** On a Neoverse-N2 it is 1.88-2.31x faster than the scalar decoder. On Apple silicon the scalar

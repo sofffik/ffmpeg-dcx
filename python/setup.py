@@ -25,6 +25,10 @@ class BuildPyWithLib(build_py):
         if os.path.isdir(stale):
             shutil.rmtree(stale)
         super().run()
+        for name in ('LICENSE.md', 'COPYING.GPLv2', 'AUTHORS'):     # the licence travels inside the wheel
+            source = os.path.join(HERE, '..', name)
+            if os.path.isfile(source):
+                shutil.copy(source, os.path.join(self.build_lib, 'dcx', name))
 
 
 class BinaryDistribution(Distribution):

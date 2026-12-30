@@ -1,9 +1,18 @@
-# dcx for Python
+# ffmpeg-dcx: lossless depth and video compression for Python
 
 Lossless compression of 32-bit float depth frames (dcx) and 8/10-bit video (dcxv) from NumPy, by Sofia Budman.
 Dual-licensed: GPL-2.0-or-later or a commercial license from the author (see `LICENSE.md` in the repository).
 
-## Install (from the repository)
+The package name on PyPI is `ffmpeg-dcx`, the module is `import dcx`. The codecs also work inside FFmpeg, and there is a lossless audio codec there:
+[the repository](https://github.com/sofffik/ffmpeg-dcx).
+
+## Install
+
+```bash
+pip install ffmpeg-dcx
+```
+
+Ready packages exist for Linux (x86-64 and ARM64), macOS and 64-bit Windows. To build from the repository instead:
 
 ```bash
 cd python

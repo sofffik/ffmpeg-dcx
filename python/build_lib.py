@@ -21,7 +21,7 @@ out = os.path.join(outdir, name)
 flags = ['-shared', '-O2', '-ffp-contract=off', '-fvisibility=hidden', '-o', out, src]
 if sys.platform != 'win32':
     flags[:0] = ['-fPIC', '-pthread']              # the decoder runs slices on threads
-zig = [sys.executable, '-m', 'ziglang', 'cc']
+zig = [sys.executable, '-m', 'ziglang', 'cc', '-mcpu=baseline']
 if sys.platform == 'darwin':
     arch = shlex.split(os.environ.get('ARCHFLAGS', ''))
     compilers = [['clang'] + arch, ['cc'] + arch, zig]

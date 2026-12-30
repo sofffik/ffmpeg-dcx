@@ -3,14 +3,20 @@ requires = ["setuptools>=61", "wheel", "ziglang; sys_platform == 'win32'"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dcx"
-version = "1.5.0"
-description = "dcx / dcxv lossless codecs: 32-bit float depth and 8/10-bit video, for NumPy"
+name = "ffmpeg-dcx"
+version = "1.5.1"
+description = "Lossless depth map compression (32-bit float) and lossless 8/10-bit video compression for NumPy"
+keywords = ["depth map compression", "lossless compression", "lossless video codec", "float32", "rgbd", "depth", "video", "numpy"]
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = ["numpy"]
 license = { text = "GPL-2.0-or-later OR LicenseRef-dcx-commercial" }
 authors = [{ name = "Sofia Budman" }]
+
+[project.urls]
+Homepage = "https://github.com/sofffik/ffmpeg-dcx"
+Issues = "https://github.com/sofffik/ffmpeg-dcx/issues"
+Changelog = "https://github.com/sofffik/ffmpeg-dcx/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 packages = ["dcx"]
