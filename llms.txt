@@ -10,7 +10,7 @@ Install: a patch over an FFmpeg 7.1 tree, not a fork. `git clone https://github.
 `./rebuild.sh` (Linux/macOS: fetches FFmpeg 7.1, applies the patch, builds, runs the tests). Keep
 `-ffp-contract=off`: encoder and decoder must round identically on every machine. There is also a stand-alone C
 library (`lib/`, libdcx) and a Python package (`python/`, NumPy) whose packets are byte-identical to the FFmpeg
-encoders.
+encoders, for video, depth and audio; the Python package also writes and reads dcxa .mp4 files without FFmpeg.
 
 ```bash
 ffmpeg -i film.y4m -pix_fmt + -c:v dcxv -g 250 film.mp4     # lossless video; "-pix_fmt +" stops instead of converting 12-bit or RGB

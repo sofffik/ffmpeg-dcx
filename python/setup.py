@@ -47,7 +47,7 @@ def pypi_readme():
     with open(os.path.join(HERE, 'README.md'), encoding='utf-8') as f:
         text = f.read()
     install = ('## Install\n\n```bash\npip install ffmpeg-dcx\n```\n\nThe module is `import dcx`. Ready packages exist for Linux (x86-64 and ARM64), macOS '
-               'and 64-bit Windows. The codecs also work inside FFmpeg, and there is a lossless audio codec there: '
+               'and 64-bit Windows. The codecs also work inside FFmpeg: '
                '[the repository](https://github.com/sofffik/ffmpeg-dcx).\n\n')
     return text.replace('## Install (from the repository)', install + '## Install from the repository', 1)
 

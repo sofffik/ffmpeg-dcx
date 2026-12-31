@@ -45,6 +45,7 @@ The library and the Python package (needs NumPy):
 make -C lib
 python3 python/build_lib.py
 python3 python/tests/test_dcx.py        # compares packets with the FFmpeg build if it finds one
+python3 python/tests/test_dcxa.py       # the same for audio
 ```
 
 The depth tool:

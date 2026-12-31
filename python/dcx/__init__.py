@@ -1,4 +1,4 @@
-"""dcx / dcxv lossless codecs for NumPy (bindings to libdcx).
+"""dcx / dcxv / dcxa lossless codecs for NumPy (bindings to libdcx).
 
 Copyright (c) 2026 Sofia Budman. Dual-licensed: GPL-2.0-or-later or a commercial license from the author (LICENSE.md).
 
@@ -15,6 +15,11 @@ Video (8-bit and 10-bit planar YUV / grey, motion-compensated)::
     packet, key = enc.encode(y, u, v)               # bytes identical to ffmpeg -c:v dcxv with the same -g / -slices
     dec = dcx.VideoDecoder(1920, 1080)
     y2, u2, v2 = dec.decode(packet)
+
+Audio (16-, 24-, 32-bit integer PCM, 1..64 channels; see dcx/audio.py)::
+
+    dcx.save_audio("take.mp4", pcm, 48000)          # int16 or int32, (samples,) or (samples, channels)
+    pcm2, rate = dcx.load_audio("take.mp4")         # bit-exact; the same files as ffmpeg -c:a dcxa
 """
 import ctypes
 import os
@@ -24,13 +29,15 @@ import sys
 import numpy as np
 
 __all__ = ['encode_depth', 'decode_depth', 'save_depth', 'load_depth', 'VideoEncoder', 'VideoDecoder',
-           'save_video', 'load_video', 'FORMATS', 'version', 'DcxError']
+           'save_video', 'load_video', 'encode_audio', 'decode_audio', 'save_audio', 'load_audio', 'audio_info',
+           'AudioInfo', 'FORMATS', 'version', 'DcxError']
 
 FORMATS = {'yuv420p': 1, 'yuv422p': 2, 'yuv444p': 3, 'gray': 4,
            'yuv420p10': 5, 'yuv422p10': 6, 'yuv444p10': 7, 'gray10': 8}
 _NAMES = {v: k for k, v in FORMATS.items()}
 _ERRORS = {-1: 'invalid argument', -2: 'out of memory', -3: 'corrupt or unsupported data',
-           -4: 'a non-key packet came before the first keyframe'}
+           -4: 'a non-key packet came before the first keyframe',
+           -5: 'the library was compiled with fused multiply-add; rebuild it with -ffp-contract=off'}
 
 
 class DcxError(RuntimeError):
@@ -258,3 +265,6 @@ def load_video(path, threads=0):
             if len(b) < n:
                 return
             yield dec.decode(b)
+
+
+from .audio import AudioInfo, audio_info, decode_audio, encode_audio, load_audio, save_audio  # noqa: E402

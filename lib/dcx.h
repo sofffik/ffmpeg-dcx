@@ -1,5 +1,5 @@
 /*
- * libdcx: standalone C library for the dcx and dcxv lossless codecs (no FFmpeg needed).
+ * libdcx: standalone C library for the dcx, dcxv and dcxa lossless codecs (no FFmpeg needed).
  *
  * Copyright (c) 2026 Sofia Budman
  *
@@ -37,13 +37,14 @@ extern "C" {
 #endif
 
 #define DCX_VERSION_MAJOR 1
-#define DCX_VERSION_MINOR 5
+#define DCX_VERSION_MINOR 6
 #define DCX_VERSION_PATCH 0
 
 #define DCX_E_ARG     (-1)    /* invalid argument */
 #define DCX_E_MEM     (-2)    /* out of memory */
 #define DCX_E_DATA    (-3)    /* corrupt or unsupported data */
 #define DCX_E_ORDER   (-4)    /* a dcxv decoder got a non-key packet before its first keyframe */
+#define DCX_E_BUILD   (-5)    /* dcxa: the library was compiled with fused multiply-add and refuses to run */
 
 /* dcxv sample formats; the numbers are the format codes stored in every dcxv packet */
 enum DcxvFormat {
@@ -92,6 +93,34 @@ DCX_API int dcxv_decoder_get_simd(const DcxvDecoder *d);
 /* format of a packet without decoding it (or a negative error) */
 DCX_API int dcxv_packet_format(const uint8_t *packet, size_t size);
 DCX_API void dcxv_decoder_free(DcxvDecoder *d);
+
+/* ---- dcxa: lossless PCM audio (lib/dcxa.c; static linking also needs -lm) ----
+ * Samples are interleaved (channel 0, channel 1, ... for one instant, then the next). For bits == 16 they are int16;
+ * for 24 and 32 they are int32, 24-bit ones left-justified (low 8 bits zero), as FFmpeg's s32 and most WAV readers
+ * give them. One packet holds 1 .. DCXA_MAX_SAMPLES samples per channel and is decoded on its own. */
+#define DCXA_MAX_SAMPLES (1 << 20)
+typedef struct DcxaParams {      /* the options of the FFmpeg encoder, with the same ranges */
+    int order;                   /* -order 1..64 */
+    int short_taps;              /* -short_taps 0..255 */
+    int long_taps;               /* -long_taps 0..4096 */
+    int refresh;                 /* -refresh 1..65535 */
+    int mid_side;                /* -mid_side 0/1 (16- and 24-bit stereo) */
+    int version;                 /* -dcxa_version 2 or 3 */
+    int ridge;                   /* -ridge 0..65535 (version 3) */
+    int repeat;                  /* -repeat 0/1 (version 3; FFmpeg then makes packets of 2^20 samples) */
+} DcxaParams;
+#define DCXA_DEFAULTS { 12, 32, 0, 64, 1, 3, 100, 0 }
+
+/* one packet from `samples` samples per channel; params NULL = the defaults */
+DCX_API int dcxa_encode(const void *pcm, int samples, int channels, int bits, const DcxaParams *params,
+                        uint8_t **packet, size_t *packet_size);
+/* samples per channel and bits per sample of a packet (the channel count is not stored in it) */
+DCX_API int dcxa_packet_info(const uint8_t *packet, size_t size, int *samples, int *bits);
+/* returns the samples per channel written; capacity = samples per channel that pcm can hold */
+DCX_API int dcxa_decode(const uint8_t *packet, size_t size, int channels, void *pcm, size_t capacity);
+/* -1 = the fastest predictor copy for this CPU (default), 0 = the baseline one. Same bytes and samples; for tests.
+ * Not thread-safe: set it before coding. */
+DCX_API void dcxa_set_simd(int simd);
 
 #ifdef __cplusplus
 }

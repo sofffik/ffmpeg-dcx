@@ -40,6 +40,12 @@ ffmpeg -i out.mp4 -c:a pcm_s16le back.wav                   # decode 16-bit; for
 Every packet is self-contained, so packets decode on separate cores (FFmpeg frame threads) and every packet is a
 seek point.
 
+## Without FFmpeg
+
+From libdcx 1.6.0 the Python package (`python/README.md`) and the C library (`lib/dcx.h`, `dcxa_encode` / `dcxa_decode`) code the same packets on
+the same core headers. The library codes one packet on the calling thread; the Python package runs packets on separate threads and reads and
+writes the MP4 itself.
+
 ## Guarantees
 
 - Bit-exact. Every benchmark run compares the decoded samples with the source; the tests `test/ci_test_audio.sh`
@@ -173,6 +179,7 @@ smaller than both on every stem. Against Monkey's Audio extra high it is 5.91 % 
 | what | where |
 |---|---|
 | version 2 core | `dcx/dcxaudio_core.h` |
+| library without FFmpeg; Python module and its test | `lib/dcxa.c`; `python/dcx/audio.py`, `python/tests/test_dcxa.py` |
 | version 3 core, predictor template, repeat-stage search | `dcx/dcxaudio3_core.h`, `dcx/dcxaudio3_pred.h`, `dcx/dcxaudio3_repeat.h` |
 | FFmpeg encoder, decoder, channel pipeline | `dcx/dcxaenc.c`, `dcx/dcxadec.c`, `dcx/dcxaudio_mt.h` |
 | tests | `test/ci_test_audio.sh`; build with the audio parts: `local_build_audio.sh` |
