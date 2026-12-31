@@ -98,6 +98,8 @@ DCX_INLINE int dcxv_bit(DcxCoder *c, DcxvSt *s, int i, int bit, const int enc)
     if (n < DCXV_CAP) s->n[i] = (uint16_t)(n + 1);
     return b;
 }
+/* the largest exponent an encoder writes is 9 (10-bit samples); damaged data can ask for any number, so the decoder stops here */
+#define DCXV_EMAX 16
 /* FFV1-style symbol: zero flag, exponent in unary, mantissa bits, sign */
 DCX_INLINE int dcxv_sym(DcxCoder *c, DcxvSt *s, int v, const int enc)
 {
@@ -106,7 +108,7 @@ DCX_INLINE int dcxv_sym(DcxCoder *c, DcxvSt *s, int v, const int enc)
     a = enc ? (v < 0 ? -v : v) : 0;
     e = 0;
     if (enc) while ((a >> (e + 1)) != 0) e++;
-    for (i = 0; ; i++)
+    for (i = 0; enc || i < DCXV_EMAX; i++)
         if (!dcxv_bit(c, s, 1 + (i < 9 ? i : 9), enc ? (i < e) : 0, enc)) break;
     e = i;
     r = 1;

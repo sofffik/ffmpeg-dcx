@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed: a crafted dcxv file could make the FFmpeg decoder read outside its buffers.** A frame that is not a keyframe could announce another pixel format,
+  slice count or bitstream version than the frame before it. The decoder then used reference planes that were missing or too small, or
+  statistics that were never set. Such a frame is now refused with an error. libdcx already refused it.
+- Fixed: damaged dcxv version-1 and version-2 data could ask for a number with more bits than an `int` has. The decoders now stop at 16 bits.
+- New test: `test/dcxv_ref_test.c`. Valid files decode as before, and the encoders write the same packets.
+
 ## 1.5.1 - 2026-12-30
 
 - The Python package is renamed `ffmpeg-dcx` for PyPI (`import dcx` as before).

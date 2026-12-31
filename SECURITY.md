@@ -18,13 +18,15 @@ What the tests check about bad input:
 
 - dcxa: test A15 in `test/ci_test_audio.sh` changes one byte at up to eight places of one version-3 file. It passes if `ffmpeg` ends
   without a crash. It runs without memory checkers, so a bad read that does not crash goes unnoticed.
+- dcxv in FFmpeg: `test/dcxv_ref_test.c` checks that a frame is refused when its format, size, slice count or bitstream version differs from
+  the frame it needs, and that decoding then goes on.
 - dcxv: the Python test checks that a frame which needs an earlier keyframe is refused when the keyframe is missing.
 - The depth tool: `test/cli_test.sh` checks that a wrong size or a missing input leaves the old output in place.
 
 What they do not check:
 
 - There is no fuzzing and there are no sanitizer builds.
-- No test gives damaged or cut-off data to the dcxv or dcx decoders.
+- No test gives randomly damaged data to the dcxv or dcx decoders.
 - dcxa version 2 files are not tested with damaged data.
 
 A decoder can accept a damaged file and return wrong samples without an error. To find damage, keep a checksum of the file or of the
