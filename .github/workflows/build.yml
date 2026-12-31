@@ -31,6 +31,10 @@ jobs:
         run: make -j"$(nproc)" ffmpeg ffprobe
       - name: Test
         run: bash test/ci_test.sh ffmpeg
+      - name: Frames that do not fit their reference are refused
+        run: |
+          cc -O1 -Iffmpeg -o dcxv_ref_test test/dcxv_ref_test.c ffmpeg/libavcodec/libavcodec.a ffmpeg/libavutil/libavutil.a -lm -pthread
+          ./dcxv_ref_test
       - name: libdcx and Python package (packets compared with the FFmpeg build)
         run: |
           make -C lib

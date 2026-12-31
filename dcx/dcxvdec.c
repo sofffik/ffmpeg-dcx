@@ -78,14 +78,21 @@ static av_cold int dcxv_decode_close(AVCodecContext *avctx)
     return 0;
 }
 
+/* 1 if the state (statistics, vectors, s->last) belongs to this layout; only then can a frame without the key flag use it */
+static int same_layout(const AVCodecContext *avctx, const DcxvDecContext *s, enum AVPixelFormat fmt, int nslices, int version)
+{
+    return s->ready && s->fmt == fmt && s->nslices == nslices && s->w == avctx->width && s->h == avctx->height &&
+           (version == 3) == (s->v3ver == 3);
+}
+
 static int setup(AVCodecContext *avctx, DcxvDecContext *s, enum AVPixelFormat fmt, int nslices)
 {
     const AVPixFmtDescriptor *d = av_pix_fmt_desc_get(fmt);
     int i, p, lch = d->log2_chroma_h;
-    if (s->ready && s->fmt == fmt && s->nslices == nslices && s->w == avctx->width && s->h == avctx->height &&
-        (s->version == 3) == (s->v3ver == 3))
+    if (same_layout(avctx, s, fmt, nslices, s->version))
         return 0;
     free_slices(s);
+    av_frame_unref(s->last);                  /* the old picture does not fit the new layout */
     s->fmt = fmt; s->nslices = nslices; s->w = avctx->width; s->h = avctx->height;
     s->planes = d->nb_components;
     for (p = 0; p < s->planes; p++)
@@ -192,21 +199,25 @@ static int dcxv_decode(AVCodecContext *avctx, AVFrame *frame, int *got_frame, AV
 {
     DcxvDecContext *s = avctx->priv_data;
     const uint8_t *b = avpkt->data;
-    int n = avpkt->size, code, nslices, i, pos = 4, ret;
+    int n = avpkt->size, code, nslices, i, pos = 4, ret, version, key;
 
     if (n < 4 || b[1] < 1 || b[1] > 3)
         return AVERROR_INVALIDDATA;
-    s->version = b[1];
+    version = b[1];
     code = b[2];
     nslices = b[3];
     if (code < 1 || code >= FF_ARRAY_ELEMS(dcx_code_fmt) || nslices < 1 || nslices > MAXS)
         return AVERROR_INVALIDDATA;
-    if (s->version == 1 && code >= DCX_NFMT8)   /* version 1 files are 8-bit only */
+    if (version == 1 && code >= DCX_NFMT8)   /* version 1 files are 8-bit only */
         return AVERROR_INVALIDDATA;
+    key = b[0] & 1;
+    /* need a keyframe first, and one of the same format, size, slice count and version: all but the size come from the
+     * packet, so a damaged or crafted file can change them between two frames. Checked before anything in s is changed. */
+    if (!key && (!s->last->data[0] || !same_layout(avctx, s, dcx_code_fmt[code], nslices, version)))
+        return AVERROR_INVALIDDATA;
+    s->version = version;
     s->bits = dcx_code_bits(code);
-    s->key = b[0] & 1;
-    if (!s->key && !s->last->data[0])
-        return AVERROR_INVALIDDATA;         /* need a keyframe first */
+    s->key = key;
     avctx->pix_fmt = dcx_code_fmt[code];
     avctx->bits_per_raw_sample = s->bits;
     if ((ret = setup(avctx, s, avctx->pix_fmt, nslices)) < 0)

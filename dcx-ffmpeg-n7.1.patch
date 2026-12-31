@@ -4008,7 +4008,7 @@ index 0000000..5dcb724
 +#endif /* DCXV3_H */
 diff --git a/libavcodec/dcxv3_avx2.h b/libavcodec/dcxv3_avx2.h
 new file mode 100644
-index 0000000..34013c0
+index 0000000..d9f2967
 --- /dev/null
 +++ b/libavcodec/dcxv3_avx2.h
 @@ -0,0 +1,230 @@
@@ -4754,10 +4754,10 @@ index 0000000..34b6c3e
 +}
 diff --git a/libavcodec/dcxv_core.h b/libavcodec/dcxv_core.h
 new file mode 100644
-index 0000000..87a0a34
+index 0000000..f8cd4cc
 --- /dev/null
 +++ b/libavcodec/dcxv_core.h
-@@ -0,0 +1,218 @@
+@@ -0,0 +1,220 @@
 +/*
 + * dcxv: lossless planar video coder (colour, 8-bit and 10-bit samples), part of dcx.
 + * Per frame and per slice: MED prediction or previous-frame prediction chosen per 16x16 block, FFV1-style
@@ -4858,6 +4858,8 @@ index 0000000..87a0a34
 +    if (n < DCXV_CAP) s->n[i] = (uint16_t)(n + 1);
 +    return b;
 +}
++/* the largest exponent an encoder writes is 9 (10-bit samples); damaged data can ask for any number, so the decoder stops here */
++#define DCXV_EMAX 16
 +/* FFV1-style symbol: zero flag, exponent in unary, mantissa bits, sign */
 +DCX_INLINE int dcxv_sym(DcxCoder *c, DcxvSt *s, int v, const int enc)
 +{
@@ -4866,7 +4868,7 @@ index 0000000..87a0a34
 +    a = enc ? (v < 0 ? -v : v) : 0;
 +    e = 0;
 +    if (enc) while ((a >> (e + 1)) != 0) e++;
-+    for (i = 0; ; i++)
++    for (i = 0; enc || i < DCXV_EMAX; i++)
 +        if (!dcxv_bit(c, s, 1 + (i < 9 ? i : 9), enc ? (i < e) : 0, enc)) break;
 +    e = i;
 +    r = 1;
@@ -5319,10 +5321,10 @@ index 0000000..7b30bad
 +}
 diff --git a/libavcodec/dcxvdec.c b/libavcodec/dcxvdec.c
 new file mode 100644
-index 0000000..0e1d216
+index 0000000..6290227
 --- /dev/null
 +++ b/libavcodec/dcxvdec.c
-@@ -0,0 +1,279 @@
+@@ -0,0 +1,290 @@
 +/*
 + * dcxv lossless planar video decoder, 8-bit and 10-bit samples (part of dcx)
 + *
@@ -5403,14 +5405,21 @@ index 0000000..0e1d216
 +    return 0;
 +}
 +
++/* 1 if the state (statistics, vectors, s->last) belongs to this layout; only then can a frame without the key flag use it */
++static int same_layout(const AVCodecContext *avctx, const DcxvDecContext *s, enum AVPixelFormat fmt, int nslices, int version)
++{
++    return s->ready && s->fmt == fmt && s->nslices == nslices && s->w == avctx->width && s->h == avctx->height &&
++           (version == 3) == (s->v3ver == 3);
++}
++
 +static int setup(AVCodecContext *avctx, DcxvDecContext *s, enum AVPixelFormat fmt, int nslices)
 +{
 +    const AVPixFmtDescriptor *d = av_pix_fmt_desc_get(fmt);
 +    int i, p, lch = d->log2_chroma_h;
-+    if (s->ready && s->fmt == fmt && s->nslices == nslices && s->w == avctx->width && s->h == avctx->height &&
-+        (s->version == 3) == (s->v3ver == 3))
++    if (same_layout(avctx, s, fmt, nslices, s->version))
 +        return 0;
 +    free_slices(s);
++    av_frame_unref(s->last);                  /* the old picture does not fit the new layout */
 +    s->fmt = fmt; s->nslices = nslices; s->w = avctx->width; s->h = avctx->height;
 +    s->planes = d->nb_components;
 +    for (p = 0; p < s->planes; p++)
@@ -5517,21 +5526,25 @@ index 0000000..0e1d216
 +{
 +    DcxvDecContext *s = avctx->priv_data;
 +    const uint8_t *b = avpkt->data;
-+    int n = avpkt->size, code, nslices, i, pos = 4, ret;
++    int n = avpkt->size, code, nslices, i, pos = 4, ret, version, key;
 +
 +    if (n < 4 || b[1] < 1 || b[1] > 3)
 +        return AVERROR_INVALIDDATA;
-+    s->version = b[1];
++    version = b[1];
 +    code = b[2];
 +    nslices = b[3];
 +    if (code < 1 || code >= FF_ARRAY_ELEMS(dcx_code_fmt) || nslices < 1 || nslices > MAXS)
 +        return AVERROR_INVALIDDATA;
-+    if (s->version == 1 && code >= DCX_NFMT8)   /* version 1 files are 8-bit only */
++    if (version == 1 && code >= DCX_NFMT8)   /* version 1 files are 8-bit only */
 +        return AVERROR_INVALIDDATA;
++    key = b[0] & 1;
++    /* need a keyframe first, and one of the same format, size, slice count and version: all but the size come from the
++     * packet, so a damaged or crafted file can change them between two frames. Checked before anything in s is changed. */
++    if (!key && (!s->last->data[0] || !same_layout(avctx, s, dcx_code_fmt[code], nslices, version)))
++        return AVERROR_INVALIDDATA;
++    s->version = version;
 +    s->bits = dcx_code_bits(code);
-+    s->key = b[0] & 1;
-+    if (!s->key && !s->last->data[0])
-+        return AVERROR_INVALIDDATA;         /* need a keyframe first */
++    s->key = key;
 +    avctx->pix_fmt = dcx_code_fmt[code];
 +    avctx->bits_per_raw_sample = s->bits;
 +    if ((ret = setup(avctx, s, avctx->pix_fmt, nslices)) < 0)

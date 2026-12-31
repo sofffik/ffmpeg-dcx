@@ -5,6 +5,7 @@
 | suite | what | status (2026-12-03) |
 |---|---|---|
 | `test/ci_test.sh` | video and depth: T10-T20 pin bitstream 2 (T16-T20 10-bit), T21-T27 bitstream 3, T28 checks the default | 28/28 on Linux x64, Windows x64, Linux ARM64 |
+| `test/dcxv_ref_test.c` | dcxv: frames that do not fit their reference are refused, 15 cases; the build commands are in the file | runs in the Linux jobs |
 | `test/ci_test_audio.sh` | audio: versions 2 and 3, a stored version-2 file, 16/24/32-bit, 1/2/6 channels, threads, long silence, the repeat stage, damaged files, packets byte-identical on every machine | 18/18 on the same machines |
 | `python/tests/test_dcx.py` | Python packets byte-identical to FFmpeg's | 92/92 |
 | `python/tests/test_dcxa.py` | dcxa in Python: round trips, the reference packet hashes, damaged data; with FFmpeg also packets and files in both directions | |
