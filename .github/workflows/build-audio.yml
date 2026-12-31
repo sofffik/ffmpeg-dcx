@@ -5,7 +5,7 @@ name: build ffmpeg with dcxa (audio)
 
 on:
   push:
-    paths: ['dcx/dcxa*', 'dcx/dcxaudio*', 'test/ci_test_audio.sh', 'test/dcxa_*', 'apply.py', '.github/workflows/build-audio.yml']
+    paths: ['dcx/dcxa*', 'dcx/dcxaudio*', 'lib/**', 'python/**', 'test/ci_test_audio.sh', 'test/dcxa_*', 'apply.py', '.github/workflows/build-audio.yml']
   workflow_dispatch:
 
 env:
@@ -37,6 +37,12 @@ jobs:
         run: make -j"$(nproc)" ffmpeg ffprobe
       - name: Audio tests
         run: bash test/ci_test_audio.sh ffmpeg
+      - name: Python package (packets and files compared with the FFmpeg build)
+        run: |
+          make -C lib
+          pip install numpy
+          python3 python/build_lib.py
+          python3 python/tests/test_dcxa.py
       - name: Core check without FFmpeg (vector and scalar builds must give one hash)
         run: |
           head -c 1411200 test/bbb12.y4m > a16.raw

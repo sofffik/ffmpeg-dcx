@@ -8,6 +8,7 @@
 | `test/dcxv_ref_test.c` | dcxv: frames that do not fit their reference are refused, 15 cases; the build commands are in the file | runs in the Linux jobs |
 | `test/ci_test_audio.sh` | audio: versions 2 and 3, a stored version-2 file, 16/24/32-bit, 1/2/6 channels, threads, long silence, the repeat stage, damaged files, packets byte-identical on every machine | 18/18 on the same machines |
 | `python/tests/test_dcx.py` | Python packets byte-identical to FFmpeg's | 92/92 |
+| `python/tests/test_dcxa.py` | dcxa in Python: round trips, the reference packet hashes, damaged data; with FFmpeg also packets and files in both directions | |
 | Big Buck Bunny 1080p, the full film | | 14,315 of 14,315 frames bit-exact |
 
 ## Files

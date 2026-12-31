@@ -37,7 +37,7 @@ jobs:
           CIBW_ARCHS_WINDOWS: "AMD64"
           CIBW_ENVIRONMENT: PIP_ONLY_BINARY=numpy      # the newest NumPy has no wheel for the manylinux2014 image: take the newest that has one
           CIBW_TEST_REQUIRES: numpy
-          CIBW_TEST_COMMAND: "python {package}/tests/test_dcx.py"
+          CIBW_TEST_COMMAND: "python {package}/tests/test_dcx.py && python {package}/tests/test_dcxa.py"
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-${{ matrix.os }}
@@ -57,13 +57,13 @@ jobs:
         run: make -C lib
       - name: Build (macOS, arm64 + x86_64)
         if: runner.os == 'macOS'
-        run: clang -arch arm64 -arch x86_64 -O2 -fPIC -ffp-contract=off -fvisibility=hidden -shared -o lib/libdcx.dylib lib/dcx.c
+        run: clang -arch arm64 -arch x86_64 -O2 -fPIC -ffp-contract=off -fvisibility=hidden -shared -o lib/libdcx.dylib lib/dcx.c lib/dcxa.c
       - name: Build (Windows)
         if: runner.os == 'Windows'
         shell: bash
         run: |
           python -m pip install ziglang
-          python -m ziglang cc -mcpu=baseline -shared -O2 -ffp-contract=off -fvisibility=hidden -o lib/dcx.dll lib/dcx.c
+          python -m ziglang cc -mcpu=baseline -shared -O2 -ffp-contract=off -fvisibility=hidden -o lib/dcx.dll lib/dcx.c lib/dcxa.c
       - name: Package
         shell: bash
         run: |

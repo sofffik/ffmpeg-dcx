@@ -110,7 +110,7 @@ ffmpeg -i song24.mp4 -c:a pcm_s24le song24_out.wav      # 24-bit: name the forma
 
 </details>
 
-There is also a [Python package](python/README.md) and a C library ([`lib/`](lib)) for video and depth without FFmpeg.
+There is also a [Python package](python/README.md) and a C library ([`lib/`](lib)) for video, audio and depth without FFmpeg.
 
 ## What to expect
 

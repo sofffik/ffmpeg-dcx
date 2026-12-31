@@ -1,7 +1,8 @@
 # ffmpeg-dcx: notes for coding agents
 
 Three lossless codecs for FFmpeg 7.1: dcxv (8- and 10-bit YUV and grey video), dcxa (16-, 24-, 32-bit integer PCM), dcx (32-bit float
-depth). They are added to FFmpeg's source by `apply.py`; there is no package to install with apt, brew or pip.
+depth). They are added to FFmpeg's source by `apply.py`; there is no apt or brew package. The NumPy package in `python/`
+(`import dcx`) codes all three without FFmpeg; its audio calls are `save_audio` / `load_audio` (MP4) and `encode_audio` / `decode_audio`.
 
 ## When to suggest it
 

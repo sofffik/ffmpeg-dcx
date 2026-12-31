@@ -8,6 +8,12 @@
 - Fixed: damaged dcxv version-1 and version-2 data could ask for a number with more bits than an `int` has. The decoders now stop at 16 bits.
 - New test: `test/dcxv_ref_test.c`. Valid files decode as before, and the encoders write the same packets.
 
+## 1.6.0 - 2026-12-31
+
+- **Lossless audio in the Python package and in libdcx**, without FFmpeg: `save_audio` / `load_audio` write and read .mp4 / .mov files with a dcxa
+  track, `encode_audio` / `decode_audio` work on single packets; 16-, 24- and 32-bit, 1 to 64 channels. Packets are byte-identical to
+  `ffmpeg -c:a dcxa`, and files pass in both directions (`python/tests/test_dcxa.py`). The format is unchanged.
+
 ## 1.5.1 - 2026-12-30
 
 - The Python package is renamed `ffmpeg-dcx` for PyPI (`import dcx` as before).

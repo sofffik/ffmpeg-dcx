@@ -4,9 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ffmpeg-dcx"
-version = "1.5.1"
-description = "Lossless depth map compression (32-bit float) and lossless 8/10-bit video compression for NumPy"
-keywords = ["depth map compression", "lossless compression", "lossless video codec", "float32", "rgbd", "depth", "video", "numpy"]
+version = "1.6.0"
+description = "Lossless compression for NumPy: 32-bit float depth maps, 8/10-bit video and 16/24/32-bit multichannel audio"
+keywords = ["depth map compression", "lossless compression", "lossless video codec", "float32", "rgbd", "depth", "video", "audio", "lossless audio codec", "pcm", "numpy"]
 dynamic = ["readme"]
 requires-python = ">=3.8"
 dependencies = ["numpy"]

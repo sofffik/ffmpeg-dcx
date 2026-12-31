@@ -1,4 +1,4 @@
-"""Build libdcx (lib/dcx.c) as a shared library into dcx/_lib/, for the Python package.
+"""Build libdcx (lib/dcx.c, lib/dcxa.c) as a shared library into dcx/_lib/, for the Python package.
 
 Compilers tried, in order: macOS clang (honours ARCHFLAGS, e.g. "-arch arm64 -arch x86_64" for universal2),
 Linux cc / gcc, then zig (pip install ziglang) everywhere. Encoder and decoder must do the same floating-point
@@ -11,16 +11,17 @@ import subprocess
 import sys
 
 here = os.path.dirname(os.path.abspath(__file__))
-src = os.path.normpath(os.path.join(here, '..', 'lib', 'dcx.c'))
+src = [os.path.normpath(os.path.join(here, '..', 'lib', f)) for f in ('dcx.c', 'dcxa.c')]
 outdir = os.path.join(here, 'dcx', '_lib')
 os.makedirs(outdir, exist_ok=True)
 for old in os.listdir(outdir):                      # keep only the library itself in the package
     os.remove(os.path.join(outdir, old))
 name = {'win32': 'dcx.dll', 'darwin': 'libdcx.dylib'}.get(sys.platform, 'libdcx.so')
 out = os.path.join(outdir, name)
-flags = ['-shared', '-O2', '-ffp-contract=off', '-fvisibility=hidden', '-o', out, src]
+flags = ['-shared', '-O2', '-ffp-contract=off', '-fvisibility=hidden', '-o', out] + src
 if sys.platform != 'win32':
     flags[:0] = ['-fPIC', '-pthread']              # the decoder runs slices on threads
+    flags.append('-lm')                            # the audio codec; libraries go after the sources
 zig = [sys.executable, '-m', 'ziglang', 'cc', '-mcpu=baseline']
 if sys.platform == 'darwin':
     arch = shlex.split(os.environ.get('ARCHFLAGS', ''))
