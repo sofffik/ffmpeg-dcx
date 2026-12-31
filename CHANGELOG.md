@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6.0 - not released yet
+## 1.6.0 - 2026-12-31
 
 - **Lossless audio in the Python package and in libdcx**, without FFmpeg: `save_audio` / `load_audio` write and read .mp4 / .mov files with a dcxa
   track, `encode_audio` / `decode_audio` work on single packets; 16-, 24- and 32-bit, 1 to 64 channels. Packets are byte-identical to
